@@ -14,10 +14,23 @@ import java.util.List;
  * @param beyondWindows  the built-in Windows Disk Cleanup / Storage Sense does not clean this
  * @param processes      program executables; while one runs, fresh files are kept and the user is warned
  * @param services       Windows services that lock these files: stopped while cleaning, started again after
+ * @param app            the program it belongs to, e.g. "Яндекс Браузер" or "драйвер NVIDIA"; null for Windows itself
+ * @param installedAt    folders that exist when that program is installed (same syntax as roots): they tell
+ *                       "installed, nothing to clean" from "not installed"; empty = cannot tell
  */
 public record CleanCategory(String id, Group group, String title, String about, List<String> roots,
                             String fileGlob, boolean admin, Preset preset, boolean aged, boolean beyondWindows,
-                            List<String> processes, Kind kind, List<String> services) {
+                            List<String> processes, Kind kind, List<String> services, String app, List<String> installedAt) {
+
+    public CleanCategory(String id, Group group, String title, String about, List<String> roots,
+                         String fileGlob, boolean admin, Preset preset, boolean aged, boolean beyondWindows,
+                         List<String> processes, Kind kind, List<String> services) {
+        this(id, group, title, about, roots, fileGlob, admin, preset, aged, beyondWindows, processes, kind, services,
+                null, List.of());
+    }
+
+    /** Is the program on this computer: by {@link #installedAt}. */
+    public enum Install { INSTALLED, NOT_INSTALLED, UNKNOWN }
 
     public enum Group {
         SYSTEM("Система"),

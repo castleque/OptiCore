@@ -375,6 +375,7 @@ final class TestPane extends VBox {
     private void finish(BenchResult r, Throwable error) {
         setBusy(false);
         if (error == null) {
+            r = r.withMachine(machineText());
             List<BenchResult> before = history.latestRuns(50);
             history.add(r);
             BenchResult prev = before.stream().filter(r::comparable).findFirst().orElse(null);
@@ -395,6 +396,14 @@ final class TestPane extends VBox {
             console.appendAll(List.of(ConsoleView.line(ProgressListener.Level.ERROR,
                     cause.getClass().getSimpleName() + ": " + cause.getMessage())));
         }
+    }
+
+    /** The computer the test ran on, saved with the result: "Ноутбук · Firebat … · AMD Ryzen 7 … · 8 ядер / 16 потоков · RAM 31.3 GB". */
+    private String machineText() {
+        SystemInfo.Snapshot s = ctx.systemSnapshot().getNow(null);
+        if (s == null) return null;
+        return s.deviceLabel() + "  ·  " + s.cpuName() + "  ·  " + s.physicalCores() + " ядер / " + s.logicalThreads()
+                + " потоков  ·  RAM " + Format.bytes(s.ramTotalBytes());
     }
 
     private void setBusy(boolean on) {
@@ -505,11 +514,19 @@ final class TestPane extends VBox {
                 + "  ·  повторов " + r.repeats());
         meta.getStyleClass().addAll("muted", "small");
         meta.setWrapText(true);
-        Label scale = new Label("1000 баллов — средний ПК 2020 года: 4 ядра, DDR4, SATA SSD. Больше — быстрее.");
+        Label machine = new Label(r.machine() == null || r.machine().isBlank() ? ""
+                : "ВАШ КОМПЬЮТЕР: " + r.machine());
+        machine.getStyleClass().add("secondary");
+        machine.setWrapText(true);
+        machine.managedProperty().bind(machine.textProperty().isNotEmpty());
+        machine.visibleProperty().bind(machine.managedProperty());
+        Label scale = new Label("Шкала: 1000 баллов — эталонный ПК 2020 года (4 ядра, DDR4, SATA SSD). "
+                + "Это точка отсчёта для сравнения, а не ваш компьютер. Больше — быстрее.");
         scale.getStyleClass().addAll("muted", "small");
+        scale.setWrapText(true);
         Region div = new Region();
         div.getStyleClass().add("divider");
-        resultBox.getChildren().add(new Panel("Результат", head, blocks, div, tests, skipped, scale, meta, exportRow(r)));
+        resultBox.getChildren().add(new Panel("Результат", head, blocks, div, tests, skipped, machine, scale, meta, exportRow(r)));
     }
 
     // ================================================================== export

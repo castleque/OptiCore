@@ -82,7 +82,13 @@ public final class Cleaner {
      * @param appRunning the program it belongs to is open right now
      */
     public record CategoryScan(CleanCategory category, List<Path> roots, boolean blocked, long files, long bytes,
-                               long keptRecent, List<FileEntry> biggest, boolean appRunning) {
+                               long keptRecent, List<FileEntry> biggest, boolean appRunning, CleanCategory.Install install) {
+
+        public CategoryScan(CleanCategory category, List<Path> roots, boolean blocked, long files, long bytes,
+                            long keptRecent, List<FileEntry> biggest, boolean appRunning) {
+            this(category, roots, blocked, files, bytes, keptRecent, biggest, appRunning, CleanCategory.Install.UNKNOWN);
+        }
+
         /**
          * Worth showing: its folders exist, or it is the Recycle Bin, or it is a system
          * category that cannot even be looked at without administrator rights.
@@ -148,7 +154,7 @@ public final class Cleaner {
         }
         List<Path> roots = roots(c);
         if (c.admin() && !admin) {
-            return new CategoryScan(c, roots, true, 0, 0, 0, List.of(), appRunning);
+            return new CategoryScan(c, roots, true, 0, 0, 0, List.of(), appRunning, install(c));
         }
         long[] count = new long[3]; // files, bytes, kept
         PriorityQueue<FileEntry> top = new PriorityQueue<>(Comparator.comparingLong(FileEntry::size));
@@ -169,7 +175,7 @@ public final class Cleaner {
         }
         List<FileEntry> biggest = new ArrayList<>(top);
         biggest.sort(Comparator.comparingLong(FileEntry::size).reversed());
-        return new CategoryScan(c, roots, false, count[0], count[1], count[2], List.copyOf(biggest), appRunning);
+        return new CategoryScan(c, roots, false, count[0], count[1], count[2], List.copyOf(biggest), appRunning, install(c));
     }
 
     // ================================================================== clean
@@ -326,6 +332,15 @@ public final class Cleaner {
 
         /** After a folder's contents were visited. */
         default void leaving(Path dir, BasicFileAttributes a) {}
+    }
+
+    /** Is the category's program on this computer, by its install folders. */
+    public CleanCategory.Install install(CleanCategory c) {
+        if (c.installedAt() == null || c.installedAt().isEmpty()) return CleanCategory.Install.UNKNOWN;
+        for (String pattern : c.installedAt()) {
+            if (!Roots.expand(pattern, env).isEmpty()) return CleanCategory.Install.INSTALLED;
+        }
+        return CleanCategory.Install.NOT_INSTALLED;
     }
 
     /** Existing roots of a category; a root inside another root of the same category is dropped. */

@@ -10,14 +10,26 @@ import java.util.Map;
  * @param blocks  block name (CPU, RAM, DISK) → points
  * @param skipped tests that could not run, with the reason
  * @param warnings why the result may be lower than the PC can do (clock fell, power saving, busy CPU)
+ * @param machine  the computer the test ran on, e.g. "Ноутбук · Firebat Huan 16B Air · AMD Ryzen 7 H 255 · 8 ядер / 16 потоков · RAM 31.3 GB";
+ *                 null for runs saved before 5.5
  */
 public record BenchResult(String time, String mode, String cpu, int threads, String disk, long fileMb, int repeats,
                           List<TestResult> tests, Map<String, Double> blocks, double total, List<String> skipped,
-                          List<String> warnings) {
+                          List<String> warnings, String machine) {
 
     public BenchResult(String time, String mode, String cpu, int threads, String disk, long fileMb, int repeats,
                        List<TestResult> tests, Map<String, Double> blocks, double total, List<String> skipped) {
-        this(time, mode, cpu, threads, disk, fileMb, repeats, tests, blocks, total, skipped, List.of());
+        this(time, mode, cpu, threads, disk, fileMb, repeats, tests, blocks, total, skipped, List.of(), null);
+    }
+
+    public BenchResult(String time, String mode, String cpu, int threads, String disk, long fileMb, int repeats,
+                       List<TestResult> tests, Map<String, Double> blocks, double total, List<String> skipped,
+                       List<String> warnings) {
+        this(time, mode, cpu, threads, disk, fileMb, repeats, tests, blocks, total, skipped, warnings, null);
+    }
+
+    public BenchResult withMachine(String m) {
+        return new BenchResult(time, mode, cpu, threads, disk, fileMb, repeats, tests, blocks, total, skipped, warnings, m);
     }
 
     /** Runs saved before 5.3 have none. */

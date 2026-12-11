@@ -296,4 +296,29 @@ class CleanerTest {
         assertTrue(wu.admin() && wu.aged() && wu.inDeep() && !wu.inQuick());
         assertEquals(List.of("wuauserv", "bits"), wu.services());
     }
+
+    @Test
+    void everyProgramCategorySaysWhichProgramItIs() {
+        for (CleanCategory c : CleanCatalog.all()) {
+            if (c.group() == Group.SYSTEM) continue;
+            assertNotNull(c.app(), c.id());
+            assertFalse(c.installedAt().isEmpty(), c.id());
+        }
+    }
+
+    @Test
+    void installedProgramWithNothingToCleanIsNotCalledMissing(@TempDir Path home) throws Exception {
+        Path vendor = Files.createDirectories(home.resolve("Vendor"));
+        CleanCategory c = new CleanCategory("x", Group.GPU, "Vendor: installers", "", List.of("%HOME%\\Vendor\\Installers"),
+                null, false, Preset.QUICK, false, true, List.of(), Kind.FILES, List.of(), "Vendor driver",
+                List.of("%HOME%\\Vendor"));
+        Cleaner cl = new Cleaner(Roots.environment(Map.of("HOME", home.toString())), false, Set.of(), Duration.ofHours(24),
+                CLOCK, new FakeBin());
+        assertEquals(CleanCategory.Install.INSTALLED, cl.install(c));
+        Files.delete(vendor);
+        assertEquals(CleanCategory.Install.NOT_INSTALLED, cl.install(c));
+        CleanCategory unknown = new CleanCategory("y", Group.SYSTEM, "y", "", List.of(), null, false, Preset.QUICK,
+                false, false, List.of(), Kind.FILES, List.of());
+        assertEquals(CleanCategory.Install.UNKNOWN, cl.install(unknown));
+    }
 }

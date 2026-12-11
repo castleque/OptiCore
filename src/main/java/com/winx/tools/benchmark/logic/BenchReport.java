@@ -42,12 +42,15 @@ public final class BenchReport {
                         .append(d.system() ? ", системный" : "").append('\n');
             }
             for (String g : hw.gpus()) s.append("Видеокарта: ").append(g).append('\n');
+        } else if (r.machine() != null) {
+            s.append("Компьютер: ").append(r.machine()).append('\n');
         } else if (r.cpu() != null && !r.cpu().isEmpty()) {
             s.append("Процессор: ").append(r.cpu()).append('\n');
         }
         if (power != null) s.append("Питание: ").append(power.label()).append('\n');
 
-        s.append('\n').append("ОБЩИЙ БАЛЛ: ").append(Math.round(r.total())).append("  (1000 — средний ПК 2020 года)\n");
+        s.append('\n').append("ОБЩИЙ БАЛЛ: ").append(Math.round(r.total()))
+                .append("  (шкала: 1000 — эталонный ПК 2020 года: 4 ядра, DDR4, SATA SSD)\n");
         r.blocks().forEach((k, v) -> s.append(k.equals("DISK") ? "ДИСК" : k).append(": ").append(Math.round(v)).append('\n'));
         s.append('\n');
         for (BenchResult.TestResult t : r.tests()) {

@@ -250,6 +250,14 @@ final class CleanerView extends VBox {
         return row;
     }
 
+    private void addNote(List<String> names, String caption) {
+        if (names.isEmpty()) return;
+        Label l = new Label(caption + String.join(", ", names) + ".");
+        l.getStyleClass().addAll("muted", "small");
+        l.setWrapText(true);
+        listBox.getChildren().add(l);
+    }
+
     private HBox buildAdminRow() {
         Button elevate = new Button("[ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]");
         elevate.setMinWidth(Region.USE_PREF_SIZE);
@@ -448,12 +456,21 @@ final class CleanerView extends VBox {
         rows.clear();
         listBox.getChildren().clear();
         Map<CleanCategory.Group, List<Row>> byGroup = new LinkedHashMap<>();
-        List<String> absent = new ArrayList<>();
+        List<String> nothing = new ArrayList<>();    // program installed, its junk folders are empty or gone
+        List<String> notInstalled = new ArrayList<>(); // program not on this computer
+        List<String> noFolders = new ArrayList<>();    // cannot tell, the folders just are not there
         int blocked = 0;
         long blockedHint = 0;
         for (Cleaner.CategoryScan s : scans) {
             if (!s.present()) {
-                absent.add(s.category().title());
+                switch (s.install()) {
+                    case INSTALLED -> nothing.add(s.category().title());
+                    case NOT_INSTALLED -> {
+                        String app = s.category().app() == null ? s.category().title() : s.category().app();
+                        if (!notInstalled.contains(app)) notInstalled.add(app);
+                    }
+                    default -> noFolders.add(s.category().title());
+                }
                 continue;
             }
             if (s.blocked()) blocked++;
@@ -475,12 +492,9 @@ final class CleanerView extends VBox {
             list.forEach(r -> groupBox.getChildren().add(r.view()));
             listBox.getChildren().add(groupBox);
         });
-        if (!absent.isEmpty()) {
-            Label none = new Label("Не найдено на этом компьютере: " + String.join(", ", absent) + ".");
-            none.getStyleClass().addAll("muted", "small");
-            none.setWrapText(true);
-            listBox.getChildren().add(none);
-        }
+        addNote(nothing, "Установлено, но чистить нечего: ");
+        addNote(noFolders, "Папок для очистки нет: ");
+        addNote(notInstalled, "Не установлено на этом компьютере: ");
         boolean showAdmin = blocked > 0 && !ctx.admin();
         adminRow.setManaged(showAdmin);
         adminRow.setVisible(showAdmin);
