@@ -25,7 +25,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Version from news.txt
         id: version
@@ -54,7 +54,7 @@ jobs:
           Write-Host "version $version, release exists: $exists"
           exit 0  # gh release view fails when there is no release yet: that is the normal case
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: steps.version.outputs.exists == 'False'
         with:
           distribution: temurin
