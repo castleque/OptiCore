@@ -1,7 +1,19 @@
-# OptiCore
+<h1 align="center">
+  <img src="docs/logo.png" alt="OptiCore" width="760">
+</h1>
 
-Утилита обслуживания Windows: сортировка «Загрузок», очистка мусора, проверка интернета, бенчмарк.
-Java 21 + JavaFX 21. Монохромный «терминальный» интерфейс.
+<p align="center">
+  <b>Утилита обслуживания Windows:</b> сортировка «Загрузок», очистка мусора, проверка интернета, бенчмарк.<br>
+  Java 21 + JavaFX 21 · монохромный «терминальный» интерфейс
+</p>
+
+<p align="center">
+  <a href="https://github.com/castleque/OptiCore/releases/latest"><b>[ СКАЧАТЬ OPTICORE ]</b></a>
+  &nbsp;·&nbsp;
+  <a href="#-скачать">как установить</a>
+  &nbsp;·&nbsp;
+  <a href="SRS/00-README.md">требования (SRS)</a>
+</p>
 
 Раньше называлась WINX: это имя осталось только во внутренних названиях кода (пакет `com.winx`). Старая папка данных `%APPDATA%\WINX\` при первом запуске сама переименовывается в `%APPDATA%\OptiCore\`, вместе с настройками и историей.
 
