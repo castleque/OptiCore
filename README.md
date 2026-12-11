@@ -7,6 +7,20 @@ Java 21 + JavaFX 21. Монохромный «терминальный» инт�
 
 Требования к проекту — в папке [`SRS/`](SRS/00-README.md).
 
+## ⬇ Скачать
+
+**[Скачать последнюю версию OptiCore](https://github.com/castleque/OptiCore/releases/latest)** — Windows 10/11, 64 бита.
+
+1. На странице релиза скачайте файл `OptiCore-<версия>-windows-x64.zip` (около 46 MB).
+2. Распакуйте архив в любую папку, например в «Документы».
+3. Запустите `OptiCore\OptiCore.exe`.
+
+Java и другие программы ставить не нужно: всё нужное уже внутри папки. Чтобы удалить OptiCore, удалите папку; настройки лежат в `%APPDATA%\OptiCore`.
+
+Если Windows покажет «Система Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае»: так Windows встречает программы без платной цифровой подписи.
+
+Новая версия появляется на странице [Releases](https://github.com/castleque/OptiCore/releases) сама: при каждой новой записи в «Новостях» GitHub собирает программу и выкладывает архив (`.github/workflows/release.yml`).
+
 ## Статус
 
 | Этап | Что | Состояние |
@@ -29,7 +43,7 @@ Java 21 + JavaFX 21. Монохромный «терминальный» инт�
 powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Shortcut
 ```
 
-Без `-Shortcut` ярлык не пересоздаётся. Иконку можно перегенерировать командой `java packaging/IconGen.java packaging/winx.ico`.
+Без `-Shortcut` ярлык не пересоздаётся. С `-Zip` рядом появляется `dist\OptiCore-<версия>-windows-x64.zip` — такой же архив, как в Releases. Иконку можно перегенерировать командой `java packaging/IconGen.java packaging/winx.ico`.
 
 **Из исходников, для разработки** (нужны JDK 21 и Maven):
 

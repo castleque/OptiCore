@@ -5,8 +5,11 @@
   Usage (from the project root):
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1            # build
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Shortcut  # build + desktop shortcut
+    powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Zip       # build + dist\OptiCore-<version>-windows-x64.zip
+
+  The zip is what people download from GitHub Releases: unpack, run OptiCore.exe, no Java needed.
 #>
-param([switch]$Shortcut)
+param([switch]$Shortcut, [switch]$Zip)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -56,6 +59,14 @@ if ($LASTEXITCODE -ne 0) { throw 'jpackage failed' }
 $exe = Join-Path $dist 'OptiCore\OptiCore.exe'
 $sizeMb = [math]::Round(((Get-ChildItem -Recurse (Join-Path $dist 'OptiCore') | Measure-Object Length -Sum).Sum / 1MB), 1)
 Write-Host "[ OK ] $exe  ($sizeMb MB)" -ForegroundColor White
+
+if ($Zip) {
+    $zipFile = Join-Path $dist "OptiCore-$version-windows-x64.zip"
+    if (Test-Path $zipFile) { Remove-Item -Force $zipFile }
+    Compress-Archive -Path (Join-Path $dist 'OptiCore') -DestinationPath $zipFile -CompressionLevel Optimal
+    $zipMb = [math]::Round((Get-Item $zipFile).Length / 1MB, 1)
+    Write-Host "[ OK ] $zipFile  ($zipMb MB)" -ForegroundColor White
+}
 
 if ($Shortcut) {
     $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'OptiCore.lnk'

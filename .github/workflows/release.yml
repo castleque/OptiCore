@@ -1,0 +1,79 @@
+# Builds OptiCore and publishes it on the Releases page whenever news.txt gets a new version.
+# What people download: OptiCore-<version>-windows-x64.zip — unpack, run OptiCore.exe, no Java needed.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - 'packaging/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from news.txt
+        id: version
+        shell: pwsh
+        run: |
+          $lines = Get-Content -Encoding UTF8 src/main/resources/com/winx/news.txt
+          $start = ($lines | Select-String -Pattern '^## (\d+\.\d+) \| ([^|]+) \| (.+)$' | Select-Object -First 1)
+          if (-not $start) { throw 'No version in news.txt' }
+          $version = $start.Matches[0].Groups[1].Value
+          $title = $start.Matches[0].Groups[3].Value.Trim()
+          # notes: the bullets of the newest entry, up to the next "## "
+          $notes = @()
+          for ($i = $start.LineNumber; $i -lt $lines.Count -and -not $lines[$i].StartsWith('## '); $i++) {
+            if ($lines[$i].StartsWith('- ')) { $notes += $lines[$i] }
+          }
+          $notes += ''
+          $notes += '**Как установить:** скачайте `OptiCore-' + $version + '-windows-x64.zip` ниже, распакуйте и запустите `OptiCore\OptiCore.exe`. Java ставить не нужно. Windows 10/11, 64 бита.'
+          $notes += ''
+          $notes += 'Если Windows покажет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае»: программа не подписана платным сертификатом.'
+          Set-Content -Encoding UTF8 -Path notes.md -Value $notes
+          gh release view "v$version" *> $null
+          $exists = $LASTEXITCODE -eq 0
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "title=$title" >> $env:GITHUB_OUTPUT
+          "exists=$exists" >> $env:GITHUB_OUTPUT
+          Write-Host "version $version, release exists: $exists"
+
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.exists == 'False'
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Tests
+        if: steps.version.outputs.exists == 'False'
+        run: mvn -q -B test
+
+      - name: Build OptiCore.exe and zip
+        if: steps.version.outputs.exists == 'False'
+        shell: pwsh
+        run: ./packaging/build-exe.ps1 -Zip
+
+      - name: Publish release
+        if: steps.version.outputs.exists == 'False'
+        shell: pwsh
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" `
+            --title "OptiCore $v — ${{ steps.version.outputs.title }}" `
+            --notes-file notes.md --latest --target $env:GITHUB_SHA
