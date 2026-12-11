@@ -52,6 +52,7 @@ jobs:
           "title=$title" >> $env:GITHUB_OUTPUT
           "exists=$exists" >> $env:GITHUB_OUTPUT
           Write-Host "version $version, release exists: $exists"
+          exit 0  # gh release view fails when there is no release yet: that is the normal case
 
       - uses: actions/setup-java@v4
         if: steps.version.outputs.exists == 'False'
