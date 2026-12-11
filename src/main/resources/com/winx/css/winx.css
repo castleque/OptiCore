@@ -1,0 +1,813 @@
+/*
+ * WINX theme. Monochrome only: black, graphite, grey, white. No gradients, shadows or blur.
+ * Tokens (see SRS/02-ui-design.md):
+ *   bg-root #0A0A0A   bg-panel #141414   bg-raised #1C1C1C
+ *   border  #2A2A2A   border-strong #3D3D3D
+ *   text-muted #6E6E6E   text-secondary #A3A3A3   text-primary #E8E8E8   text-bright #FFFFFF
+ * The font family is set on .root from code (JetBrains Mono if bundled, else Consolas).
+ */
+
+.root {
+    -winx-bg-root: #0A0A0A;
+    -winx-bg-panel: #141414;
+    -winx-bg-raised: #1C1C1C;
+    -winx-border: #2A2A2A;
+    -winx-border-strong: #3D3D3D;
+    -winx-text-muted: #6E6E6E;
+    -winx-text-secondary: #A3A3A3;
+    -winx-text-primary: #E8E8E8;
+    -winx-text-bright: #FFFFFF;
+
+    -fx-background-color: -winx-bg-root;
+    -fx-font-size: 13px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-primary;
+    -fx-focus-color: -winx-text-primary;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -winx-text-primary;
+    -fx-base: -winx-bg-panel;
+    -fx-control-inner-background: -winx-bg-raised;
+    -fx-selection-bar: -winx-bg-raised;
+    -fx-selection-bar-non-focused: -winx-bg-raised;
+}
+
+.label {
+    -fx-text-fill: -winx-text-primary;
+}
+
+.muted     { -fx-text-fill: -winx-text-muted; }
+.secondary { -fx-text-fill: -winx-text-secondary; }
+.bright    { -fx-text-fill: -winx-text-bright; }
+.small     { -fx-font-size: 11px; -fx-font-family: "__WINX_FONT__"; }
+
+/* ---------- Layout ---------- */
+
+.sidebar {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: transparent -winx-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 14 0 14 0;
+    -fx-pref-width: 200;
+    -fx-min-width: 200;
+}
+
+.sidebar-brand {
+    -fx-padding: 0 16 14 16;
+}
+
+.sidebar-brand .brand-name {
+    -fx-font-size: 16px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+.sidebar-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 2;
+    -fx-padding: 8 16 8 14;
+    -fx-text-fill: -winx-text-secondary;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+    -fx-max-width: infinity;
+}
+
+.sidebar-item:hover {
+    -fx-background-color: -winx-bg-raised;
+    -fx-text-fill: -winx-text-primary;
+}
+
+.sidebar-item:selected {
+    -fx-background-color: -winx-bg-raised;
+    -fx-border-color: -winx-text-bright;
+    -fx-text-fill: -winx-text-bright;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+.sidebar-separator {
+    -fx-background-color: -winx-border;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+}
+
+.sidebar-hint {
+    -fx-padding: 0 16 0 16;
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-muted;
+}
+
+.content {
+    -fx-padding: 24 28 20 28;
+}
+
+.status-bar {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: -winx-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 5 12 5 12;
+    -fx-spacing: 0;
+}
+
+.status-bar .label {
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.status-bar .status-sep {
+    -fx-text-fill: -winx-border-strong;
+    -fx-padding: 0 10 0 10;
+}
+
+.status-bar .status-state {
+    -fx-text-fill: -winx-text-bright;
+}
+
+/* ---------- Headers ---------- */
+
+.screen-title {
+    -fx-font-size: 20px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+.screen-subtitle {
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.section-title {
+    -fx-font-size: 13px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.divider {
+    -fx-background-color: -winx-border;
+    -fx-pref-height: 1;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+}
+
+/* ---------- Panels / cards ---------- */
+
+.panel {
+    -fx-background-color: -winx-bg-panel;
+    -fx-background-radius: 4;
+    -fx-border-color: -winx-border;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-padding: 12 14 14 14;
+    -fx-spacing: 8;
+}
+
+.panel-title {
+    -fx-font-size: 12px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.card:hover {
+    -fx-border-color: -winx-border-strong;
+}
+
+.big-number {
+    -fx-font-size: 36px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-radius: 3;
+    -fx-border-width: 1;
+    -fx-text-fill: -winx-text-primary;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 12px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-padding: 0 12 0 12;
+    -fx-pref-height: 30;
+    -fx-min-height: 30;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -winx-bg-raised;
+    -fx-border-color: -winx-text-muted;
+}
+
+.button:pressed {
+    -fx-background-color: -winx-border;
+}
+
+.button:focused {
+    -fx-border-color: -winx-text-primary;
+}
+
+.button:disabled {
+    -fx-opacity: 0.4;
+}
+
+.button.primary {
+    -fx-background-color: -winx-text-primary;
+    -fx-border-color: -winx-text-primary;
+    -fx-text-fill: -winx-bg-root;
+}
+
+.button.primary:hover {
+    -fx-background-color: -winx-text-bright;
+    -fx-border-color: -winx-text-bright;
+}
+
+.button.primary:pressed {
+    -fx-background-color: -winx-text-secondary;
+}
+
+/* ---------- Inputs ---------- */
+
+.check-box {
+    -fx-text-fill: -winx-text-primary;
+    -fx-label-padding: 0 0 0 8;
+}
+
+.check-box .box {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+    -fx-padding: 3;
+}
+
+.check-box:hover .box {
+    -fx-border-color: -winx-text-secondary;
+}
+
+.check-box:selected .box {
+    -fx-border-color: -winx-text-primary;
+}
+
+.check-box .mark {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: -winx-text-bright;
+    -fx-shape: null;
+}
+
+.text-field, .spinner .text-field {
+    -fx-background-color: -winx-bg-raised;
+    -fx-background-radius: 3;
+    -fx-border-color: -winx-border;
+    -fx-border-radius: 3;
+    -fx-text-fill: -winx-text-primary;
+    -fx-prompt-text-fill: -winx-text-muted;
+}
+
+.text-field:focused {
+    -fx-border-color: -winx-text-secondary;
+}
+
+.spinner {
+    -fx-background-color: transparent;
+}
+
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+    -fx-background-color: -winx-bg-raised;
+    -fx-background-radius: 0;
+    -fx-border-color: -winx-border;
+}
+
+.spinner .increment-arrow, .spinner .decrement-arrow {
+    -fx-background-color: -winx-text-secondary;
+}
+
+.badge {
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+    -fx-padding: 0 4 0 4;
+}
+
+.tooltip {
+    -fx-background-color: -winx-bg-raised;
+    -fx-background-radius: 0;
+    -fx-border-color: -winx-border-strong;
+    -fx-text-fill: -winx-text-primary;
+    -fx-font-size: 12px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-effect: null;
+}
+
+/* ---------- Scrolling ---------- */
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+    -fx-pref-height: 8;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -winx-border-strong;
+    -fx-background-radius: 0;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -winx-text-muted;
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button,
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .track, .scroll-bar .track-background {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Console / lists ---------- */
+
+.list-view {
+    -fx-background-color: -winx-bg-panel;
+    -fx-background-insets: 0;
+    -fx-border-color: -winx-border;
+    -fx-border-width: 1;
+    -fx-padding: 4 0 4 0;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -winx-text-secondary;
+    -fx-padding: 1 10 1 10;
+    -fx-font-size: 12px;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: -winx-bg-raised;
+}
+
+.list-view .list-cell.level-ok   { -fx-text-fill: -winx-text-primary; }
+.list-view .list-cell.level-warn { -fx-text-fill: -winx-text-bright; }
+.list-view .list-cell.level-skip { -fx-text-fill: -winx-text-muted; }
+.list-view .list-cell.level-error {
+    -fx-text-fill: -winx-bg-root;
+    -fx-background-color: -winx-text-primary;
+}
+
+/* ---------- ASCII ---------- */
+
+.ascii {
+    -fx-text-fill: -winx-text-primary;
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-line-spacing: -2;
+}
+
+.ascii-muted {
+    -fx-text-fill: -winx-text-muted;
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-line-spacing: -2;
+}
+
+.ascii-progress {
+    -fx-text-fill: -winx-text-primary;
+}
+
+/* ---------- Overlays ---------- */
+
+.boot-overlay {
+    -fx-background-color: -winx-bg-root;
+    -fx-padding: 48;
+}
+
+.boot-overlay .label {
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.boot-overlay .boot-title {
+    -fx-text-fill: -winx-text-bright;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+.scanlines {
+    -fx-background-color: linear-gradient(from 0px 0px to 0px 3px, repeat, transparent 0%, transparent 66%, rgba(0, 0, 0, 0.25) 66%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* ---------- Dialogs ---------- */
+
+.dialog-root {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 16 20;
+    -fx-spacing: 14;
+}
+
+.dialog-title {
+    -fx-font-size: 14px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+.status-err {
+    -fx-text-fill: -winx-bg-root;
+    -fx-background-color: -winx-text-primary;
+    -fx-padding: 0 4 0 4;
+}
+
+/* Font family for every text control. "__WINX_FONT__" is replaced at start-up (see Theme.java). */
+.root, .label, .button, .toggle-button, .check-box, .text-field, .list-cell, .tooltip, .spinner {
+    -fx-font-family: "__WINX_FONT__";
+}
+
+/* ---------- Tables (GitHub-like) ---------- */
+
+.table-view {
+    -fx-background-color: -winx-bg-panel;
+    -fx-background-insets: 0;
+    -fx-border-color: -winx-border;
+    -fx-border-width: 1;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view:focused {
+    -fx-background-color: -winx-bg-panel;
+    -fx-background-insets: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: transparent transparent -winx-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header, .table-view .filler, .table-view .corner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 30;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -winx-text-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 8;
+}
+
+.table-view .column-resize-line {
+    -fx-background-color: -winx-border-strong;
+}
+
+.table-row-cell {
+    -fx-background-color: -winx-bg-panel;
+    -fx-cell-size: 26;
+    -fx-border-width: 0;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #181818;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -winx-bg-raised;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -winx-border;
+}
+
+.table-cell {
+    -fx-text-fill: -winx-text-secondary;
+    -fx-font-size: 12px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-padding: 0 8 0 8;
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -winx-text-bright;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -winx-text-muted;
+}
+
+/* ---------- Sorter ---------- */
+
+.category-row {
+    -fx-padding: 2 0 2 0;
+}
+
+.category-row .check-box {
+    -fx-text-fill: -winx-text-primary;
+}
+
+.summary-total {
+    -fx-text-fill: -winx-text-bright;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+.path-label {
+    -fx-text-fill: -winx-text-primary;
+    -fx-background-color: -winx-bg-raised;
+    -fx-border-color: -winx-border;
+    -fx-padding: 5 10 5 10;
+}
+
+.result-line {
+    -fx-text-fill: -winx-text-bright;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+/* ---------- Square progress bar and big progress block ---------- */
+
+.square-bar .sq {
+    -fx-background-color: transparent;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+}
+
+.square-bar .sq.on {
+    -fx-background-color: -winx-text-primary;
+    -fx-border-color: -winx-text-primary;
+}
+
+.task-progress {
+    -fx-padding: 18 20 18 20;
+    -fx-border-color: -winx-text-muted;
+}
+
+.task-progress-title {
+    -fx-font-size: 16px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+/* ---------- Wizard ---------- */
+
+.wizard-invite {
+    -fx-border-color: -winx-text-secondary;
+    -fx-padding: 14 16 14 16;
+}
+
+.wizard-invite-title {
+    -fx-font-size: 15px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+.button.big {
+    -fx-font-size: 15px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-pref-height: 46;
+    -fx-min-height: 46;
+    -fx-padding: 0 22 0 22;
+}
+
+.wizard-steps {
+    -fx-font-size: 13px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.wizard-question {
+    -fx-font-size: 22px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+.wizard-text {
+    -fx-font-size: 14px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-secondary;
+}
+
+.wizard-folder {
+    -fx-font-size: 15px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-primary;
+    -fx-background-color: -winx-bg-raised;
+    -fx-border-color: -winx-border-strong;
+    -fx-padding: 10 14 10 14;
+}
+
+.wizard-tile {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 4;
+    -fx-cursor: hand;
+}
+
+.wizard-tile:hover {
+    -fx-border-color: -winx-text-muted;
+}
+
+.wizard-tile.off {
+    -fx-opacity: 0.45;
+}
+
+.wizard-tile-name {
+    -fx-font-size: 15px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-bright;
+}
+
+/* ---------- Interface zoom wrapper (UiScale) ---------- */
+
+.zoom-root, .zoom-root > .viewport {
+    -fx-background-color: -winx-bg-root;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- Drop-down lists (sorter schedule) ---------- */
+.combo-box {
+    -fx-background-color: -winx-border-strong, -winx-bg-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 0;
+}
+.combo-box:hover { -fx-background-color: -winx-text-secondary, -winx-bg-raised; }
+.combo-box:focused { -fx-background-color: -winx-text-bright, -winx-bg-raised; }
+.combo-box:disabled { -fx-opacity: 0.45; }
+.combo-box .list-cell {
+    -fx-text-fill: -winx-text-primary;
+    -fx-background-color: transparent;
+    -fx-padding: 4 8 4 8;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 13px;
+}
+.combo-box .arrow-button { -fx-background-color: transparent; -fx-padding: 0 8 0 4; }
+.combo-box .arrow { -fx-background-color: -winx-text-secondary; }
+.combo-box-popup .list-view {
+    -fx-background-color: -winx-border-strong, -winx-bg-panel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 1;
+    -fx-effect: null;
+}
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: -winx-bg-panel;
+    -fx-text-fill: -winx-text-secondary;
+    -fx-padding: 4 8 4 8;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 13px;
+}
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: -winx-text-primary;
+    -fx-text-fill: -winx-bg-root;
+}
+
+/* ---------- Sorter screen: fold-out toggles, folder name ---------- */
+.toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-radius: 3;
+    -fx-border-width: 1;
+    -fx-text-fill: -winx-text-primary;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 12px;
+    -fx-padding: 0 12 0 12;
+    -fx-pref-height: 30;
+    -fx-min-height: 30;
+    -fx-cursor: hand;
+}
+.toggle-button:hover { -fx-background-color: -winx-bg-raised; -fx-border-color: -winx-text-muted; }
+.toggle-button:selected { -fx-background-color: -winx-bg-raised; -fx-border-color: -winx-text-secondary; }
+.toggle-button:disabled { -fx-opacity: 0.4; }
+
+/* a quiet text-only toggle, e.g. [ ПОДРОБНЕЕ ▾ ] */
+.toggle-button.link-button {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-text-fill: -winx-text-muted;
+    -fx-padding: 0 4 0 4;
+    -fx-pref-height: 22;
+    -fx-min-height: 22;
+}
+.toggle-button.link-button:hover,
+.toggle-button.link-button:selected { -fx-text-fill: -winx-text-primary; -fx-background-color: transparent; }
+
+.folder-name {
+    -fx-text-fill: -winx-text-bright;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 13px;
+}
+
+/* ---------- Cleaner ---------- */
+
+.clean-list {
+    -fx-padding: 2 14 6 2;
+}
+
+.clean-row {
+    -fx-padding: 6 10 6 10;
+    -fx-border-color: -winx-border;
+    -fx-border-width: 0 0 0 2;
+}
+
+.clean-row .check-box {
+    -fx-text-fill: -winx-text-bright;
+}
+
+.notice-row {
+    -fx-padding: 8 12 8 12;
+    -fx-background-color: -winx-bg-raised;
+    -fx-border-color: -winx-border-strong;
+}
+
+/* ---------- Sidebar groups ---------- */
+
+.sidebar-section {
+    -fx-padding: 14 16 4 16;
+    -fx-font-size: 11px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-text-fill: -winx-text-muted;
+}
+
+.sidebar-item.sidebar-subitem {
+    -fx-padding: 7 16 7 26;
+}
+
+/* ---------- Internet test ---------- */
+
+.phase { -fx-text-fill: -winx-text-muted; -fx-font-family: "__WINX_FONT__"; }
+.phase.phase-done { -fx-text-fill: -winx-text-secondary; }
+.phase.phase-current { -fx-text-fill: -winx-text-bright; -fx-font-weight: bold; }
+
+.metric-big {
+    -fx-font-size: 22px;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-weight: bold;
+    -fx-text-fill: -winx-text-bright;
+}
+
+.rating-excellent { -fx-text-fill: -winx-text-bright; -fx-font-weight: bold; -fx-font-family: "__WINX_FONT__"; }
+.rating-good { -fx-text-fill: -winx-text-secondary; -fx-font-family: "__WINX_FONT__"; }
+.rating-bad {
+    -fx-text-fill: -winx-bg-root;
+    -fx-padding: 0 2 0 2;
+    -fx-background-color: -winx-text-primary;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
+.info-mark {
+    -fx-text-fill: -winx-text-muted;
+    -fx-font-family: "__WINX_FONT__";
+    -fx-cursor: hand;
+}
+.info-mark:hover { -fx-text-fill: -winx-text-bright; }

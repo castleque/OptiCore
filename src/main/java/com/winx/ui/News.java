@@ -1,0 +1,79 @@
+package com.winx.ui;
+
+import com.winx.core.AppLog;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Changelog shown in the «Новости» block of the Overview. Read from {@code news.txt}
+ * in the resources: "## version | date | title" starts an entry, "- " adds a line. Newest
+ * first. The version of the newest entry is the version of the whole program.
+ */
+public final class News {
+
+    /** @param version e.g. "3.3"; empty if the entry has none */
+    public record Entry(String version, String date, String title, List<String> items) {
+        /** Identifies the entry, to tell whether the user has seen it. */
+        public String key() {
+            return date + " | " + title;
+        }
+    }
+
+    /** Version of the program: the newest entry's, e.g. "3.3". */
+    public static String version() {
+        return all().stream().map(Entry::version).filter(v -> !v.isEmpty()).findFirst().orElse("1.0");
+    }
+
+    /** "v3.3", as shown in the window. */
+    public static String versionLabel() {
+        return "v" + version();
+    }
+
+    private static final String RESOURCE = "/com/winx/news.txt";
+    private static List<Entry> cache;
+
+    private News() {}
+
+    public static synchronized List<Entry> all() {
+        if (cache == null) {
+            try (InputStream in = News.class.getResourceAsStream(RESOURCE)) {
+                cache = in == null ? List.of() : parse(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList());
+            } catch (IOException e) {
+                AppLog.warn("News unreadable: " + e.getMessage());
+                cache = List.of();
+            }
+        }
+        return cache;
+    }
+
+    static List<Entry> parse(List<String> lines) {
+        List<Entry> out = new ArrayList<>();
+        String version = null;
+        String date = null;
+        String title = null;
+        List<String> items = new ArrayList<>();
+        for (String raw : lines) {
+            String line = raw.strip();
+            if (line.startsWith("## ")) {
+                if (title != null) out.add(new Entry(version, date, title, List.copyOf(items)));
+                String[] parts = line.substring(3).split("\\|", 3);
+                for (int i = 0; i < parts.length; i++) parts[i] = parts[i].strip();
+                // "version | date | title", or the older "date | title"
+                version = parts.length == 3 ? parts[0] : "";
+                date = parts.length == 3 ? parts[1] : parts.length == 2 ? parts[0] : "";
+                title = parts[parts.length - 1];
+                items = new ArrayList<>();
+            } else if (line.startsWith("- ") && title != null) {
+                items.add(line.substring(2).strip());
+            }
+        }
+        if (title != null) out.add(new Entry(version, date, title, List.copyOf(items)));
+        return List.copyOf(out);
+    }
+}

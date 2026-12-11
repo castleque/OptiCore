@@ -1,0 +1,67 @@
+package com.winx.ui;
+
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class NewsTest {
+
+    @Test
+    void parsesEntriesAndSkipsComments() {
+        List<News.Entry> e = News.parse(List.of("# comment", "", "## 3.4 | 11.12.2026 | Новое", "- первое", "  - второе",
+                "## 10.12.2026 | Старое без версии", "- третье"));
+        assertEquals(2, e.size());
+        assertEquals("3.4", e.get(0).version());
+        assertEquals("11.12.2026", e.get(0).date());
+        assertEquals("Новое", e.get(0).title());
+        assertEquals(List.of("первое", "второе"), e.get(0).items());
+        assertEquals("", e.get(1).version());
+        assertEquals("10.12.2026 | Старое без версии", e.get(1).key());
+    }
+
+    @Test
+    void bundledChangelogIsReadable() {
+        List<News.Entry> all = News.all();
+        assertTrue(all.size() >= 6);
+        all.forEach(e -> {
+            assertTrue(e.version().matches("\\d+\\.\\d+"), "every entry has a version: " + e.key());
+            assertTrue(e.date().matches("\\d\\d\\.\\d\\d\\.\\d{4}"), e.key());
+            assertFalse(e.items().isEmpty(), e.key());
+        });
+    }
+
+    /** +0.1 for fixes and features, +1 (x.0) for a new tool: each newer entry is strictly higher. */
+    @Test
+    void versionsGoUpFromBottomToTop() {
+        List<News.Entry> all = News.all();
+        for (int i = 0; i + 1 < all.size(); i++) {
+            int[] newer = parse(all.get(i).version());
+            int[] older = parse(all.get(i + 1).version());
+            boolean minorStep = newer[0] == older[0] && newer[1] == older[1] + 1;
+            boolean majorStep = newer[0] == older[0] + 1 && newer[1] == 0;
+            assertTrue(minorStep || majorStep, older[0] + "." + older[1] + " → " + newer[0] + "." + newer[1]
+                    + ": expected +0.1 or the next whole number");
+        }
+        assertEquals("1.0", all.get(all.size() - 1).version());
+    }
+
+    @Test
+    void pomVersionMatchesNewestEntry() throws Exception {
+        String pom = Files.readString(Path.of("pom.xml"));
+        Matcher m = Pattern.compile("<artifactId>winx</artifactId>\\s*<version>([^<]+)</version>").matcher(pom);
+        assertTrue(m.find(), "project version in pom.xml");
+        assertEquals(News.version(), m.group(1), "bump pom.xml together with news.txt");
+        assertEquals("v" + News.version(), News.versionLabel());
+    }
+
+    private static int[] parse(String v) {
+        String[] p = v.split("\\.");
+        return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+    }
+}

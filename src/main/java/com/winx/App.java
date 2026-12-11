@@ -1,0 +1,119 @@
+package com.winx;
+
+import com.winx.core.ActionLog;
+import com.winx.core.AppLog;
+import com.winx.core.AppPaths;
+import com.winx.core.Privileges;
+import com.winx.core.Settings;
+import com.winx.core.SettingsStore;
+import com.winx.core.SingleInstance;
+import com.winx.core.SystemInfo;
+import com.winx.core.TaskRunner;
+import com.winx.tools.ToolRegistry;
+import com.winx.tools.sorter.SorterTool;
+import com.winx.ui.MainWindow;
+import com.winx.ui.components.WinxDialog;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
+import java.util.concurrent.CompletableFuture;
+
+/** JavaFX entry point. */
+public final class App extends Application {
+
+    private static final long RELAUNCH_WAIT_MS = 5000;
+    /** "--open=sorter" opens that screen right away (from the automatic sort notification). */
+    public static final String OPEN_FLAG = "--open=";
+
+    private final long startNanos = System.nanoTime();
+    private AppPaths paths;
+    private SingleInstance singleInstance;
+    private boolean secondCopy;
+    private AppContext ctx;
+    private MainWindow window;
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    /** Runs before the window exists: logging, single-instance check, settings. */
+    @Override
+    public void init() {
+        paths = AppPaths.fromEnvironment();
+        AppLog.init(paths);
+
+        boolean relaunched = getParameters().getRaw().contains(Privileges.RELAUNCH_FLAG);
+        singleInstance = new SingleInstance(paths);
+        if (!singleInstance.acquire(relaunched ? RELAUNCH_WAIT_MS : 0)) {
+            secondCopy = true;
+            singleInstance.activateRunningInstance();
+            return;
+        }
+
+        SettingsStore store = new SettingsStore(paths.settingsFile());
+        Settings settings = store.load();
+
+        // OSHI start-up costs a few hundred ms: do it off the UI thread.
+        CompletableFuture<SystemInfo> sysInfo = CompletableFuture.supplyAsync(SystemInfo::new);
+        CompletableFuture<SystemInfo.Snapshot> snapshot = sysInfo.thenApplyAsync(SystemInfo::snapshot);
+        sysInfo.exceptionally(t -> {
+            AppLog.error("System info unavailable", t);
+            return null;
+        });
+
+        ctx = new AppContext(paths, settings, store, new TaskRunner(),
+                new ActionLog(paths.actionsLog()), sysInfo, snapshot, Privileges.isAdmin());
+    }
+
+    @Override
+    public void start(Stage stage) {
+        if (secondCopy) {
+            Platform.exit();
+            return;
+        }
+        installCrashHandler();
+
+        ToolRegistry tools = new ToolRegistry()
+                // Оптимизация
+                .register(new com.winx.tools.cleaner.CleanerTool(ctx))
+                // Инструменты
+                .register(new SorterTool(ctx))
+                .register(new com.winx.tools.network.NetworkTool(ctx))
+                .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
+
+        com.winx.ui.Theme.configure(ctx.settings().ui.pixelFont);
+        com.winx.ui.UiScale.set(ctx.settings().ui.scale);
+        window = new MainWindow(stage, ctx, tools);
+        window.show();
+        getParameters().getRaw().stream().filter(a -> a.startsWith(OPEN_FLAG)).findFirst()
+                .ifPresent(a -> window.openTool(a.substring(OPEN_FLAG.length())));
+        singleInstance.listen(() -> Platform.runLater(window::activate));
+
+        AppLog.info("Started in " + (System.nanoTime() - startNanos) / 1_000_000 + " ms, admin=" + ctx.admin());
+    }
+
+    @Override
+    public void stop() {
+        if (window != null) window.shutdown();
+        if (ctx != null) {
+            ctx.saveSettings();
+            ctx.taskRunner().close();
+        }
+        if (singleInstance != null) singleInstance.close();
+    }
+
+    /** An unexpected error is logged and shown; it never closes the app (SRS NFR-11). */
+    private static void installCrashHandler() {
+        Thread.UncaughtExceptionHandler handler = (thread, error) -> {
+            AppLog.error("Uncaught exception in " + thread.getName(), error);
+            Runnable show = () -> WinxDialog.info(null, "Что-то пошло не так",
+                    "[ ERR ] " + error.getClass().getSimpleName() + ": " + error.getMessage()
+                            + "\n\nПодробности записаны в opticore0.log (Настройки → Данные).");
+            if (Platform.isFxApplicationThread()) show.run();
+            else Platform.runLater(show);
+        };
+        Thread.setDefaultUncaughtExceptionHandler(handler);
+        Thread.currentThread().setUncaughtExceptionHandler(handler);
+    }
+}

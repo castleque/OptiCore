@@ -1,0 +1,687 @@
+package com.winx.tools.cleaner;
+
+import com.winx.AppContext;
+import com.winx.core.Format;
+import com.winx.core.Privileges;
+import com.winx.core.ProgressListener;
+import com.winx.core.RecycleBinApi;
+import com.winx.core.Settings;
+import com.winx.core.TaskRunner;
+import com.winx.core.TaskScheduler;
+import com.winx.tools.cleaner.logic.CleanCatalog;
+import com.winx.tools.cleaner.logic.CleanCategory;
+import com.winx.tools.cleaner.logic.CleanHistory;
+import com.winx.tools.cleaner.logic.Cleaner;
+import com.winx.tools.cleaner.logic.DiskSpace;
+import com.winx.tools.cleaner.logic.SpaceAnalyzer;
+import com.winx.tools.sorter.logic.SortSchedule;
+import com.winx.ui.components.ConsoleView;
+import com.winx.ui.components.FxProgress;
+import com.winx.ui.components.Panel;
+import com.winx.ui.components.SquareBar;
+import com.winx.ui.components.TaskProgressPanel;
+import com.winx.ui.components.WinxDialog;
+import javafx.application.Platform;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+
+/**
+ * Cleaner screen. Scans as soon as it opens (nothing is deleted by a scan), then shows
+ * every kind of junk found on this computer by group, with one main button that says how
+ * much will be freed. Settings, the schedule and the console are folded away
+ * (SRS FR-C01…FR-C13).
+ */
+final class CleanerView extends VBox {
+
+    /** Same order as {@link java.time.DayOfWeek}, index 0 = every day. */
+    private static final List<String> DAY_CHOICES = List.of("каждый день", "по понедельникам", "по вторникам",
+            "по средам", "по четвергам", "по пятницам", "по субботам", "по воскресеньям");
+    private static final int[] AGE_HOURS = {1, 6, 24, 72, 168};
+    private static final List<String> AGE_CHOICES = List.of("1 часа", "6 часов", "суток", "3 дней", "недели");
+
+    /** One category line. */
+    private final class Row {
+        final Cleaner.CategoryScan scan;
+        final CheckBox check;
+
+        Row(Cleaner.CategoryScan scan) {
+            this.scan = scan;
+            CleanCategory c = scan.category();
+            check = new CheckBox(c.title());
+            check.setSelected(!scan.blocked() && chosen.contains(c.id()));
+            check.setDisable(scan.blocked());
+            check.selectedProperty().addListener((o, a, v) -> {
+                if (syncing) return;
+                if (v) chosen.add(c.id()); else chosen.remove(c.id());
+                saveChoice();
+                updateTotal();
+            });
+        }
+
+        boolean on() {
+            return check.isSelected() && !scan.blocked();
+        }
+
+        Node view() {
+            CleanCategory c = scan.category();
+            check.setMinWidth(Region.USE_PREF_SIZE);
+            HBox head = new HBox(8, check);
+            head.setAlignment(Pos.CENTER_LEFT);
+            if (c.admin()) head.getChildren().add(badge("ADMIN", "Нужны права администратора."));
+            if (c.beyondWindows()) {
+                head.getChildren().add(badge("СВЕРХ WINDOWS", "Встроенная очистка Windows этого не находит."));
+            }
+            Label state = new Label(stateText());
+            state.getStyleClass().add(scan.blocked() || scan.appRunning() ? "secondary" : "muted");
+            state.setMinWidth(0);
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            Label size = new Label(scan.blocked() ? "—" : Format.bytes(scan.bytes()));
+            size.getStyleClass().add("summary-total");
+            size.setMinWidth(90);
+            size.setAlignment(Pos.CENTER_RIGHT);
+            Button more = new Button("▸");
+            more.setTooltip(new Tooltip("Самые большие файлы и где они лежат"));
+            more.setDisable(scan.blocked() || scan.biggest().isEmpty());
+            more.setOnAction(e -> CategoryFilesDialog.show(window(), scan));
+            head.getChildren().addAll(state, spacer, size, more);
+
+            Label about = new Label(c.about());
+            about.getStyleClass().addAll("muted", "small");
+            about.setWrapText(true);
+            VBox box = new VBox(2, head, about);
+            box.getStyleClass().add("clean-row");
+            return box;
+        }
+
+        private String stateText() {
+            if (scan.blocked()) return "нужны права администратора";
+            if (scan.category().kind() == CleanCategory.Kind.RECYCLE_BIN) {
+                return scan.files() + " " + objects(scan.files());
+            }
+            String s = scan.files() + " " + CleanerTool.files(scan.files());
+            if (scan.appRunning()) s = "[ !! ] открыт — свежие файлы пропущу  ·  " + s;
+            if (scan.keptRecent() > 0) s += "  ·  свежих не трогаю: " + scan.keptRecent();
+            return s;
+        }
+    }
+
+    private final AppContext ctx;
+    private final Settings.Cleaner settings;
+    private final Set<String> chosen;
+
+    // top
+    private final Label resultLine = new Label();
+    private final Label foundLabel = new Label();
+    private final Button quickButton = new Button("[ БЫСТРО ]");
+    private final Button deepButton = new Button("[ ТЩАТЕЛЬНО ]");
+    private final ToggleButton settingsToggle = new ToggleButton("[ НАСТРОЙКИ ▾ ]");
+    private final SquareBar diskBar = new SquareBar();
+    private final Label diskLabel = new Label();
+    private final HBox adminRow;
+    private final Label adminText = new Label();
+
+    // drawer
+    private final ComboBox<String> ageBox = new ComboBox<>();
+    private final CheckBox autoCheck = new CheckBox("По расписанию");
+    private final ComboBox<String> dayBox = new ComboBox<>();
+    private final ComboBox<String> timeBox = new ComboBox<>();
+    private final Label scheduleStatus = new Label();
+    private boolean scheduleSyncing;
+
+    // middle
+    private final VBox listBox = new VBox(14);
+    private final ScrollPane listScroll = new ScrollPane(listBox);
+    private final TaskProgressPanel progress;
+    private final List<Row> rows = new ArrayList<>();
+    private boolean syncing;
+
+    // bottom
+    private final Label totalLabel = new Label();
+    private final Button refreshButton = new Button("[ ОБНОВИТЬ ]");
+    private final Button spaceButton = new Button("[ ЧТО ЗАНИМАЕТ МЕСТО ]");
+    private final Button cleanButton = new Button("[ ОЧИСТИТЬ ]");
+    private final Label autoLine = new Label();
+    private final ToggleButton consoleToggle = new ToggleButton("[ ПОДРОБНЕЕ ▾ ]");
+    private final ConsoleView console = new ConsoleView();
+
+    private boolean busy;
+    private boolean scanned;
+
+    CleanerView(AppContext ctx) {
+        super(12);
+        this.ctx = ctx;
+        this.settings = ctx.settings().cleaner;
+        this.chosen = new LinkedHashSet<>(CleanerTool.selected(settings).stream().map(CleanCategory::id).toList());
+
+        resultLine.getStyleClass().add("result-line");
+        resultLine.setWrapText(true);
+        resultLine.managedProperty().bind(resultLine.textProperty().isNotEmpty());
+        resultLine.visibleProperty().bind(resultLine.managedProperty());
+
+        adminRow = buildAdminRow();
+        Panel drawer = buildDrawer();
+
+        listScroll.setFitToWidth(true);
+        listScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        listBox.getStyleClass().add("clean-list");
+        VBox.setVgrow(listScroll, Priority.ALWAYS);
+
+        progress = new TaskProgressPanel(() -> ctx.taskRunner().cancelCurrent());
+        VBox.setVgrow(progress, Priority.ALWAYS);
+        showProgress(false);
+
+        console.setPrefHeight(140);
+        console.setMinHeight(100);
+        console.managedProperty().bind(consoleToggle.selectedProperty());
+        console.visibleProperty().bind(consoleToggle.selectedProperty());
+        consoleToggle.selectedProperty().addListener((o, a, on) ->
+                consoleToggle.setText(on ? "[ ПОДРОБНЕЕ ▴ ]" : "[ ПОДРОБНЕЕ ▾ ]"));
+
+        getChildren().setAll(headerRow(), diskRow(), drawer, adminRow, resultLine, listScroll, progress,
+                bottomBar(), footer(), console);
+        showDisk(null);
+        updateTotal();
+        sceneProperty().addListener((o, a, scene) -> {
+            if (scene != null) onShown();
+        });
+    }
+
+    // ================================================================== layout
+
+    private HBox headerRow() {
+        Label caption = new Label("МОЖНО ОСВОБОДИТЬ");
+        caption.getStyleClass().add("muted");
+        foundLabel.getStyleClass().add("big-number");
+        quickButton.setTooltip(new Tooltip("Только самое безопасное: временные файлы, миниатюры, кэш браузеров."));
+        deepButton.setTooltip(new Tooltip("Всё, кроме Корзины и того, что долго скачивать заново\n(кэш шейдеров Steam, Gradle, Maven, NuGet)."));
+        quickButton.setOnAction(e -> applyPreset(false));
+        deepButton.setOnAction(e -> applyPreset(true));
+        settingsToggle.selectedProperty().addListener((o, a, on) ->
+                settingsToggle.setText(on ? "[ НАСТРОЙКИ ▴ ]" : "[ НАСТРОЙКИ ▾ ]"));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        for (Region r : List.of(caption, foundLabel, quickButton, deepButton, settingsToggle)) {
+            r.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        HBox row = new HBox(10, caption, foundLabel, spacer, quickButton, deepButton, settingsToggle);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private HBox diskRow() {
+        Label caption = new Label("ДИСК " + DiskSpace.system().drive());
+        caption.getStyleClass().add("muted");
+        caption.setMinWidth(Region.USE_PREF_SIZE);
+        diskBar.setPrefWidth(300);
+        diskBar.setMaxWidth(360);
+        diskLabel.getStyleClass().add("secondary");
+        diskLabel.setMinWidth(0);
+        HBox row = new HBox(10, caption, diskBar, diskLabel);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private HBox buildAdminRow() {
+        Button elevate = new Button("[ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]");
+        elevate.setMinWidth(Region.USE_PREF_SIZE);
+        elevate.setOnAction(e -> {
+            if (Privileges.relaunchAsAdmin()) {
+                Platform.exit();
+            } else {
+                WinxDialog.info(window(), "Права администратора",
+                        "Перезапуск отменён. Категории [ADMIN] останутся недоступны.");
+            }
+        });
+        adminText.getStyleClass().add("secondary");
+        adminText.setWrapText(true);
+        adminText.setMinWidth(0);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox row = new HBox(10, adminText, spacer, elevate);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("notice-row");
+        row.setManaged(false);
+        row.setVisible(false);
+        return row;
+    }
+
+    private Panel buildDrawer() {
+        Label keep = new Label("Не трогать файлы моложе");
+        keep.getStyleClass().add("secondary");
+        ageBox.getItems().setAll(AGE_CHOICES);
+        int ageIndex = 2;
+        for (int i = 0; i < AGE_HOURS.length; i++) if (AGE_HOURS[i] == settings.minAgeHours) ageIndex = i;
+        ageBox.getSelectionModel().select(ageIndex);
+        ageBox.valueProperty().addListener((o, a, v) -> {
+            settings.minAgeHours = AGE_HOURS[ageBox.getSelectionModel().getSelectedIndex()];
+            ctx.saveSettings();
+            scan();
+        });
+        Label keepHint = new Label("— для временных файлов, обновлений и открытых программ");
+        keepHint.getStyleClass().add("muted");
+        keepHint.setMinWidth(0);
+        for (Region r : List.of(keep, ageBox)) r.setMinWidth(Region.USE_PREF_SIZE);
+        HBox ageRow = new HBox(10, keep, ageBox, keepHint);
+        ageRow.setAlignment(Pos.CENTER_LEFT);
+
+        Panel panel = new Panel("Настройки", ageRow, scheduleRow());
+        panel.setSpacing(10);
+        panel.managedProperty().bind(settingsToggle.selectedProperty());
+        panel.visibleProperty().bind(settingsToggle.selectedProperty());
+        return panel;
+    }
+
+    private HBox bottomBar() {
+        totalLabel.getStyleClass().add("summary-total");
+        totalLabel.setMinWidth(0);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        refreshButton.setOnAction(e -> scan());
+        spaceButton.setOnAction(e -> analyzeSpace());
+        spaceButton.setTooltip(new Tooltip("Самые большие папки и файлы в вашей папке пользователя. Только просмотр."));
+        cleanButton.getStyleClass().add("primary");
+        cleanButton.setOnAction(e -> clean());
+        for (Region r : List.of(refreshButton, spaceButton, cleanButton)) r.setMinWidth(Region.USE_PREF_SIZE);
+        HBox bar = new HBox(8, totalLabel, spacer, refreshButton, spaceButton, cleanButton);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        return bar;
+    }
+
+    private HBox footer() {
+        autoLine.getStyleClass().addAll("muted", "small");
+        autoLine.setMinWidth(0);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        consoleToggle.getStyleClass().add("link-button");
+        consoleToggle.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(8, autoLine, spacer, consoleToggle);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private static Label badge(String text, String tip) {
+        Label b = new Label(text);
+        b.getStyleClass().add("badge");
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        b.setTooltip(new Tooltip(tip));
+        return b;
+    }
+
+    // ================================================================== schedule
+
+    private HBox scheduleRow() {
+        Label caption = new Label("Авто");
+        caption.getStyleClass().add("secondary");
+        Settings.Schedule sch = settings.schedule;
+        autoCheck.setSelected(sch.enabled);
+        autoCheck.setTooltip(new Tooltip("Работает, даже когда OptiCore закрыт. Корзину и категории [ADMIN]\n"
+                + "автоочистка не трогает. Если компьютер был выключен, очистит при включении."));
+        dayBox.getItems().setAll(DAY_CHOICES);
+        dayBox.getSelectionModel().select(sch.day == null ? 0 : DayOfWeek.valueOf(sch.day).getValue());
+        List<String> times = new ArrayList<>(SortSchedule.timeChoices());
+        if (!times.contains(sch.time)) {
+            times.add(sch.time);
+            times.sort(null);
+        }
+        timeBox.getItems().setAll(times);
+        timeBox.getSelectionModel().select(sch.time);
+        timeBox.setVisibleRowCount(10);
+        Label at = new Label("в");
+        at.getStyleClass().add("secondary");
+        for (Region r : List.of(caption, autoCheck, dayBox, timeBox, at)) r.setMinWidth(Region.USE_PREF_SIZE);
+        scheduleStatus.getStyleClass().add("muted");
+        scheduleStatus.setMinWidth(0);
+
+        autoCheck.selectedProperty().addListener((o, a, v) -> { if (!scheduleSyncing) applySchedule(); });
+        dayBox.valueProperty().addListener((o, a, v) -> { if (!scheduleSyncing) applySchedule(); });
+        timeBox.valueProperty().addListener((o, a, v) -> { if (!scheduleSyncing) applySchedule(); });
+
+        if (TaskScheduler.exePath().isEmpty()) {
+            autoCheck.setDisable(true);
+            refreshScheduleControls();
+            scheduleStatus.setText("Только в OptiCore.exe");
+        } else if (sch.enabled) {
+            applySchedule(); // keeps the task pointing at this OptiCore.exe
+        } else {
+            refreshScheduleControls();
+        }
+        HBox row = new HBox(10, caption, autoCheck, dayBox, at, timeBox, scheduleStatus);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private void applySchedule() {
+        Settings.Schedule sch = settings.schedule;
+        sch.enabled = autoCheck.isSelected();
+        int d = dayBox.getSelectionModel().getSelectedIndex();
+        sch.day = d <= 0 ? null : DayOfWeek.of(d).name();
+        if (timeBox.getValue() != null) sch.time = timeBox.getValue();
+        ctx.saveSettings();
+
+        boolean enable = sch.enabled;
+        Optional<String> exe = TaskScheduler.exePath();
+        if (exe.isEmpty()) return;
+        refreshScheduleControls();
+        if (enable) scheduleStatus.setText("Настраиваю…");
+        String xml = CleanerTool.taskXml(sch, exe.get());
+        Thread.ofVirtual().name("schedule").start(() -> {
+            String error = enable ? TaskScheduler.register(AutoClean.TASK_NAME, xml) : TaskScheduler.remove(AutoClean.TASK_NAME);
+            Platform.runLater(() -> {
+                if (error != null && enable) {
+                    scheduleSyncing = true;
+                    autoCheck.setSelected(false);
+                    scheduleSyncing = false;
+                    settings.schedule.enabled = false;
+                    ctx.saveSettings();
+                }
+                refreshScheduleControls();
+                if (error != null) scheduleStatus.setText("[ !! ] " + error.lines().findFirst().orElse(error));
+            });
+        });
+    }
+
+    private void refreshScheduleControls() {
+        boolean on = autoCheck.isSelected();
+        dayBox.setDisable(!on);
+        timeBox.setDisable(!on);
+        String next = on ? SortSchedule.describeRun(SortSchedule.of(settings.schedule.day, settings.schedule.time)
+                .nextRun(LocalDateTime.now())) : null;
+        scheduleStatus.setText(on ? "Следующий раз: " + next : "Выключено");
+        autoLine.setText(on
+                ? "АВТО: " + DAY_CHOICES.get(Math.max(0, dayBox.getSelectionModel().getSelectedIndex()))
+                        + " в " + settings.schedule.time + "  ·  следующий раз " + next
+                : "АВТО: выключено  ·  включается в настройках");
+    }
+
+    // ================================================================== state
+
+    private void onShown() {
+        refreshScheduleControls();
+        if (!busy) {
+            showDisk(null);
+            if (!scanned) scan();
+        }
+    }
+
+    /** @param expectedFree after-cleaning estimate; null = none */
+    private void showDisk(Long expectedFree) {
+        DiskSpace d = DiskSpace.system();
+        diskBar.setProgress(d.total() <= 0 ? -1 : 1 - d.freeFraction());
+        String text = "свободно " + Format.bytes(d.free()) + " из " + Format.bytes(d.total())
+                + " (" + CleanerTool.percent(d.freeFraction()) + ")";
+        if (expectedFree != null && expectedFree > d.free()) text += "  →  после очистки ≈ " + Format.bytes(expectedFree);
+        if (d.low()) text = "[ !! ] мало места · " + text;
+        diskLabel.setText(text);
+    }
+
+    private void showScan(List<Cleaner.CategoryScan> scans) {
+        scanned = true;
+        rows.clear();
+        listBox.getChildren().clear();
+        Map<CleanCategory.Group, List<Row>> byGroup = new LinkedHashMap<>();
+        List<String> absent = new ArrayList<>();
+        int blocked = 0;
+        long blockedHint = 0;
+        for (Cleaner.CategoryScan s : scans) {
+            if (!s.present()) {
+                absent.add(s.category().title());
+                continue;
+            }
+            if (s.blocked()) blocked++;
+            Row r = new Row(s);
+            rows.add(r);
+            byGroup.computeIfAbsent(s.category().group(), g -> new ArrayList<>()).add(r);
+        }
+        byGroup.forEach((group, list) -> {
+            long bytes = list.stream().mapToLong(r -> r.scan.bytes()).sum();
+            Label title = new Label(group.label().toUpperCase(Locale.ROOT));
+            title.getStyleClass().add("section-title");
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            Label sum = new Label(Format.bytes(bytes));
+            sum.getStyleClass().add("muted");
+            HBox head = new HBox(8, title, spacer, sum);
+            head.setAlignment(Pos.CENTER_LEFT);
+            VBox groupBox = new VBox(8, head);
+            list.forEach(r -> groupBox.getChildren().add(r.view()));
+            listBox.getChildren().add(groupBox);
+        });
+        if (!absent.isEmpty()) {
+            Label none = new Label("Не найдено на этом компьютере: " + String.join(", ", absent) + ".");
+            none.getStyleClass().addAll("muted", "small");
+            none.setWrapText(true);
+            listBox.getChildren().add(none);
+        }
+        boolean showAdmin = blocked > 0 && !ctx.admin();
+        adminRow.setManaged(showAdmin);
+        adminRow.setVisible(showAdmin);
+        adminText.setText("[ ADMIN ] Ещё " + blocked + " " + (blocked == 1 ? "категория доступна" : "категорий доступны")
+                + " только с правами администратора: системные временные файлы, обновления, установщики драйверов.");
+
+        long beyond = scans.stream().filter(s -> s.category().beyondWindows()).mapToLong(Cleaner.CategoryScan::bytes).sum();
+        long all = scans.stream().filter(s -> !s.blocked()).mapToLong(Cleaner.CategoryScan::bytes).sum();
+        foundLabel.setText(Format.bytes(all));
+        if (resultLine.getText().isEmpty() && beyond > 0) {
+            resultLine.setText("Из них " + Format.bytes(beyond) + " — то, что встроенная очистка Windows не находит (метка «СВЕРХ WINDOWS»).");
+        }
+        updateTotal();
+    }
+
+    private List<Cleaner.CategoryScan> selectedScans() {
+        return rows.stream().filter(Row::on).map(r -> r.scan).toList();
+    }
+
+    private void updateTotal() {
+        List<Cleaner.CategoryScan> sel = selectedScans();
+        long bytes = sel.stream().mapToLong(Cleaner.CategoryScan::bytes).sum();
+        totalLabel.setText(rows.isEmpty() ? "" : "ВЫБРАНО  " + sel.size() + " из " + rows.stream().filter(r -> !r.scan.blocked()).count()
+                + "  ·  " + Format.bytes(bytes));
+        cleanButton.setText(bytes > 0 ? "[ ОЧИСТИТЬ " + Format.bytes(bytes) + " ]" : "[ ОЧИСТИТЬ ]");
+        if (scanned && !busy) showDisk(DiskSpace.system().free() + bytes);
+        refreshButtons();
+    }
+
+    private void refreshButtons() {
+        cleanButton.setDisable(busy || selectedScans().stream().noneMatch(s -> s.bytes() > 0 || s.files() > 0));
+        for (Node n : List.of(refreshButton, spaceButton, quickButton, deepButton, ageBox)) n.setDisable(busy);
+        rows.forEach(r -> r.check.setDisable(busy || r.scan.blocked()));
+    }
+
+    private void applyPreset(boolean deep) {
+        syncing = true;
+        for (Row r : rows) {
+            CleanCategory c = r.scan.category();
+            boolean on = !r.scan.blocked() && (deep ? c.inDeep() : c.inQuick());
+            r.check.setSelected(on);
+        }
+        syncing = false;
+        // presets also cover categories not on this computer, so they work when an app is installed later
+        chosen.clear();
+        CleanCatalog.all().stream().filter(c -> deep ? c.inDeep() : c.inQuick()).forEach(c -> chosen.add(c.id()));
+        saveChoice();
+        updateTotal();
+    }
+
+    private void saveChoice() {
+        settings.selected = new ArrayList<>(chosen);
+        ctx.saveSettings();
+    }
+
+    // ================================================================== actions
+
+    /** Counts only: nothing is deleted (SRS FR-C02). */
+    private void scan() {
+        if (busy) return;
+        console.getItems().clear();
+        resultLine.setText("");
+        rescan();
+    }
+
+    private void rescan() {
+        progress.start("Ищу мусор", 0);
+        Cleaner cleaner = CleanerTool.cleaner(settings, ctx.admin(), Clock.systemDefaultZone());
+        run("Поиск мусора", progressAdapter(), (l, t) -> cleaner.scan(CleanCatalog.all(), l, t), this::showScan);
+    }
+
+    private void clean() {
+        List<Cleaner.CategoryScan> sel = selectedScans();
+        if (sel.isEmpty()) return;
+        long bytes = sel.stream().mapToLong(Cleaner.CategoryScan::bytes).sum();
+        long files = sel.stream().filter(s -> s.category().kind() == CleanCategory.Kind.FILES)
+                .mapToLong(Cleaner.CategoryScan::files).sum();
+        boolean bin = sel.stream().anyMatch(s -> s.category().kind() == CleanCategory.Kind.RECYCLE_BIN);
+        List<String> running = sel.stream().filter(Cleaner.CategoryScan::appRunning).map(s -> s.category().title()).toList();
+        // Short on purpose: one question and at most a few one-line notes.
+        StringBuilder msg = new StringBuilder("Удалить " + files + " " + CleanerTool.files(files) + " · " + Format.bytes(bytes) + "?\n\n"
+                + "Без Корзины. Пароли, история и документы не трогаются.");
+        if (bin) msg.append("\nКорзина тоже будет очищена.");
+        if (sel.stream().anyMatch(s -> !s.category().services().isEmpty())) {
+            msg.append("\nСлужбы обновления остановятся на время очистки.");
+        }
+        if (!running.isEmpty()) {
+            String names = running.size() <= 2 ? String.join(", ", running)
+                    : running.get(0) + ", " + running.get(1) + " и ещё " + (running.size() - 2);
+            msg.append("\nОткрыты ").append(names).append(": их свежие файлы пропущу.");
+        }
+        if (!WinxDialog.confirm(window(), "Очистка", msg.toString(), "Очистить", true)) return;
+
+        long freeBefore = DiskSpace.system().free();
+        resultLine.setText("");
+        console.getItems().clear();
+        progress.start("Удаляю мусор", sel.size());
+        Cleaner cleaner = CleanerTool.cleaner(settings, ctx.admin(), Clock.systemDefaultZone());
+        run("Очистка", progressAdapter(), (l, t) -> cleaner.clean(sel, l, t), r -> {
+            long freeAfter = DiskSpace.system().free();
+            new CleanHistory(ctx.paths().historyFile()).add(CleanerTool.entry(r, false, freeBefore, freeAfter));
+            String line = "Освобождено " + Format.bytes(r.freedBytes()) + " · удалено " + r.deletedFiles() + " "
+                    + CleanerTool.files(r.deletedFiles()) + " · пропущено " + r.skippedFiles()
+                    + " · " + Format.duration(r.took());
+            ctx.actionLog().append("cleaner", line);
+            resultLine.setText("[ OK ] Освобождено " + Format.bytes(r.freedBytes()) + " · удалено " + r.deletedFiles()
+                    + " " + CleanerTool.files(r.deletedFiles()) + (r.skippedFiles() > 0 ? " · занято " + r.skippedFiles() : "")
+                    + "  ·  диск " + DiskSpace.system().drive() + " " + Format.bytes(freeBefore) + " → " + Format.bytes(freeAfter));
+            rescan();
+        });
+    }
+
+    /** "Что занимает место": read-only walk of the user's profile. */
+    private void analyzeSpace() {
+        Path home = Path.of(System.getProperty("user.home"));
+        resultLine.setText("");
+        progress.start("Смотрю, что занимает место в " + home, 0);
+        run("Анализ места", progressAdapter(), (l, t) -> SpaceAnalyzer.analyze(home, l, t), result -> {
+            List<SpaceAnalyzer.Item> trash = SpaceDialog.show(window(), result);
+            if (trash.isEmpty()) {
+                showDisk(null);
+                updateTotal();
+                return;
+            }
+            int moved = 0;
+            long bytes = 0;
+            for (SpaceAnalyzer.Item i : trash) {
+                try {
+                    if (RecycleBinApi.moveToTrash(i.path())) {
+                        moved++;
+                        bytes += i.bytes();
+                    }
+                } catch (RuntimeException ex) {
+                    console.appendAll(List.of(ConsoleView.line(ProgressListener.Level.ERROR, ex.getMessage())));
+                }
+            }
+            String line = "В Корзину: " + moved + " " + CleanerTool.files(moved) + " (" + Format.bytes(bytes) + ")";
+            ctx.actionLog().append("cleaner", line);
+            resultLine.setText("[ OK ] " + line + ". Место освободится, когда Корзина будет очищена.");
+            rescan();
+        });
+    }
+
+    private void showProgress(boolean on) {
+        progress.setManaged(on);
+        progress.setVisible(on);
+        listScroll.setManaged(!on);
+        listScroll.setVisible(!on);
+    }
+
+    // ================================================================== plumbing
+
+    private FxProgress progressAdapter() {
+        return new FxProgress(progress::update, console::appendAll);
+    }
+
+    private <T> void run(String name, FxProgress fx, TaskRunner.Job<T> job, java.util.function.Consumer<T> onDone) {
+        CompletableFuture<T> future;
+        try {
+            future = ctx.taskRunner().submit(name, false, job, fx);
+        } catch (TaskRunner.BusyException e) {
+            WinxDialog.info(window(), "Подождите", e.getMessage());
+            return;
+        }
+        busy = true;
+        showProgress(true);
+        refreshButtons();
+        future.whenComplete((result, error) -> {
+            fx.flush();
+            Platform.runLater(() -> {
+                busy = false;
+                showProgress(false);
+                refreshButtons();
+                if (error == null) {
+                    onDone.accept(result);
+                } else {
+                    Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+                    if (cause instanceof CancellationException) {
+                        resultLine.setText("[ -- ] Остановлено");
+                    } else {
+                        resultLine.setText("[ ERR ] " + cause.getMessage());
+                        console.appendAll(List.of(ConsoleView.line(ProgressListener.Level.ERROR,
+                                cause.getClass().getSimpleName() + ": " + cause.getMessage())));
+                    }
+                }
+                updateTotal();
+            });
+        });
+    }
+
+    private Window window() {
+        return getScene() == null ? null : getScene().getWindow();
+    }
+
+    /** "1 объект, 2 объекта, 5 объектов" for the Recycle Bin. */
+    private static String objects(long n) {
+        String f = CleanerTool.files(n);
+        return switch (f) {
+            case "файл" -> "объект";
+            case "файла" -> "объекта";
+            default -> "объектов";
+        };
+    }
+}

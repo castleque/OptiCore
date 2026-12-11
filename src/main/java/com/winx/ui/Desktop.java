@@ -1,0 +1,46 @@
+package com.winx.ui;
+
+import com.winx.core.AppLog;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+/** Opens folders in Explorer without loading AWT. */
+public final class Desktop {
+
+    private Desktop() {}
+
+    public static void openFolder(Path folder) {
+        try {
+            new ProcessBuilder("explorer.exe", folder.toAbsolutePath().toString()).start();
+        } catch (IOException e) {
+            AppLog.error("Cannot open folder " + folder, e);
+        }
+    }
+
+    /**
+     * Opens Windows "System Protection" (System Properties → Защита системы), where a restore
+     * point is created. Started through the shell, so Windows asks for administrator rights itself.
+     *
+     * @return false if it could not be opened (or the user declined the UAC prompt)
+     */
+    public static boolean openSystemProtection() {
+        try {
+            int code = com.sun.jna.platform.win32.Shell32.INSTANCE.ShellExecute(null, "open",
+                    "SystemPropertiesProtection.exe", null, null, com.sun.jna.platform.win32.WinUser.SW_SHOWNORMAL).intValue();
+            return code > 32;
+        } catch (RuntimeException | UnsatisfiedLinkError e) {
+            AppLog.error("Cannot open System Protection", e);
+            return false;
+        }
+    }
+
+    /** Opens the file's folder in Explorer with the file selected. */
+    public static void showFile(Path file) {
+        try {
+            new ProcessBuilder("explorer.exe", "/select,", file.toAbsolutePath().toString()).start();
+        } catch (IOException e) {
+            AppLog.error("Cannot show file " + file, e);
+        }
+    }
+}
