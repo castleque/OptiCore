@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - 'pom.xml'
       - 'packaging/**'
+      - 'android/**'
       - '.github/workflows/release.yml'
   workflow_dispatch: {}
 
@@ -20,7 +21,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  android:
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
   release:
+    needs: android
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -46,6 +52,8 @@ jobs:
           }
           $notes += ''
           $notes += '**How to install:** download `OptiCore-' + $version + '-windows-x64.zip` below, unpack it and run `OptiCore\OptiCore.exe`. No Java needed. Windows 10/11, 64-bit.'
+          $notes += ''
+          $notes += '**On the phone:** open `OptiCore-android.apk` below on an Android phone (10 or newer) and allow the installation. It is needed only for file transfer.'
           $notes += ''
           $notes += 'If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the program has no paid digital signature.'
           Set-Content -Encoding UTF8 -Path notes.md -Value $notes
@@ -73,11 +81,18 @@ jobs:
         shell: pwsh
         run: ./packaging/build-exe.ps1 -Zip
 
+      - uses: actions/download-artifact@v4
+        if: steps.version.outputs.exists == 'False'
+        with:
+          name: android-app
+          path: dist
+
       - name: Publish release
         if: steps.version.outputs.exists == 'False'
         shell: pwsh
         run: |
           $v = '${{ steps.version.outputs.version }}'
-          gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" `
+          Move-Item dist/app-release.apk dist/OptiCore-android.apk
+          gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" dist/OptiCore-android.apk `
             --title "OptiCore ${v}: ${{ steps.version.outputs.title }}" `
             --notes-file notes.md --latest --target $env:GITHUB_SHA

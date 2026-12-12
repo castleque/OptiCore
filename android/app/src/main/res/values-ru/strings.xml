@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waiting">Жду компьютер</string>
+    <string name="connected">Соединено: %1$s</string>
+    <string name="how">Откройте на компьютере OptiCore → Передача. Оба устройства должны быть в одной сети Wi-Fi, или компьютер должен подключиться к точке доступа этого телефона. Интернет не нужен.</string>
+    <string name="address">Адрес этого телефона: %1$s</string>
+    <string name="no_address">Нет локальной сети. Включите Wi-Fi или точку доступа.</string>
+    <string name="send">ОТПРАВИТЬ ФАЙЛЫ</string>
+    <string name="received">ПОЛУЧЕННЫЕ ФАЙЛЫ</string>
+    <string name="clear">ОЧИСТИТЬ СПИСОК</string>
+    <string name="stay">Оставаться на связи, когда приложение закрыто</string>
+    <string name="paired">Знакомые компьютеры</string>
+    <string name="forget">ЗАБЫТЬ</string>
+    <string name="forget_ask">Забыть %1$s? Чтобы снова передавать файлы, понадобится ещё раз сверить код.</string>
+    <string name="pair_title">Новый компьютер</string>
+    <string name="pair_text">%1$s хочет соединиться. На его экране должен быть такой же код:</string>
+    <string name="pair_yes">Код совпадает</string>
+    <string name="no">Нет</string>
+    <string name="state_waiting">ждёт</string>
+    <string name="state_sent">отправлено</string>
+    <string name="state_received">получено, нажмите, чтобы открыть</string>
+    <string name="state_cancelled">отменено</string>
+    <string name="state_refused">отменено на компьютере</string>
+    <string name="state_lost">связь прервалась</string>
+    <string name="state_not_read">файл не прочитан</string>
+    <string name="state_not_saved">не сохранился: проверьте место</string>
+    <string name="cancel_ask">Отменить передачу этого файла?</string>
+    <string name="yes">Да</string>
+    <string name="files_empty">Здесь появятся отправленные и полученные файлы. Отправлять можно и через «Поделиться» в галерее или другом приложении.</string>
+    <string name="cannot_open">Нет приложения, которое открывает такой файл</string>
+    <string name="channel">Связь с компьютером</string>
+    <string name="channel_files">Полученные файлы</string>
+    <string name="stop">Выключить</string>
+    <string name="speed">%1$s/с</string>
+    <plurals name="got">
+        <item quantity="one">Получен %1$d файл</item>
+        <item quantity="few">Получено %1$d файла</item>
+        <item quantity="many">Получено %1$d файлов</item>
+        <item quantity="other">Получено %1$d файла</item>
+    </plurals>
+</resources>

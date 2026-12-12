@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OptiCore</string>
+    <string name="waiting">Waiting for the computer</string>
+    <string name="connected">Connected: %1$s</string>
+    <string name="how">Open OptiCore → Transfer on the computer. Both devices have to be in one Wi-Fi network, or the computer in the hotspot of this phone. Internet is not needed.</string>
+    <string name="address">Address of this phone: %1$s</string>
+    <string name="no_address">No local network. Turn on Wi-Fi or the hotspot.</string>
+    <string name="send">SEND FILES</string>
+    <string name="received">RECEIVED FILES</string>
+    <string name="clear">CLEAR THE LIST</string>
+    <string name="stay">Stay connected when the app is closed</string>
+    <string name="paired">Paired computers</string>
+    <string name="forget">FORGET</string>
+    <string name="forget_ask">Forget %1$s? To transfer files again, you will have to compare the code once more.</string>
+    <string name="pair_title">New computer</string>
+    <string name="pair_text">%1$s wants to connect. The same code has to be on its screen:</string>
+    <string name="pair_yes">The code is the same</string>
+    <string name="no">No</string>
+    <string name="state_waiting">waiting</string>
+    <string name="state_sent">sent</string>
+    <string name="state_received">received, tap to open</string>
+    <string name="state_cancelled">cancelled</string>
+    <string name="state_refused">cancelled on the computer</string>
+    <string name="state_lost">connection was lost</string>
+    <string name="state_not_read">the file cannot be read</string>
+    <string name="state_not_saved">not saved: check free space</string>
+    <string name="cancel_ask">Cancel the transfer of this file?</string>
+    <string name="yes">Yes</string>
+    <string name="files_empty">Files you send and receive appear here. You can also use “Share” in the gallery or any other app.</string>
+    <string name="cannot_open">There is no app that opens this file</string>
+    <string name="channel">Connection to the computer</string>
+    <string name="channel_files">Received files</string>
+    <string name="stop">Turn off</string>
+    <string name="speed">%1$s/s</string>
+    <plurals name="got">
+        <item quantity="one">%1$d file received</item>
+        <item quantity="other">%1$d files received</item>
+    </plurals>
+</resources>

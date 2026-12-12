@@ -1,0 +1,86 @@
+# Builds the Android app and passes real files through it in an emulator.
+# release.yml calls it too, so a broken app never gets into a release.
+name: Android
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'android/**'
+      - 'src/main/java/com/winx/tools/transfer/**'
+      - '.github/workflows/android.yml'
+  workflow_call: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/opticore.jks"
+            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/opticore.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "no permanent key: signed with a temporary one"
+          fi
+
+      - name: Build
+        run: gradle -p android assembleRelease lintRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Files there and back, Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash android/check/check.sh && mv check-out check-34
+
+      - name: Files there and back, Android 10
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash android/check/check.sh && mv check-out check-29
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-check
+          path: |
+            check-*/*.png
+            check-*/*.txt
+            android/app/build/reports/lint-results-release.txt

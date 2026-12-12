@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+// the version is the version of the whole program: the first entry of news.txt
+def news = new File(rootDir, '../src/main/resources/com/winx/news.txt').getText('UTF-8')
+def version = (news =~ /(?m)^## (\d+)\.(\d+) /)
+version.find()
+def major = version.group(1) as int
+def minor = version.group(2) as int
+
+// the connection is the same code on the computer and on the phone
+def shared = layout.buildDirectory.dir('generated/shared')
+def copyShared = tasks.register('copyShared', Sync) {
+    from('../../src/main/java') { include 'com/winx/tools/transfer/proto/**' }
+    into shared
+}
+def copyFont = tasks.register('copyFont', Sync) {
+    from('../../src/main/resources/com/winx/fonts') { include '*.ttf', '*.otf' }
+    into layout.buildDirectory.dir('generated/fontAssets')
+}
+tasks.named('preBuild') { dependsOn copyShared, copyFont }
+
+android {
+    namespace 'com.castleque.opticore'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.castleque.opticore'
+        minSdk 29
+        targetSdk 34
+        versionCode major * 100 + minor
+        versionName "${major}.${minor}"
+    }
+    sourceSets.main {
+        java.srcDir shared
+        assets.srcDir layout.buildDirectory.dir('generated/fontAssets')
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        permanent {
+            if (System.getenv('ANDROID_KEYSTORE')) {
+                storeFile file(System.getenv('ANDROID_KEYSTORE'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'opticore'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // without the permanent key the app works too, but an update has to be installed anew
+            signingConfig System.getenv('ANDROID_KEYSTORE') ? signingConfigs.permanent : signingConfigs.debug
+        }
+    }
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        disable 'GradleDependency', 'OldTargetApi', 'AndroidGradlePluginVersion'
+    }
+}

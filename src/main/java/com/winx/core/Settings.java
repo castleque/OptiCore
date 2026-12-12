@@ -16,10 +16,21 @@ public final class Settings {
     public Boot boot = new Boot();
     public Preview preview = new Preview();
     public Clipboard clipboard = new Clipboard();
+    public Transfer transfer = new Transfer();
     /** Tools that work without the window start together with Windows. */
     public boolean autostart = true;
     /** The message "OptiCore goes on working near the clock" was shown. */
     public boolean trayExplained = false;
+
+    /** Files to the phone and back. */
+    public static final class Transfer {
+        /** Stay in touch with the phone when the window is closed. */
+        public boolean enabled = false;
+        /** How phones recognise this computer; made at the first use. */
+        public String id;
+        /** Folder for received files; null = OptiCore inside Downloads. */
+        public String folder;
+    }
 
     /** History of the clipboard. */
     public static final class Clipboard {
@@ -202,6 +213,8 @@ public final class Settings {
         if (benchmark == null) benchmark = new Benchmark();
         if (boot == null) boot = new Boot();
         if (preview == null) preview = new Preview();
+        if (transfer == null) transfer = new Transfer();
+        if (transfer.id != null && !transfer.id.matches("[0-9a-f]{32}")) transfer.id = null;
         if (clipboard == null) clipboard = new Clipboard();
         if (Hotkey.parse(clipboard.key) == null) clipboard.key = Clipboard.KEY;
         if (!Clipboard.KEEP_DAYS.contains(clipboard.keepDays)) clipboard.keepDays = 90;

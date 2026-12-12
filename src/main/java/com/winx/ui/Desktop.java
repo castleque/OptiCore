@@ -35,6 +35,15 @@ public final class Desktop {
         }
     }
 
+    /** Opens a web page in the user's browser. */
+    public static void openLink(String url) {
+        try {
+            com.sun.jna.platform.win32.Shell32.INSTANCE.ShellExecute(null, "open", url, null, null, com.sun.jna.platform.win32.WinUser.SW_SHOWNORMAL);
+        } catch (RuntimeException | UnsatisfiedLinkError e) {
+            AppLog.error("Cannot open " + url, e);
+        }
+    }
+
     /** Opens the file's folder in Explorer with the file selected. */
     public static void showFile(Path file) {
         try {

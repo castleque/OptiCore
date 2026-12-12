@@ -267,6 +267,7 @@ public final class MediaPlayer implements AutoCloseable {
                 long t = video.timeUs();
                 if (t < skipTo - 20_000) continue; // Windows jumps to the nearest whole picture before the place
                 boolean late = false;
+                if (durationUs > 0) t = Math.min(t, durationUs); // the last picture may be later than the end: it would wait forever
                 if (!first) {
                     synchronized (lock) {
                         while (!closed && seen == epoch) {

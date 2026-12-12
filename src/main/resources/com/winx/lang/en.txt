@@ -2571,6 +2571,116 @@
   Code
 = Торренты
   Torrents
+= Новый телефон
+  New phone
+= [ НЕТ ]
+  [ NO ]
+= [ КОД СОВПАДАЕТ ]
+  [ THE CODE IS THE SAME ]
+= Теперь подтвердите на телефоне.
+  Now confirm on the phone.
+= Такой же код должен быть на экране телефона. Если цифры другие, нажмите «Нет»: кто-то пытается подключиться вместо него.
+  The same code has to be on the phone’s screen. If the digits are different, press “No”: somebody is trying to connect instead of it.
+= ПЕРЕДАЧА
+  TRANSFER
+= Передача файлов на телефон
+  File transfer to the phone
+= Файлы идут напрямую между компьютером и телефоном Android: без интернета, без аккаунта и без сжатия.
+  Files go directly between the computer and an Android phone: no internet, no account, no compression.
+= Файлы на телефон и обратно без интернета.
+  Files to the phone and back without internet.
+= Телефон не подключён
+  The phone is not connected
+= Соединено: {0}
+  Connected: {0}
+= Соединение не подтверждено на одном из устройств.
+  The connection was not confirmed on one of the devices.
+= Телефон сейчас занят другим компьютером.
+  The phone is busy with another computer now.
+= Телефон больше не помнит этот компьютер. Нажмите «Соединить» ещё раз.
+  The phone no longer remembers this computer. Press “Connect” once more.
+= Не удалось соединиться. Проверьте, что OptiCore открыт на телефоне, а оба устройства в одной сети.
+  Could not connect. Check that OptiCore is open on the phone and both devices are in one network.
+= Файлы с телефона
+  Files from the phone
+= Получено файлов: {0}
+  Files received: {0}
+= [ ОТКЛЮЧИТЬ ]
+  [ DISCONNECT ]
+= Откройте OptiCore на телефоне. Подойдёт одна сеть Wi-Fi или точка доступа самого телефона, даже без интернета. Компьютер найдёт телефон сам.
+  Open OptiCore on the phone. One Wi-Fi network or the hotspot of the phone itself will do, even without internet. The computer finds the phone by itself.
+= [ СОЕДИНИТЬ ]
+  [ CONNECT ]
+= Адрес выглядит так: 192.168.1.5. Он написан в приложении на телефоне.
+  The address looks like this: 192.168.1.5. It is written in the app on the phone.
+= Телефон не нашёлся? Введите его адрес
+  Phone not found? Type its address
+= Телефон
+  Phone
+= [ ОТПРАВИТЬ ФАЙЛЫ ]
+  [ SEND FILES ]
+= [ ОТПРАВИТЬ ПАПКУ ]
+  [ SEND A FOLDER ]
+= [ ПОЛУЧЕННЫЕ ФАЙЛЫ ]
+  [ RECEIVED FILES ]
+= Полученные файлы
+  Received files
+= Пока ничего не получено. Файлы с телефона появятся в папке {0}
+  Nothing has been received yet. Files from the phone will appear in the folder {0}
+= [ ПАПКА… ]
+  [ FOLDER… ]
+= [ УБРАТЬ ГОТОВЫЕ ]
+  [ REMOVE FINISHED ]
+= Перетащите файлы сюда или нажмите «Отправить файлы».
+  Drop files here or press “Send files”.
+= Оставаться на связи с телефоном, когда окно закрыто
+  Stay connected to the phone when the window is closed
+= [ ПРИЛОЖЕНИЕ ДЛЯ ANDROID ]
+  [ ANDROID APP ]
+= Ищу телефон…
+  Looking for the phone…
+= [ OK ] Соединено: {0}
+  [ OK ] Connected: {0}
+= Осталось: {0}
+  Left: {0}
+= Осталось: {0} · {1}/с · {2}
+  Left: {0} · {1}/s · {2}
+= {0} с
+  {0} s
+= {0} ч {1} мин
+  {0} h {1} min
+= не в сети
+  not here
+= [ ЗАБЫТЬ ]
+  [ FORGET ]
+= Забыть телефон
+  Forget the phone
+= {0}\n\nЧтобы снова передавать файлы, понадобится ещё раз сверить код.
+  {0}\n\nTo transfer files again, you will have to compare the code once more.
+= Забыть
+  Forget
+= Соединяюсь…
+  Connecting…
+= ждёт
+  waiting
+= получено
+  received
+= отправлено
+  sent
+= отменено
+  cancelled
+= связь прервалась
+  connection lost
+= файл не прочитан
+  file cannot be read
+= не сохранился: проверьте место
+  not saved: check free space
+= отменено на другом устройстве
+  cancelled on the other device
+= В ПАПКЕ
+  IN FOLDER
+= ОТМЕНА
+  CANCEL
 = ПРИМЕНИТЬ
   APPLY
 = УЗНАТЬ, КАК СЕЙЧАС
@@ -3431,8 +3541,6 @@
   The language changes after OptiCore restarts. Restart now?
 = [ НАЖМИТЕ КЛАВИШИ… ]
   [ PRESS THE KEYS… ]
-= {0} с
-  {0} s
 = 0 с
   0 s
 = Останавливаю после текущего файла…

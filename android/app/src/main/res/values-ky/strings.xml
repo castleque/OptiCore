@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waiting">Компьютерди күтүп жатам</string>
+    <string name="connected">Туташты: %1$s</string>
+    <string name="how">Компьютерде OptiCore → Өткөрүүнү ачыңыз. Эки түзмөк тең бир Wi-Fi тармагында болушу керек же компьютер ушул телефондун байланыш чекитине туташсын. Интернет кереги жок.</string>
+    <string name="address">Бул телефондун дареги: %1$s</string>
+    <string name="no_address">Жергиликтүү тармак жок. Wi-Fi же байланыш чекитин күйгүзүңүз.</string>
+    <string name="send">ФАЙЛДАРДЫ ЖӨНӨТҮҮ</string>
+    <string name="received">АЛЫНГАН ФАЙЛДАР</string>
+    <string name="clear">ТИЗМЕНИ ТАЗАЛОО</string>
+    <string name="stay">Колдонмо жабык болсо да байланышта калуу</string>
+    <string name="paired">Тааныш компьютерлер</string>
+    <string name="forget">УНУТУУ</string>
+    <string name="forget_ask">%1$s унутулсунбу? Файлдарды кайра өткөрүү үчүн кодду дагы бир жолу салыштыруу керек болот.</string>
+    <string name="pair_title">Жаңы компьютер</string>
+    <string name="pair_text">%1$s туташкысы келет. Анын экранында да ушундай код болушу керек:</string>
+    <string name="pair_yes">Код дал келет</string>
+    <string name="no">Жок</string>
+    <string name="state_waiting">күтүүдө</string>
+    <string name="state_sent">жөнөтүлдү</string>
+    <string name="state_received">алынды, ачуу үчүн басыңыз</string>
+    <string name="state_cancelled">жокко чыгарылды</string>
+    <string name="state_refused">компьютерде жокко чыгарылды</string>
+    <string name="state_lost">байланыш үзүлдү</string>
+    <string name="state_not_read">файл окулган жок</string>
+    <string name="state_not_saved">сакталган жок: бош орунду текшериңиз</string>
+    <string name="cancel_ask">Бул файлды өткөрүү жокко чыгарылсынбы?</string>
+    <string name="yes">Ооба</string>
+    <string name="files_empty">Жөнөтүлгөн жана алынган файлдар ушул жерде көрүнөт. Галереядан же башка колдонмодон «Бөлүшүү» аркылуу да жөнөтсө болот.</string>
+    <string name="cannot_open">Мындай файлды ачуучу колдонмо жок</string>
+    <string name="channel">Компьютер менен байланыш</string>
+    <string name="channel_files">Алынган файлдар</string>
+    <string name="stop">Өчүрүү</string>
+    <string name="speed">%1$s/с</string>
+    <plurals name="got">
+        <item quantity="one">%1$d файл алынды</item>
+        <item quantity="other">%1$d файл алынды</item>
+    </plurals>
+</resources>

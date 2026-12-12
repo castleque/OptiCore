@@ -1,4 +1,11 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.0 | 13.12.2026 | File transfer to the phone
+- The new Transfer tool sends files and folders to an Android phone and receives them back. No internet or account is needed, files are not compressed
+- It needs the OptiCore app for Android: the file OptiCore-android.apk is on this page
+- One Wi-Fi network or the hotspot of the phone is enough. The computer finds the phone by itself; the first time you compare a code on the two screens
+- Everything is encrypted on the way. If the connection breaks, unfinished files are sent again
+- Quick look: with some MP4 videos the button did not notice the end of the file
+
 ## 10.0 | 13.12.2026 | Clipboard history
 - The new Clipboard tool remembers everything you copied: texts, links, code, pictures and files. It is off until you turn it on
 - Tabs sort the records by themselves, there is a search, and important things can be pinned

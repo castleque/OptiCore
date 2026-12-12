@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-  <b>Windows maintenance terminal:</b> cleanup, optimization, Downloads sorting, internet check and benchmark.<br>
+  <b>Windows maintenance terminal:</b> cleanup, optimization, Downloads sorting, quick look at files, clipboard history, file transfer to Android, internet check and benchmark.<br>
   Kyrgyz, Russian and English. Dark and white theme.
 </p>
 
@@ -72,6 +72,7 @@ To update, replace the folder with the new one. To remove OptiCore, delete the f
 | **Sorting** | Sorts Downloads into folders by type, name, month or site. Every sorting can be undone. Finds duplicates and old installers. |
 | **Quick look** | Select a file in Explorer and press Space: photos, PDF, Word, Excel, PowerPoint, music, video, ZIP and RAR archives and highlighted code open at once, without their programs. The key can be changed. |
 | **Clipboard** | Remembers copied texts, links, code, pictures and files, sorts them into tabs and finds them again. Ctrl+Alt+V pastes from the history in any program. Encrypted, stays on the computer. |
+| **Transfer** | Files and folders to an Android phone and back over Wi-Fi or the phone's hotspot: no internet, no account, no compression, encrypted. Needs the OptiCore app (`OptiCore-android.apk` in the release, Android 10+). |
 | **Internet** | Speed, ping under load, a game test, where the problem is, DNS comparison, monitoring. |
 | **Benchmark** | Processor, memory, disk and graphics scores, a stress test and hardware advice. |
 
@@ -108,4 +109,4 @@ powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v10.0`
+Current version: `OPTICORE v11.0`

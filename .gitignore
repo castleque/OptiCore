@@ -4,3 +4,10 @@ target/
 .vscode/
 dist/
 packaging/winx-256.png
+
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+check-*/
+*.jks
