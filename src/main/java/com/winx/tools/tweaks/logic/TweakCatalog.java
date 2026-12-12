@@ -139,11 +139,6 @@ public final class TweakCatalog {
         l.add(Tweak.of("lock-blur-off", Section.CUSTOM, tr("Выключить размытие на экране блокировки"),
                         tr("Фон остаётся чётким, когда вы вводите PIN или пароль."))
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "DisableAcrylicBackgroundOnLogon", 1, null, 0).group(tr("Оформление")).build());
-        l.add(Tweak.of("selection-gray", Section.CUSTOM, tr("Другой цвет выделения: тёмно-серый"),
-                        tr("Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах становятся серыми вместо обычных синих."))
-                .string(HKCU, "Control Panel\\Colors", "Hilight", "90 88 85", "0 120 215", "0 120 215")
-                .string(HKCU, "Control Panel\\Colors", "HotTrackingColor", "90 88 85", "0 102 204", "0 102 204")
-                .after(Effect.RELOGIN).group(tr("Оформление")).build());
         l.add(Tweak.of("small-caption", Section.CUSTOM, tr("Маленькие кнопки окон"),
                         tr("Заголовок окна и кнопки «Свернуть», «Развернуть», «Закрыть» становятся ниже. Программы, которые рисуют заголовок сами (браузеры, Проводник Windows 11), не меняются."))
                 .string(HKCU, "Control Panel\\Desktop\\WindowMetrics", "CaptionHeight", "-270", "-330", "-330")

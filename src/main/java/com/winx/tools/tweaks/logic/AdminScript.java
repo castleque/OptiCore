@@ -87,7 +87,7 @@ public final class AdminScript implements TweakEngine.AdminRunner {
     private static final String TO_FILE_END = "\" 2>&1";
 
     /** A command line whose output goes to a file instead of nowhere. */
-    static String toFile(String command, Path file) {
+    public static String toFile(String command, Path file) {
         return command + " >\"" + file + TO_FILE_END;
     }
 

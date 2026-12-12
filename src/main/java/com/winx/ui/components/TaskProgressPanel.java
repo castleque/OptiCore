@@ -97,6 +97,11 @@ public final class TaskProgressPanel extends VBox {
         stoppingText = text;
     }
 
+    /** For work that Windows itself does and nothing can interrupt; call after {@link #start}. */
+    public void cannotStop() {
+        stop.setDisable(true);
+    }
+
     /** Shown after stop was pressed: the job ends at the next file. */
     private void stopping() {
         stop.setDisable(true);

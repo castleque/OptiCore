@@ -22,6 +22,11 @@ public final class Launcher {
             com.winx.tools.cleaner.AutoClean.run();
             System.exit(0);
         }
+        for (String a : args) {
+            if (!a.startsWith(com.winx.tools.cleaner.AdminClean.FLAG)) continue;
+            System.out.println(com.winx.tools.cleaner.AdminClean.run(all));
+            System.exit(0);
+        }
         App.main(args);
     }
 }

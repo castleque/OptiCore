@@ -43,10 +43,10 @@ public final class CleanCatalog {
         List<CleanCategory> l = new ArrayList<>();
 
         // ---------------------------------------------------------------- system
-        l.add(c("temp-user", Group.SYSTEM, tr("Временные файлы"),
+        l.add(c("temp-user", Group.SYSTEM, tr("Временные файлы: папка %TEMP%"),
                 tr("Остатки установок и работы программ. Файлы моложе суток не трогаю — ими могут пользоваться."))
                 .roots("%TEMP%").aged().build());
-        l.add(c("temp-windows", Group.SYSTEM, tr("Временные файлы Windows"),
+        l.add(c("temp-windows", Group.SYSTEM, tr("Временные файлы: папка Windows\\Temp"),
                 tr("То же для самой Windows и служб."))
                 .roots("%WINDIR%\\Temp").admin().aged().build());
         l.add(c("thumbnails", Group.SYSTEM, tr("Кэш миниатюр и значков"),

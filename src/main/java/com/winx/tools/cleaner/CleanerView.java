@@ -15,6 +15,8 @@ import com.winx.tools.cleaner.logic.Cleaner;
 import com.winx.tools.cleaner.logic.DiskSpace;
 import com.winx.tools.cleaner.logic.SpaceAnalyzer;
 import com.winx.tools.sorter.logic.SortSchedule;
+import com.winx.tools.tweaks.logic.AdminScript;
+import com.winx.tools.tweaks.logic.Maintenance;
 import com.winx.ui.components.ConsoleView;
 import com.winx.ui.components.FxProgress;
 import com.winx.ui.components.Panel;
@@ -114,7 +116,16 @@ final class CleanerView extends VBox {
             more.setTooltip(new Tooltip(tr("Самые большие файлы и где они лежат")));
             more.setDisable(scan.blocked() || scan.biggest().isEmpty());
             more.setOnAction(e -> CategoryFilesDialog.show(window(), scan));
-            head.getChildren().addAll(state, spacer, size, more);
+            head.getChildren().addAll(state, spacer, size);
+            if (scan.blocked() && TaskScheduler.exePath().isPresent()) {
+                Button now = new Button(tr("[ ОЧИСТИТЬ ]"));
+                now.setMinWidth(Region.USE_PREF_SIZE);
+                now.setTooltip(new Tooltip(tr("Без перезапуска OptiCore: Windows один раз спросит права администратора.")));
+                now.setOnAction(e -> cleanAsAdmin(c));
+                head.getChildren().add(now);
+            } else {
+                head.getChildren().add(more);
+            }
 
             Label about = new Label(c.about());
             about.getStyleClass().addAll("muted", "small");
@@ -488,7 +499,10 @@ final class CleanerView extends VBox {
             HBox head = new HBox(8, title, spacer, sum);
             head.setAlignment(Pos.CENTER_LEFT);
             VBox groupBox = new VBox(8, head);
-            list.forEach(r -> groupBox.getChildren().add(r.view()));
+            for (Row r : list) {
+                groupBox.getChildren().add(r.view());
+                if (r.scan.category().id().equals("temp-windows")) groupBox.getChildren().add(storeRow());
+            }
             listBox.getChildren().add(groupBox);
         });
         addNote(nothing, tr("Установлено, но чистить нечего: "));
@@ -597,6 +611,74 @@ final class CleanerView extends VBox {
             resultLine.setText(tr("[ OK ] Освобождено {0} · удалено {1} {2}{3}  ·  диск {4} {5} → {6}", Format.bytes(r.freedBytes()), r.deletedFiles(), CleanerTool.files(r.deletedFiles()), r.skippedFiles() > 0 ? tr(" · занято {0}", r.skippedFiles()) : "", DiskSpace.system().drive(), Format.bytes(freeBefore), Format.bytes(freeAfter)));
             rescan();
         });
+    }
+
+    /** One [ADMIN] category, cleaned by a second OptiCore with administrator rights and no window. */
+    private void cleanAsAdmin(CleanCategory c) {
+        String exe = TaskScheduler.exePath().orElseThrow();
+        String msg = tr("{0}\n\nФайлы удаляются без Корзины. Windows спросит права администратора.", c.about());
+        if (!WinxDialog.confirm(window(), c.title(), msg, tr("Очистить"), true)) return;
+        long freeBefore = DiskSpace.system().free();
+        startFixed(tr("Удаляю мусор"));
+        run(tr("Очистка"), progressAdapter(), (l, t) -> AdminClean.start(new AdminScript(30 * 60_000L), exe, c, settings.minAgeHours), r -> {
+            if (r.declined()) {
+                resultLine.setText(tr("[ -- ] Права администратора не даны — ничего не изменено."));
+                return;
+            }
+            AdminClean.Report rep = r.report();
+            if (rep == null) {
+                resultLine.setText(tr("[ ERR ] Не удалось: ") + c.title() + ".");
+                return;
+            }
+            new CleanHistory(ctx.paths().historyFile()).add(new CleanHistory.Entry(java.time.Instant.now().toString(), rep.freed(), rep.deleted(),
+                    rep.skipped(), false, freeBefore, DiskSpace.system().free()));
+            String line = tr("{0} · освобождено {1}", c.title(), Format.bytes(rep.freed())) + (rep.skipped() > 0 ? tr(" · занято {0}", rep.skipped()) : "");
+            ctx.actionLog().append("cleaner", line);
+            resultLine.setText("[ OK ] " + line);
+        });
+    }
+
+    /** WinSxS is not a folder to delete from: only Windows itself knows which versions are spare. */
+    private Node storeRow() {
+        Label title = new Label(tr("Папка WinSxS"));
+        title.getStyleClass().add("summary-total");
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Button now = new Button(tr("[ ОЧИСТИТЬ WINSXS ]"));
+        now.setMinWidth(Region.USE_PREF_SIZE);
+        now.setOnAction(e -> cleanStore());
+        HBox head = new HBox(8, title, badge("ADMIN", tr("Нужны права администратора.")), spacer, now);
+        head.setAlignment(Pos.CENTER_LEFT);
+        Label about = new Label(tr("Прежние версии файлов Windows, оставшиеся после обновлений. Убирает их сама Windows, обычно за 5–20 минут. Сколько освободится, станет видно в конце."));
+        about.getStyleClass().addAll("muted", "small");
+        about.setWrapText(true);
+        VBox box = new VBox(2, head, about);
+        box.getStyleClass().add("clean-row");
+        return box;
+    }
+
+    private void cleanStore() {
+        if (!WinxDialog.confirm(window(), tr("Папка WinSxS"),
+                tr("Windows удалит прежние версии своих файлов, оставшиеся после обновлений. Вернуть их нельзя, но для работы они не нужны. Не выключайте компьютер, пока это идёт. Остановить уборку из OptiCore нельзя.\n\nWindows спросит права администратора."), tr("Очистить"), false)) return;
+        startFixed(tr("Очистка WinSxS"));
+        run(tr("Очистка WinSxS"), progressAdapter(),
+                (l, t) -> Maintenance.cleanStore(new AdminScript(3 * 3600_000L), () -> DiskSpace.system().free(), s -> l.progress(-1, s)), v -> {
+            resultLine.setText(switch (v.mark()) {
+                case OK -> "[ OK ] ";
+                case WARN -> "[ !! ] ";
+                case ERROR -> "[ ERR ] ";
+                case DECLINED -> "[ -- ] ";
+            } + v.text());
+            if (v.mark() != Maintenance.Mark.DECLINED) ctx.actionLog().append("cleaner", tr("Очистка WinSxS") + ": " + v.text());
+        });
+    }
+
+    /** Progress of work in another process: it cannot be stopped from here. */
+    private void startFixed(String verb) {
+        resultLine.setText("");
+        progress.start(verb, 0);
+        progress.cannotStop();
     }
 
     /** "Что занимает место": read-only walk of the user's profile. */

@@ -69,12 +69,21 @@ public final class TweakBackup {
         return saved.getOrDefault(tweakId, List.of());
     }
 
-    /** Remembers the original state; a second call for the same tweak keeps the first. */
+    /**
+     * Remembers the original state; a second call for the same tweak keeps the first and only adds values
+     * that the tweak did not touch in an earlier version of OptiCore.
+     */
     public synchronized void remember(String tweakId, List<Saved> values) {
-        if (saved.containsKey(tweakId)) return;
-        saved.put(tweakId, new ArrayList<>(values));
+        List<Saved> before = saved.get(tweakId);
+        List<Saved> all = new ArrayList<>(before == null ? List.of() : before);
+        for (Saved v : values) {
+            if (all.stream().noneMatch(s -> s.hive().equals(v.hive()) && s.key().equals(v.key()) && s.name().equals(v.name()))) all.add(v);
+        }
+        if (before != null && all.size() == before.size()) return;
+        saved.put(tweakId, all);
         if (!save()) { // without the originals there would be no way back: do not change anything
-            saved.remove(tweakId);
+            if (before == null) saved.remove(tweakId);
+            else saved.put(tweakId, before);
             throw new IllegalStateException(tr("Не удалось сохранить прежние значения, поэтому ничего не изменено"));
         }
     }

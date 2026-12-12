@@ -841,6 +841,10 @@
   The built-in Windows cleanup does not find this.
 = Самые большие файлы и где они лежат
   The biggest files and where they are
+= [ ОЧИСТИТЬ ]
+  [ CLEAN ]
+= Без перезапуска OptiCore: Windows один раз спросит права администратора.
+  Without restarting OptiCore: Windows asks for administrator rights once.
 = нужны права администратора
   administrator rights needed
 = [ !! ] открыт — свежие файлы пропущу  ·  {0}
@@ -857,8 +861,6 @@
   On a schedule
 = [ ЧТО ЗАНИМАЕТ МЕСТО ]
   [ WHAT TAKES UP SPACE ]
-= [ ОЧИСТИТЬ ]
-  [ CLEAN ]
 = [ ПОДРОБНЕЕ ▾ ]
   [ DETAILS ▾ ]
 = [ ПОДРОБНЕЕ ▴ ]
@@ -951,6 +953,24 @@
   [ OK ] Freed {0} · deleted {1} {2}{3}  ·  disk {4} {5} → {6}
 =  · занято {0}
    · in use {0}
+= {0}\n\nФайлы удаляются без Корзины. Windows спросит права администратора.
+  {0}\n\nThe files are deleted without the Recycle Bin. Windows will ask for administrator rights.
+= [ -- ] Права администратора не даны — ничего не изменено.
+  [ -- ] No administrator rights, nothing was changed.
+= [ ERR ] Не удалось: 
+  [ ERR ] Failed: 
+= {0} · освобождено {1}
+  {0} · freed {1}
+= Папка WinSxS
+  WinSxS folder
+= [ ОЧИСТИТЬ WINSXS ]
+  [ CLEAN WINSXS ]
+= Прежние версии файлов Windows, оставшиеся после обновлений. Убирает их сама Windows, обычно за 5–20 минут. Сколько освободится, станет видно в конце.
+  Earlier versions of Windows files left by updates. Windows itself removes them, usually in 5–20 minutes. How much space it frees is known at the end.
+= Windows удалит прежние версии своих файлов, оставшиеся после обновлений. Вернуть их нельзя, но для работы они не нужны. Не выключайте компьютер, пока это идёт. Остановить уборку из OptiCore нельзя.\n\nWindows спросит права администратора.
+  Windows will delete the previous versions of its files left after updates. They cannot be brought back, but they are not needed for work. Do not turn the computer off while it runs. It cannot be stopped from OptiCore.\n\nWindows will ask for administrator rights.
+= Очистка WinSxS
+  WinSxS cleanup
 = Смотрю, что занимает место в {0}
   Looking at what takes up space in {0}
 = Анализ места
@@ -989,12 +1009,12 @@
   Only the cache of pages and pictures. Passwords, sign-ins, history and bookmarks are not touched.
 = Готовые шейдеры игр. Пересоберутся сами: первый запуск игры будет чуть дольше.
   Ready-made game shaders. They are rebuilt automatically: the first start of a game takes a little longer.
-= Временные файлы
-  Temporary files
+= Временные файлы: папка %TEMP%
+  Temporary files: the %TEMP% folder
 = Остатки установок и работы программ. Файлы моложе суток не трогаю — ими могут пользоваться.
   Leftovers of installations and programs. Files newer than a day are kept, they may be in use.
-= Временные файлы Windows
-  Windows temporary files
+= Временные файлы: папка Windows\Temp
+  Temporary files: the Windows\Temp folder
 = То же для самой Windows и служб.
   The same for Windows itself and its services.
 = Кэш миниатюр и значков
@@ -1139,8 +1159,6 @@
   Recycle Bin emptied · {0}
 = Корзину очистить не удалось
   Could not empty the Recycle Bin
-= {0} · освобождено {1}
-  {0} · freed {1}
 = Служба «{0}» остановлена на время очистки
   Service “{0}” stopped for the cleanup
 = Службу «{0}» остановить не удалось — занятые файлы пропущу
@@ -2395,8 +2413,6 @@
   Reading…
 = Применяю…
   Applying…
-= [ -- ] Права администратора не даны — ничего не изменено.
-  [ -- ] No administrator rights, nothing was changed.
 = [ ERR ] Windows не показала настройки загрузчика.
   [ ERR ] Windows did not show the boot loader settings.
 = [ ERR ] Windows не изменила настройки загрузчика.
@@ -2513,26 +2529,16 @@
   Windows features: {0}
 = ПРОВЕРИТЬ И ПОЧИНИТЬ
   CHECK AND REPAIR
-= УБРАТЬ СТАРЫЕ ФАЙЛЫ
-  REMOVE OLD FILES
 = Починка системных файлов
   System file repair
 = Помогает, когда Windows вылетает, не открываются Параметры или не ставятся обновления. Windows сверит свои файлы с исправными и заменит повреждённые. Ваши файлы и программы не трогаются. Обычно 10–30 минут, может понадобиться интернет.
   Helps when Windows crashes, Settings do not open or updates do not install. Windows compares its files with good ones and replaces the damaged. Your files and programs are not touched. Usually 10–30 minutes, the internet may be needed.
-= Старые файлы обновлений
-  Old update files
-= После обновлений Windows хранит прежние версии своих файлов. Она убирает их сама, но не сразу — здесь это можно сделать сейчас. Обычно 5–20 минут.
-  After updates Windows keeps the previous versions of its files. It removes them itself, but not right away; you can do it here now. Usually 5–20 minutes.
 = Windows проверит свои файлы и восстановит повреждённые (команды DISM и SFC). Обычно это 10–30 минут. Компьютером можно пользоваться, но не выключайте его. Остановить проверку из OptiCore нельзя.\n\nWindows спросит права администратора.
   Windows will check its files and restore the damaged ones (the DISM and SFC commands). This usually takes 10–30 minutes. You can use the computer, but do not turn it off. The check cannot be stopped from OptiCore.\n\nWindows will ask for administrator rights.
 = Начать
   Start
 = Починка Windows
   Windows repair
-= Windows удалит прежние версии своих файлов, оставшиеся после обновлений. Вернуть их нельзя, но для работы они не нужны. Не выключайте компьютер, пока это идёт. Остановить уборку из OptiCore нельзя.\n\nWindows спросит права администратора.
-  Windows will delete the previous versions of its files left after updates. They cannot be brought back, but they are not needed for work. Do not turn the computer off while it runs. It cannot be stopped from OptiCore.\n\nWindows will ask for administrator rights.
-= Убрать
-  Remove
 = Жду права администратора…
   Waiting for administrator rights…
 = [ ERR ] Не получилось: {0}
@@ -2581,6 +2587,20 @@
   [ -- ] Windows did not create a new point: it usually makes no more than one a day. Earlier points are still there.
 = [ ERR ] Точка НЕ создана. Включите «Защиту системы» для диска C: и попробуйте снова.
   [ ERR ] The point was NOT created. Turn on “System Protection” for drive C: and try again.
+= Код цвета
+  Colour code
+= Возвращает состояние, которое было до изменений в OptiCore.
+  Returns everything to how it was before the changes in OptiCore.
+= Цвет выделения
+  Selection colour
+= Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах. Меняется сразу. Если рамка осталась прежней, выйдите из Windows и войдите снова.
+  The frame you draw around files on the desktop and in Explorer, and selected text in old programs. It changes at once. If the frame stays the same, sign out of Windows and sign in again.
+= Обычный синий Windows
+  The usual Windows blue
+= Цвет выделения: {0}
+  Selection colour: {0}
+= Цвет выделения: возвращён прежний
+  Selection colour: the earlier one is back
 = Автозапуск программ
   Programs that start with Windows
 = Ничего не запускается вместе с Windows.
@@ -2659,8 +2679,6 @@
   [ OK ] Done: {0}
 = [ -- ] Без прав администратора не изменено: 
   [ -- ] Not changed without administrator rights: 
-= [ ERR ] Не удалось: 
-  [ ERR ] Failed: 
 = Оптимизации: {0}
   Tweaks: {0}
 = ПЕРЕЗАПУСТИТЬ ПРОВОДНИК
@@ -2683,8 +2701,6 @@
   OptiCore has not changed anything yet
 = Изменено OptiCore: {0} — можно вернуть
   Changed by OptiCore: {0}, can be put back
-= Возвращает состояние, которое было до изменений в OptiCore.
-  Returns everything to how it was before the changes in OptiCore.
 = Выключить логотип Windows при загрузке
   Turn off the Windows logo at startup
 = Экран загрузки остаётся без логотипа Windows или производителя компьютера.
@@ -2885,8 +2901,8 @@
   Old Windows features: turn off the unneeded and dangerous, turn on what old games need.
 = Обслуживание
   Maintenance
-= Починка системных файлов и уборка после обновлений средствами самой Windows.
-  System file repair and a cleanup after updates, done by Windows itself.
+= Починка системных файлов средствами самой Windows.
+  Repair of system files with the tools of Windows itself.
 = реестр, этот пользователь
   registry, this user
 = реестр, все пользователи
@@ -3055,10 +3071,6 @@
   Turn off the lock screen blur
 = Фон остаётся чётким, когда вы вводите PIN или пароль.
   The background stays sharp while you enter your PIN or password.
-= Другой цвет выделения: тёмно-серый
-  Another selection colour: dark grey
-= Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах становятся серыми вместо обычных синих.
-  The frame you draw around files on the desktop and in Explorer, and selected text in old programs, become grey instead of the usual blue.
 = Маленькие кнопки окон
   Small window buttons
 = Заголовок окна и кнопки «Свернуть», «Развернуть», «Закрыть» становятся ниже. Программы, которые рисуют заголовок сами (браузеры, Проводник Windows 11), не меняются.

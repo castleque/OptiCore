@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 8.0 | 13.12.2026 | Any selection colour, WinSxS and Temp cleanup
+- A new block “Selection colour” in “Customization”: pick any colour from the palette, by code or from the ready ones. It changes at once, without signing out.
+- “Cleanup” now has “WinSxS folder”: Windows removes the earlier versions of its files left by updates. This used to be in “Maintenance”.
+- The Windows\Temp folder and the other [ADMIN] categories can be cleaned with a button right in the list, without restarting OptiCore.
+
 ## 7.9 | 13.12.2026 | Kyrgyz, Russian and English
 - OptiCore asks for a language at the first start: Kyrgyz, Russian or English. You can change it later in Settings.
 - The names of the sorting folders stay as they are when you change the language, so no second set of folders appears.
