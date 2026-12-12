@@ -14,10 +14,11 @@ public final class Devices {
 
     private Devices() {}
 
+    /** null when Windows did not answer: that is not the same as "no problems". */
     public static List<Problem> problems() {
-        String json = Shell.powershell("Get-CimInstance Win32_PnPEntity | Where-Object { $_.ConfigManagerErrorCode -ne 0 } | "
-                + "Select-Object Name,PNPClass,ConfigManagerErrorCode | ConvertTo-Json -Compress", 60);
-        return parseProblems(json);
+        String json = Shell.powershell("$x=@(Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object { $_.ConfigManagerErrorCode -ne 0 } | "
+                + "Select-Object Name,PNPClass,ConfigManagerErrorCode); if ($x.Count) { ConvertTo-Json -Compress -InputObject $x } else { '[]' }", 60);
+        return json == null || !json.startsWith("[") ? null : parseProblems(json);
     }
 
     static List<Problem> parseProblems(String json) {

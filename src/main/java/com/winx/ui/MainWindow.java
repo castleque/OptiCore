@@ -153,6 +153,7 @@ public final class MainWindow {
         Node view = views.computeIfAbsent(id, this::createView);
         if (view == overview) {
             overview.refresh();
+            overview.shown();
         }
         center.getChildren().setAll(view);
     }
