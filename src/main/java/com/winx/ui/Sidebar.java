@@ -36,7 +36,7 @@ public final class Sidebar extends VBox {
     public Sidebar(List<Entry> main, List<Entry> secondary, String version, Consumer<String> onSelect) {
         getStyleClass().add("sidebar");
 
-        ImageView mark = new ImageView(Logo.icon(18));
+        ImageView mark = Logo.small(18);
         Label name = new Label("OPTICORE");
         name.getStyleClass().add("brand-name");
         Label ver = new Label(version);

@@ -13,11 +13,6 @@ import java.util.Locale;
 /** A value over time as a plain line on a Canvas: lighter than LineChart (SRS FR-N02). Used by the internet test and the benchmark. */
 public final class LineGraph extends Region {
 
-    private static final Color GRID = Color.web("#262626");
-    private static final Color AXIS = Color.web("#6E6E6E");
-    private static final Color LINE = Color.web("#E8E8E8");
-    private static final Color FILL = Color.web("#E8E8E8", 0.07);
-
     private final Canvas canvas = new Canvas();
     private final List<double[]> points = new ArrayList<>();
     private double seconds = 10;
@@ -31,6 +26,7 @@ public final class LineGraph extends Region {
         setMinHeight(120);
         setPrefHeight(160);
         getStyleClass().add("speed-graph");
+        com.winx.ui.Theme.onChange(this, this::draw);
     }
 
     /** @param durationSec width of the time axis; @param unit caption of the value axis */
@@ -94,6 +90,9 @@ public final class LineGraph extends Region {
         GraphicsContext g = canvas.getGraphicsContext2D();
         g.clearRect(0, 0, w, h);
         if (w < 40 || h < 30) return;
+        Color grid = com.winx.ui.Theme.color("#262626", "#DDDDDD");
+        Color axis = com.winx.ui.Theme.color("#6E6E6E", "#4F4F4F");
+        Color line = com.winx.ui.Theme.color("#E8E8E8", "#0A0A0A");
         double left = 44;
         double bottom = h - 16;
         double top = 6;
@@ -103,12 +102,12 @@ public final class LineGraph extends Region {
         g.setLineWidth(1);
         for (int i = 0; i <= 4; i++) {
             double y = Math.round(bottom - (bottom - top) * i / 4) + 0.5;
-            g.setStroke(GRID);
+            g.setStroke(grid);
             g.strokeLine(left, y, w, y);
-            g.setFill(AXIS);
+            g.setFill(axis);
             g.fillText(format(max * i / 4), 2, y + 3);
         }
-        g.setFill(AXIS);
+        g.setFill(axis);
         String rightText = xRight != null ? xRight
                 : seconds >= 120 ? Math.round(seconds / 60) + " мин" : Math.round(seconds) + " с";
         g.fillText(xLeft != null ? xLeft : "0 с", left, h - 3);
@@ -127,9 +126,9 @@ public final class LineGraph extends Region {
         ys[0] = bottom;
         xs[xs.length - 1] = xs[xs.length - 2];
         ys[ys.length - 1] = bottom;
-        g.setFill(FILL);
+        g.setFill(line.deriveColor(0, 1, 1, 0.07));
         g.fillPolygon(xs, ys, xs.length);
-        g.setStroke(LINE);
+        g.setStroke(line);
         g.setLineWidth(1.5);
         g.strokePolyline(java.util.Arrays.copyOfRange(xs, 1, xs.length - 1),
                 java.util.Arrays.copyOfRange(ys, 1, ys.length - 1), points.size());

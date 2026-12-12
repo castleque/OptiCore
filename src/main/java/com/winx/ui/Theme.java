@@ -38,6 +38,15 @@ public final class Theme {
     private static final String PREFERRED = "JetBrains Mono";
     private static final String FALLBACK = "Consolas";
 
+    /** The white theme: the same tokens, light backgrounds and black text. */
+    private static final java.util.Map<String, String> LIGHT = java.util.Map.of(
+            "bg-root", "#FFFFFF", "bg-panel", "#F6F6F6", "bg-raised", "#EAEAEA", "bg-stripe", "#F0F0F0",
+            "border", "#D6D6D6", "border-strong", "#9A9A9A",
+            "text-muted", "#4F4F4F", "text-secondary", "#262626", "text-primary", "#0A0A0A", "text-bright", "#000000");
+
+    private static final javafx.beans.property.ReadOnlyBooleanWrapper light = new javafx.beans.property.ReadOnlyBooleanWrapper(false);
+    private static final java.util.Set<Scene> scenes = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private static String family;
     private static String stylesheetUrl;
 
@@ -50,6 +59,43 @@ public final class Theme {
             family = null;
             stylesheetUrl = null;
         }
+    }
+
+    public static javafx.beans.property.ReadOnlyBooleanProperty lightProperty() {
+        return light.getReadOnlyProperty();
+    }
+
+    public static boolean isLight() {
+        return light.get();
+    }
+
+    /** Switches between the dark and the white theme; open windows change at once. UI thread only. */
+    public static void setLight(boolean on) {
+        if (light.get() == on) return;
+        synchronized (Theme.class) {
+            stylesheetUrl = null;
+        }
+        light.set(on);
+        for (Scene s : scenes) s.getStylesheets().setAll(stylesheet());
+    }
+
+    /** For things drawn in code: the colour of the current theme. */
+    public static javafx.scene.paint.Color color(String dark, String white) {
+        return javafx.scene.paint.Color.web(light.get() ? white : dark);
+    }
+
+    /** Runs {@code redraw} on every theme change while {@code owner} is alive. */
+    public static void onChange(javafx.scene.Node owner, Runnable redraw) {
+        javafx.beans.InvalidationListener l = o -> redraw.run();
+        owner.getProperties().put("winx-theme-listener", l); // keeps the weak listener alive with its node
+        light.addListener(new javafx.beans.WeakInvalidationListener(l));
+    }
+
+    static String lighten(String css) {
+        for (var e : LIGHT.entrySet()) {
+            css = css.replaceFirst("-winx-" + e.getKey() + ": #[0-9A-Fa-f]{6};", "-winx-" + e.getKey() + ": " + e.getValue() + ";");
+        }
+        return css;
     }
 
     /** True if the pixel font is in use (sizes snap to its grid). */
@@ -95,6 +141,7 @@ public final class Theme {
             try (InputStream in = Objects.requireNonNull(Theme.class.getResourceAsStream(CSS), CSS)) {
                 String css = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace(FONT_TOKEN, fontFamily());
                 if (pixel()) css = pixelize(css);
+                if (isLight()) css = lighten(css);
                 Path file = Files.createTempFile("winx-theme-", ".css");
                 file.toFile().deleteOnExit();
                 Files.writeString(file, css, StandardCharsets.UTF_8);
@@ -129,5 +176,6 @@ public final class Theme {
     /** Applies the theme to a scene (main window and dialogs). */
     public static void apply(Scene scene) {
         scene.getStylesheets().add(stylesheet());
+        scenes.add(scene);
     }
 }

@@ -14,6 +14,16 @@ class UiScaleTest {
         UiScale.appliedProperty().set(1);
     }
 
+    /** A token added to the stylesheet but forgotten in the white theme would stay dark. */
+    @Test
+    void whiteThemeChangesEveryColour() throws Exception {
+        String css = new String(getClass().getResourceAsStream("/com/winx/css/winx.css").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        var dark = java.util.regex.Pattern.compile("-winx-[a-z-]+: #[0-9A-Fa-f]{6};").matcher(css).results().map(r -> r.group()).toList();
+        assertEquals(10, dark.size());
+        String white = Theme.lighten(css);
+        dark.forEach(d -> assertFalse(white.contains(d), d));
+    }
+
     /** Like a wrapping text: the narrower, the higher. Sized for an endless line, a dialog lost its buttons (7.4). */
     @Test
     void dialogHeightFollowsItsWidth() {

@@ -76,9 +76,6 @@ public final class LiveLogo extends Canvas {
     private static final int FPS = 10;
     private static final int GLITCH_TICKS = 46;
 
-    private static final Color SQUARE = Color.web("#F2F2F2");
-    private static final Color DIGIT = Color.web("#B8B8B8");
-    private static final Color DIM = Color.web("#767676");
 
     private record Cell(int row, int col, int spoke, double dist) {}
 
@@ -134,6 +131,7 @@ public final class LiveLogo extends Canvas {
         });
         glitchStart = -GLITCH_TICKS / 2; // first frame: already half dissolved, as in the reference
         draw();
+        Theme.onChange(this, this::draw);
     }
 
     private void step() {
@@ -171,6 +169,9 @@ public final class LiveLogo extends Canvas {
 
     private void draw() {
         GraphicsContext g = getGraphicsContext2D();
+        Color square = Theme.color("#F2F2F2", "#000000");
+        Color digit = Theme.color("#B8B8B8", "#3A3A3A");
+        Color dim = Theme.color("#767676", "#8A8A8A");
         // transparent, so the logo sits on any background (page or panel)
         g.clearRect(0, 0, getWidth(), getHeight());
         Font digitFont = Font.font(Theme.fontFamily(), FontWeight.BOLD, cell * 1.45);
@@ -190,17 +191,17 @@ public final class LiveLogo extends Canvas {
                 boolean edge = c.dist() < cutoff + 2;
                 if (tiny) {
                     if (digits[c.row()][c.col()] == '1' || edge) {
-                        g.setFill(edge ? DIGIT : DIM);
+                        g.setFill(edge ? digit : dim);
                         double s = digits[c.row()][c.col()] == '1' ? cell - gap : (cell - gap) * 0.5;
                         g.fillRect(x + (cell - gap - s) / 2, y + (cell - gap - s) / 2, s, s);
                     }
                 } else if (edge || (c.row() + c.col() + tick / 3) % 3 != 0) {
-                    g.setFill(edge ? DIGIT : DIM);
+                    g.setFill(edge ? digit : dim);
                     g.fillText(String.valueOf(digits[c.row()][c.col()]), x + cell / 2, y + cell * 0.95);
                 }
                 if (front == null || c.dist() < front.dist()) front = c;
             } else {
-                g.setFill(SQUARE);
+                g.setFill(square);
                 g.fillRect(x, y, cell - gap, cell - gap);
             }
         }
@@ -210,7 +211,7 @@ public final class LiveLogo extends Canvas {
         int run = tick % COLS;
         for (int col = 0; col < COLS; col++) {
             if (GRID[STAR_ROW].charAt(col) == 'X') continue;
-            g.setFill(Math.abs(col - run) < 2 ? SQUARE : DIGIT);
+            g.setFill(Math.abs(col - run) < 2 ? square : digit);
             if (tiny) {
                 if (col % 2 == 0) g.fillRect(col * cell + cell * 0.25, STAR_ROW * cell + cell * 0.25, cell * 0.5, cell * 0.5);
                 continue;
@@ -220,7 +221,7 @@ public final class LiveLogo extends Canvas {
         g.setFont(digitFont);
 
         for (Spark s : sparks) {
-            g.setFill(DIGIT);
+            g.setFill(digit);
             if (tiny) {
                 g.fillRect(s.col() * cell + cell * 0.2, s.row() * cell + cell * 0.2, cell * 0.6, cell * 0.6);
                 continue;
@@ -230,7 +231,7 @@ public final class LiveLogo extends Canvas {
 
         // blinking cursor next to the dissolve front
         if (front != null && (tick / 4) % 2 == 0) {
-            g.setFill(DIGIT);
+            g.setFill(digit);
             g.fillRect(front.col() * cell + cell * 0.2, (front.row() - 1) * cell + cell * 0.2, cell * 0.6, cell * 0.6);
         }
     }

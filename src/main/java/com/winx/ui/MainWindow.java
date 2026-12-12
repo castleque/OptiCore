@@ -128,7 +128,8 @@ public final class MainWindow {
             stage.show();
             statusBar.start();
         }
-        WindowChrome.darken(stage);
+        WindowChrome.match(stage);
+        Theme.onChange(root, () -> WindowChrome.match(stage));
     }
 
     /** Opens a screen by tool id, e.g. "sorter" (used by "--open=sorter"). */

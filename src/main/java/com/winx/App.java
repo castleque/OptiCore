@@ -84,6 +84,7 @@ public final class App extends Application {
                 .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
 
         com.winx.ui.Theme.configure(ctx.settings().ui.pixelFont);
+        com.winx.ui.Theme.setLight(ctx.settings().ui.lightTheme);
         com.winx.ui.UiScale.set(ctx.settings().ui.scale);
         window = new MainWindow(stage, ctx, tools);
         window.show();

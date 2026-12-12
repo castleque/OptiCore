@@ -43,8 +43,21 @@ public final class Logo {
         return box;
     }
 
+    /** The asterisk alone, for use on the theme's own background: white or, in the white theme, black. */
+    public static javafx.scene.image.ImageView small(int size) {
+        javafx.scene.image.ImageView v = new javafx.scene.image.ImageView();
+        Runnable draw = () -> v.setImage(draw(size, Theme.color("#FFFFFF", "#000000"), Color.TRANSPARENT));
+        draw.run();
+        Theme.onChange(v, draw);
+        return v;
+    }
+
     /** Window icon: white asterisk on black, {@code size}×{@code size} pixels. */
     public static Image icon(int size) {
+        return draw(size, Color.WHITE, Color.web("#0A0A0A"));
+    }
+
+    private static Image draw(int size, Color ink, Color paper) {
         WritableImage img = new WritableImage(size, size);
         PixelWriter pw = img.getPixelWriter();
         int grid = ASTERISK.length;
@@ -55,7 +68,7 @@ public final class Logo {
                 int gx = (int) Math.floor((x - pad) / cell);
                 int gy = (int) Math.floor((y - pad) / cell);
                 boolean on = gx >= 0 && gy >= 0 && gx < grid && gy < grid && ASTERISK[gy].charAt(gx) == 'X';
-                pw.setColor(x, y, on ? Color.WHITE : Color.web("#0A0A0A"));
+                pw.setColor(x, y, on ? ink : paper);
             }
         }
         return img;

@@ -1,5 +1,5 @@
 /*
- * WINX theme. Monochrome only: black, graphite, grey, white. No gradients, shadows or blur.
+ * WINX theme. Monochrome only: black, graphite, grey, white. The white theme swaps the tokens of .root (Theme.java). No gradients, shadows or blur.
  * Tokens (see SRS/02-ui-design.md):
  *   bg-root #0A0A0A   bg-panel #141414   bg-raised #1C1C1C
  *   border  #2A2A2A   border-strong #3D3D3D
@@ -11,6 +11,7 @@
     -winx-bg-root: #0A0A0A;
     -winx-bg-panel: #141414;
     -winx-bg-raised: #1C1C1C;
+    -winx-bg-stripe: #181818;
     -winx-border: #2A2A2A;
     -winx-border-strong: #3D3D3D;
     -winx-text-muted: #6E6E6E;
@@ -502,7 +503,7 @@
 }
 
 .table-row-cell:odd {
-    -fx-background-color: #181818;
+    -fx-background-color: -winx-bg-stripe;
 }
 
 .table-row-cell:hover {

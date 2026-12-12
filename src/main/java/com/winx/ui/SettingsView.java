@@ -16,6 +16,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
@@ -47,6 +48,12 @@ public final class SettingsView extends ScrollPane {
         pixel.selectedProperty().addListener((o, a, v) -> {
             ui.pixelFont = v;
             ctx.saveSettings();
+        });
+
+        HBox themeRow = choice("Тема", List.of("ТЁМНАЯ", "БЕЛАЯ"), ui.lightTheme ? 1 : 0, i -> {
+            ui.lightTheme = i == 1;
+            ctx.saveSettings();
+            Theme.setLight(ui.lightTheme);
         });
 
         // interface zoom: [ - ]  150%  [ + ]
@@ -87,7 +94,7 @@ public final class SettingsView extends ScrollPane {
         HBox periodRow = new HBox(10, new Label("Обновление строки статуса, с"), period);
         periodRow.setAlignment(Pos.CENTER_LEFT);
 
-        Panel uiPanel = new Panel("Интерфейс", zoomRow,
+        Panel uiPanel = new Panel("Интерфейс", themeRow, zoomRow,
                 hint("Также: Ctrl + колесо мыши, Ctrl и +/−, Ctrl+0 — сбросить. Пиксельный шрифт самый чёткий на 100% и 200%."),
                 boot, scan, pixel, periodRow,
                 hint("Эффекты статичные и не нагружают процессор в простое."));
@@ -128,6 +135,29 @@ public final class SettingsView extends ScrollPane {
         content.getStyleClass().add("content");
         content.setMaxWidth(760);
         setContent(content);
+    }
+
+    /** "Тема  [ ТЁМНАЯ ] [ БЕЛАЯ ]": the chosen one is filled. */
+    private static HBox choice(String label, List<String> options, int selected, IntConsumer onSelect) {
+        HBox row = new HBox(10, new Label(label));
+        row.setAlignment(Pos.CENTER_LEFT);
+        List<Button> buttons = options.stream().map(o -> new Button("[ " + o + " ]")).toList();
+        IntConsumer mark = n -> {
+            for (int i = 0; i < buttons.size(); i++) {
+                buttons.get(i).getStyleClass().remove("primary");
+                if (i == n) buttons.get(i).getStyleClass().add("primary");
+            }
+        };
+        mark.accept(selected);
+        for (int i = 0; i < buttons.size(); i++) {
+            int n = i;
+            buttons.get(i).setOnAction(e -> {
+                mark.accept(n);
+                onSelect.accept(n);
+            });
+        }
+        row.getChildren().addAll(buttons);
+        return row;
     }
 
     private static Label hint(String text) {

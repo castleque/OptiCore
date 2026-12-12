@@ -140,6 +140,8 @@ public final class Settings {
         public String newsSeen;
         /** Static CRT scanline overlay. Off by default to keep rendering cheap. */
         public boolean scanlines = false;
+        /** White theme with black text; false = dark. */
+        public boolean lightTheme = false;
         /** Pixel terminal font (WINX Terminal); false = plain monospace. Applied on restart. */
         public boolean pixelFont = true;
         /** Interface zoom on top of Windows scaling, 1.0 … 2.0 in steps of 0.25. */

@@ -7,7 +7,7 @@ import javafx.scene.paint.Color;
 /**
  * The "OPTICORE" wordmark in the style of a corporate logo on an old CRT: wide blocky
  * letters slanted forward, cut by thin horizontal scan lines, with a faint grey copy
- * shifted to the left like colour fringing on a tube. Drawn once on a Canvas.
+ * shifted to the left like colour fringing on a tube. Drawn on a Canvas, again when the theme changes.
  */
 public final class PixelWordmark extends Canvas {
 
@@ -27,24 +27,32 @@ public final class PixelWordmark extends Canvas {
     private static final double SLANT = 0.24;       // horizontal shift per pixel of height
     private static final double LETTER_HEIGHT = 0.86; // of the canvas height
 
-    private static final Color FACE = Color.web("#F2F2F2");
-    private static final Color GHOST = Color.web("#5C5C5C");
+    private final double unit;
+    private final double top;
+    private final double ghostShift;
 
     public PixelWordmark(double height) {
-        double unit = height * LETTER_HEIGHT / 7;
-        double top = (height - unit * 7) / 2;
+        unit = height * LETTER_HEIGHT / 7;
+        top = (height - unit * 7) / 2;
         double width = 0;
         for (int i = 0; i < LETTERS.length; i++) width += LETTERS[i][0].length() + (i > 0 ? LETTER_GAP : 0);
-        double ghostShift = Math.max(3, Math.round(unit * 0.3));
+        ghostShift = Math.max(3, Math.round(unit * 0.3));
         double slantRoom = SLANT * height;
         setWidth(Math.ceil(width * unit + slantRoom + ghostShift));
         setHeight(height);
+        draw();
+        Theme.onChange(this, this::draw);
+    }
 
+    private void draw() {
         GraphicsContext g = getGraphicsContext2D();
+        double height = getHeight();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, getWidth(), height);
         // x' = x + SLANT * (height - y): the top leans to the right
         g.setTransform(1, 0, -SLANT, 1, SLANT * height, 0);
-        draw(g, unit, top, 0, GHOST);
-        draw(g, unit, top, ghostShift, FACE);
+        draw(g, unit, top, 0, Theme.color("#5C5C5C", "#B4B4B4"));
+        draw(g, unit, top, ghostShift, Theme.color("#F2F2F2", "#000000"));
 
         // scan lines across the letters: one see-through pixel row every few rows
         g.setTransform(1, 0, 0, 1, 0, 0);
