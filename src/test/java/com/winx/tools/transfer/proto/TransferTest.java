@@ -126,11 +126,16 @@ class TransferTest {
 
     @Test
     void nothingIsRememberedWhenOneSideSaysNo() throws Exception {
-        phone.says = false;
-        assertFalse(pc.hub.pair(HERE, server.port()));
+        for (int i = 0; i < 40; i++) { // who hangs up first is a matter of luck
+            phone.says = i % 2 == 0;
+            pc.says = !phone.says;
+            assertFalse(pc.hub.pair(HERE, server.port()));
+            Thread.sleep(20); // the phone finishes the last meeting
+        }
         assertTrue(pc.kept.isEmpty());
         assertTrue(phone.kept.isEmpty());
         assertNull(pc.hub.peer());
+        assertNull(phone.hub.peer());
     }
 
     @Test

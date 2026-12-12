@@ -300,8 +300,9 @@ public final class Hub implements Closeable {
             ok = true;
             return true;
         } catch (IOException e) {
-            if (answer.isDone() && Boolean.FALSE.equals(answer.getNow(null))) return false; // our own "no"
-            throw e;
+            // whoever says "no" hangs up, and that can be noticed before the word itself arrives
+            if (e.getCause() instanceof GeneralSecurityException) throw e;
+            return false;
         } catch (InterruptedException | ExecutionException | TimeoutException e) {
             return false;
         } finally {
