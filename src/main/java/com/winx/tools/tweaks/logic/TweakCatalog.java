@@ -129,38 +129,38 @@ public final class TweakCatalog {
         l.add(Tweak.of("dark-theme", Section.CUSTOM, "Тёмная тема",
                         "Тёмные окна, меню и панель задач.")
                 .dword(HKCU, PERSONALIZE, "AppsUseLightTheme", 0, 1, 1)
-                .dword(HKCU, PERSONALIZE, "SystemUsesLightTheme", 0, 1, 1).build());
+                .dword(HKCU, PERSONALIZE, "SystemUsesLightTheme", 0, 1, 1).group("Оформление").build());
         l.add(Tweak.of("transparency-off", Section.CUSTOM, "Без прозрачности",
                         "Панель задач и меню без эффекта стекла — немного легче для слабых видеокарт.")
-                .dword(HKCU, PERSONALIZE, "EnableTransparency", 0, 1, 1).build());
-        l.add(Tweak.of("classic-menu", Section.CUSTOM, "Полное контекстное меню сразу",
-                        "Правый клик в Проводнике сразу показывает всё меню, без «Показать дополнительные параметры».")
-                .value(new RegValue(HKCU, CLASSIC_MENU + "\\InprocServer32", "", "", null, null, CLASSIC_MENU))
-                .after(Effect.EXPLORER).win11().build());
+                .dword(HKCU, PERSONALIZE, "EnableTransparency", 0, 1, 1).group("Оформление").build());
         l.add(Tweak.of("taskbar-left", Section.CUSTOM, "Кнопка Пуск слева",
                         "Значки панели задач по левому краю, как в Windows 10.")
-                .dword(HKCU, ADV, "TaskbarAl", 0, 1, 1).win11().build());
+                .dword(HKCU, ADV, "TaskbarAl", 0, 1, 1).win11().group("Панель задач").build());
         l.add(Tweak.of("search-hide", Section.CUSTOM, "Убрать поиск с панели задач",
                         "Поиск остаётся в меню Пуск: нажмите Win и начните печатать.")
-                .dword(HKCU, SEARCH, "SearchboxTaskbarMode", 0, 1, 1).build());
+                .dword(HKCU, SEARCH, "SearchboxTaskbarMode", 0, 1, 1).group("Панель задач").build());
         l.add(Tweak.of("taskview-hide", Section.CUSTOM, "Убрать «Представление задач»",
                         "Кнопка рабочих столов с панели задач. Win+Tab продолжает работать.")
-                .dword(HKCU, ADV, "ShowTaskViewButton", 0, 1, 1).build());
+                .dword(HKCU, ADV, "ShowTaskViewButton", 0, 1, 1).group("Панель задач").build());
         l.add(Tweak.of("widgets-off", Section.CUSTOM, "Без виджетов",
                         "Убирает кнопку виджетов с новостями и погодой с панели задач.")
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Dsh", "AllowNewsAndInterests", 0, null, 1)
-                .after(Effect.EXPLORER).win11().build());
+                .after(Effect.EXPLORER).win11().group("Панель задач").build());
         l.add(Tweak.of("taskbar-end-task", Section.CUSTOM, "«Завершить задачу» на панели задач",
                         "Правый клик по значку программы позволяет сразу закрыть её, даже если она зависла. Несохранённое в ней пропадёт.")
-                .dword(HKCU, ADV + "\\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 0).since(22631).build());
+                .dword(HKCU, ADV + "\\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 0).since(22631).group("Панель задач").build());
         l.add(Tweak.of("clock-seconds", Section.CUSTOM, "Секунды на часах",
                         "Часы на панели задач показывают секунды.")
-                .dword(HKCU, ADV, "ShowSecondsInSystemClock", 1, 0, 0).after(Effect.EXPLORER).win11().build());
+                .dword(HKCU, ADV, "ShowSecondsInSystemClock", 1, 0, 0).after(Effect.EXPLORER).win11().group("Панель задач").build());
+        l.add(Tweak.of("classic-menu", Section.CUSTOM, "Полное контекстное меню сразу",
+                        "Правый клик в Проводнике сразу показывает всё меню, без «Показать дополнительные параметры».")
+                .value(new RegValue(HKCU, CLASSIC_MENU + "\\InprocServer32", "", "", null, null, CLASSIC_MENU))
+                .after(Effect.EXPLORER).win11().group("Рабочий стол и меню").build());
         l.add(Tweak.of("this-pc-icon", Section.CUSTOM, "«Этот компьютер» на рабочем столе",
                         "Значок с дисками на рабочем столе.")
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
                         "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0, 1, 1)
-                .after(Effect.EXPLORER).build());
+                .after(Effect.EXPLORER).group("Рабочий стол и меню").build());
 
         // ---------------------------------------------------------------- NVIDIA
         l.add(Tweak.of("nvidia-telemetry-off", Section.NVIDIA, "Не отправлять NVIDIA данные об использовании",
