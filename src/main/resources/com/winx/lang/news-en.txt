@@ -1,0 +1,17 @@
+# The English news: entries here replace those of the same version in news.txt.
+## 7.9 | 13.12.2026 | Kyrgyz, Russian and English
+- OptiCore asks for a language at the first start: Kyrgyz, Russian or English. You can change it later in Settings.
+- The names of the sorting folders stay as they are when you change the language, so no second set of folders appears.
+
+## 7.8 | 13.12.2026 | Fewer tabs
+- “Security” is now called “Privacy”. “Microsoft data collection” moved here from “Tasks”, and the protection status is gone.
+- The tabs “Tasks”, “Audio”, “Devices”, “Power” and “NVIDIA panel” were removed.
+- If you changed something in the removed tabs earlier, you can put it back at the bottom of “Maintenance”, in “Changed in earlier versions”.
+
+## 7.7 | 13.12.2026 | White theme
+- Choose a dark or a white theme in Settings. In the white one all text, the logo and the name are black. It changes at once, no restart needed.
+
+## 7.6 | 12.12.2026 | More customization
+- Four new settings in “Customization”: no lock screen blur, dark grey selection colour, small window buttons, no shadows of program windows.
+- A new block “Windows startup screen” there: remove the logo and the spinning dots.
+- “PC check” was removed from the Overview: speed and hardware advice are in “Benchmark”.

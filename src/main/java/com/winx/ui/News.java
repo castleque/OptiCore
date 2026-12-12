@@ -43,13 +43,27 @@ public final class News {
     public static synchronized List<Entry> all() {
         if (cache == null) {
             try (InputStream in = News.class.getResourceAsStream(RESOURCE)) {
-                cache = in == null ? List.of() : parse(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList());
+                cache = in == null ? List.of() : translate(read(in), com.winx.core.L.language());
             } catch (IOException e) {
                 AppLog.warn("News unreadable: " + e.getMessage());
                 cache = List.of();
             }
         }
         return cache;
+    }
+
+    private static List<Entry> read(InputStream in) {
+        return parse(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList());
+    }
+
+    /** Entries of news-en.txt / news-ky.txt replace the Russian ones; versions before 7.6 exist only in Russian. */
+    static List<Entry> translate(List<Entry> russian, String language) throws IOException {
+        try (InputStream in = News.class.getResourceAsStream("/com/winx/lang/news-" + language + ".txt")) {
+            if (in == null) return russian;
+            java.util.Map<String, Entry> own = new java.util.HashMap<>();
+            read(in).forEach(e -> own.put(e.version(), e));
+            return russian.stream().map(e -> own.getOrDefault(e.version(), e)).toList();
+        }
     }
 
     static List<Entry> parse(List<String> lines) {

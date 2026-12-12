@@ -1,6 +1,7 @@
 package com.winx.ui;
 
 import com.winx.AppContext;
+import com.winx.core.L;
 import com.winx.core.Privileges;
 import com.winx.core.Settings;
 import com.winx.ui.components.Panel;
@@ -52,6 +53,12 @@ public final class SettingsView extends ScrollPane {
             ctx.saveSettings();
         });
 
+        HBox languageRow = choice("Тил · Язык · Language", L.ALL.stream().map(L::name).toList(), L.ALL.indexOf(L.language()), i -> {
+            ui.language = L.ALL.get(i);
+            ctx.saveSettings();
+            if (!ui.language.equals(L.language())) askRestart(ctx);
+        });
+
         HBox themeRow = choice(tr("Тема"), List.of(tr("ТЁМНАЯ"), tr("БЕЛАЯ")), ui.lightTheme ? 1 : 0, i -> {
             ui.lightTheme = i == 1;
             ctx.saveSettings();
@@ -96,7 +103,7 @@ public final class SettingsView extends ScrollPane {
         HBox periodRow = new HBox(10, new Label(tr("Обновление строки статуса, с")), period);
         periodRow.setAlignment(Pos.CENTER_LEFT);
 
-        Panel uiPanel = new Panel(tr("Интерфейс"), themeRow, zoomRow,
+        Panel uiPanel = new Panel(tr("Интерфейс"), languageRow, themeRow, zoomRow,
                 hint(tr("Также: Ctrl + колесо мыши, Ctrl и +/−, Ctrl+0 — сбросить. Пиксельный шрифт самый чёткий на 100% и 200%.")),
                 boot, scan, pixel, periodRow,
                 hint(tr("Эффекты статичные и не нагружают процессор в простое.")));
@@ -136,6 +143,18 @@ public final class SettingsView extends ScrollPane {
         content.getStyleClass().add("content");
         content.setMaxWidth(760);
         setContent(content);
+    }
+
+    /** Texts are read once at the start, so a new language needs one more. */
+    private void askRestart(AppContext ctx) {
+        if (ctx.taskRunner().current().isPresent()) {
+            WinxDialog.info(getScene().getWindow(), tr("Язык"), tr("Язык сменится, когда вы закроете и снова откроете OptiCore."));
+            return;
+        }
+        if (!WinxDialog.confirm(getScene().getWindow(), tr("Язык"), tr("Язык сменится после перезапуска OptiCore. Перезапустить сейчас?"),
+                tr("Перезапустить"), false)) return;
+        if (Privileges.relaunch()) Platform.exit();
+        else WinxDialog.info(getScene().getWindow(), tr("Язык"), tr("Язык сменится, когда вы закроете и снова откроете OptiCore."));
     }
 
     /** "Тема  [ ТЁМНАЯ ] [ БЕЛАЯ ]": the chosen one is filled. */

@@ -1166,10 +1166,54 @@ public class FontGen {
             ..#..
             .....
             .....
+            Ө
+            .###.
+            #...#
+            #...#
+            #...#
+            #####
+            #...#
+            #...#
+            #...#
+            .###.
+            Ң
+            .....
+            .....
+            #...#
+            #...#
+            #...#
+            #...#
+            #####
+            #...#
+            #...#
+            #...#
+            #..##
+            ....#
+            ....#
+            “
+            ..#.#
+            .#.#.
+            .#.#.
+            .....
+            .....
+            .....
+            .....
+            .....
+            .....
+            ”
+            .#.#.
+            .#.#.
+            #.#..
+            .....
+            .....
+            .....
+            .....
+            .....
+            .....
             """;
 
     /** Letters that share a drawing with another one. */
-    static final String SAME_AS = "АAВBЕEКKМMНHОOРPСCТTХXЁЁ";
+    static final String SAME_AS = "АAВBЕEКKМMНHОOРPСCТTХXЁЁҮY";
 
     record Rect(int x0, int y0, int x1, int y1) {}
 
@@ -1186,6 +1230,7 @@ public class FontGen {
         for (char c = 'a'; c <= 'z'; c++) byCode.put((int) c, bitmaps.get(Character.toUpperCase(c)));
         for (char c = 'а'; c <= 'я'; c++) byCode.put((int) c, bitmaps.get(Character.toUpperCase(c)));
         byCode.put((int) 'ё', bitmaps.get('Ё'));
+        for (char c : "ңөү".toCharArray()) byCode.put((int) c, bitmaps.get(Character.toUpperCase(c)));
         byCode.put(0x00A0, new boolean[ROWS][6]); // no-break space
         byCode.put((int) ' ', new boolean[ROWS][6]);
 

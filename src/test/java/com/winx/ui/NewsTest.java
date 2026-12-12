@@ -51,6 +51,19 @@ class NewsTest {
         assertEquals("1.0", all.get(all.size() - 1).version());
     }
 
+    /** The release notes are taken from news-en.txt, so the newest entry has to be there too. */
+    @Test
+    void newestEntryIsTranslated() throws Exception {
+        List<News.Entry> russian = News.parse(Files.readAllLines(Path.of("src/main/resources/com/winx/news.txt")));
+        for (String lang : List.of("en", "ky")) {
+            List<News.Entry> own = News.translate(russian, lang);
+            assertEquals(russian.size(), own.size());
+            assertEquals(russian.get(0).version(), own.get(0).version());
+            assertNotEquals(russian.get(0), own.get(0), lang + ": add the new version to news-" + lang + ".txt");
+        }
+        assertEquals(russian, News.translate(russian, "ru"));
+    }
+
     @Test
     void pomVersionMatchesNewestEntry() throws Exception {
         String pom = Files.readString(Path.of("pom.xml"));

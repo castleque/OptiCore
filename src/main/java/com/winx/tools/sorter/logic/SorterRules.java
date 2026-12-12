@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-import static com.winx.core.L.tr;
+import static com.winx.core.L.folder;
 
 /**
  * Which folder each file goes to (SRS 4.2): first the rules by name ("Счёт*" → Документы\\Счета),
@@ -18,7 +18,7 @@ import static com.winx.core.L.tr;
 public final class SorterRules {
 
     /** Folder for files that match no rule. */
-    public static final String OTHER = tr("Другое");
+    public static final String OTHER = folder("Другое");
 
     private List<String> categories;
     private final Map<String, String> extensionToCategory = new HashMap<>();
@@ -71,14 +71,14 @@ public final class SorterRules {
     /** The default rule set from the SRS. */
     public static LinkedHashMap<String, List<String>> defaults() {
         LinkedHashMap<String, List<String>> m = new LinkedHashMap<>();
-        m.put(tr("Изображения"), List.of("jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "ico", "heic", "tiff", "raw"));
-        m.put(tr("Видео"), List.of("mp4", "mkv", "avi", "mov", "wmv", "webm", "flv", "m4v"));
-        m.put(tr("Музыка"), List.of("mp3", "wav", "flac", "ogg", "m4a", "aac", "wma", "opus"));
-        m.put(tr("Документы"), List.of("pdf", "doc", "docx", "txt", "rtf", "odt", "xls", "xlsx", "csv", "ppt", "pptx", "md", "epub"));
-        m.put(tr("Архивы"), List.of("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso"));
-        m.put(tr("Программы"), List.of("exe", "msi", "msix", "appx", "bat", "cmd"));
-        m.put(tr("Код"), List.of("java", "py", "js", "ts", "html", "css", "json", "xml", "c", "cpp", "cs", "sql", "jar"));
-        m.put(tr("Торренты"), List.of("torrent"));
+        m.put(folder("Изображения"), List.of("jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "ico", "heic", "tiff", "raw"));
+        m.put(folder("Видео"), List.of("mp4", "mkv", "avi", "mov", "wmv", "webm", "flv", "m4v"));
+        m.put(folder("Музыка"), List.of("mp3", "wav", "flac", "ogg", "m4a", "aac", "wma", "opus"));
+        m.put(folder("Документы"), List.of("pdf", "doc", "docx", "txt", "rtf", "odt", "xls", "xlsx", "csv", "ppt", "pptx", "md", "epub"));
+        m.put(folder("Архивы"), List.of("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso"));
+        m.put(folder("Программы"), List.of("exe", "msi", "msix", "appx", "bat", "cmd"));
+        m.put(folder("Код"), List.of("java", "py", "js", "ts", "html", "css", "json", "xml", "c", "cpp", "cs", "sql", "jar"));
+        m.put(folder("Торренты"), List.of("torrent"));
         return m;
     }
 

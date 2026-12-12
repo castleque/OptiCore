@@ -35,16 +35,19 @@ jobs:
           $start = ($lines | Select-String -Pattern '^## (\d+\.\d+) \| ([^|]+) \| (.+)$' | Select-Object -First 1)
           if (-not $start) { throw 'No version in news.txt' }
           $version = $start.Matches[0].Groups[1].Value
-          $title = $start.Matches[0].Groups[3].Value.Trim()
-          # notes: the bullets of the newest entry, up to the next "## "
+          # title and notes in English: the same version in news-en.txt, its bullets up to the next "## "
+          $lines = Get-Content -Encoding UTF8 src/main/resources/com/winx/lang/news-en.txt
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($version)) \| ([^|]+) \| (.+)$" | Select-Object -First 1)
+          if (-not $start) { throw "No version $version in news-en.txt" }
+          $title = $start.Matches[0].Groups[2].Value.Trim()
           $notes = @()
           for ($i = $start.LineNumber; $i -lt $lines.Count -and -not $lines[$i].StartsWith('## '); $i++) {
             if ($lines[$i].StartsWith('- ')) { $notes += $lines[$i] }
           }
           $notes += ''
-          $notes += '**Как установить:** скачайте `OptiCore-' + $version + '-windows-x64.zip` ниже, распакуйте и запустите `OptiCore\OptiCore.exe`. Java ставить не нужно. Windows 10/11, 64 бита.'
+          $notes += '**How to install:** download `OptiCore-' + $version + '-windows-x64.zip` below, unpack it and run `OptiCore\OptiCore.exe`. No Java needed. Windows 10/11, 64-bit.'
           $notes += ''
-          $notes += 'Если Windows покажет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае»: программа не подписана платным сертификатом.'
+          $notes += 'If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the program has no paid digital signature.'
           Set-Content -Encoding UTF8 -Path notes.md -Value $notes
           gh release view "v$version" *> $null
           $exists = $LASTEXITCODE -eq 0
@@ -76,5 +79,5 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" `
-            --title "OptiCore $v — ${{ steps.version.outputs.title }}" `
+            --title "OptiCore $v: ${{ steps.version.outputs.title }}" `
             --notes-file notes.md --latest --target $env:GITHUB_SHA

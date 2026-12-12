@@ -9,6 +9,10 @@ public final class Launcher {
     private Launcher() {}
 
     public static void main(String[] args) {
+        java.util.List<String> all = java.util.Arrays.asList(args);
+        if (all.contains(com.winx.tools.sorter.logic.SortSchedule.AUTO_SORT_FLAG) || all.contains(com.winx.tools.cleaner.AutoClean.FLAG)) {
+            com.winx.core.L.use(new com.winx.core.SettingsStore(com.winx.core.AppPaths.fromEnvironment().settingsFile()).load());
+        }
         // Scheduled automatic sort: no window, no JavaFX, exits when done.
         if (java.util.Arrays.asList(args).contains(com.winx.tools.sorter.logic.SortSchedule.AUTO_SORT_FLAG)) {
             com.winx.tools.sorter.AutoSort.run();

@@ -22,6 +22,7 @@ public final class L {
 
     private static volatile String language = RU;
     private static volatile Map<String, String> dictionary = Map.of();
+    private static volatile Map<String, String> folders = Map.of();
 
     private L() {}
 
@@ -36,6 +37,20 @@ public final class L {
 
     public static String language() {
         return language;
+    }
+
+    /** The languages saved in the settings. Call before any class with texts is loaded. */
+    public static void use(Settings s) {
+        use(s.ui.language);
+        folders = s.sorter.folderLanguage == null || RU.equals(s.sorter.folderLanguage) ? Map.of() : load(s.sorter.folderLanguage);
+    }
+
+    /**
+     * Name of a folder OptiCore creates. It stays in the language of the first start: otherwise
+     * changing the language would put a second set of folders next to the first.
+     */
+    public static String folder(String russian) {
+        return folders.getOrDefault(russian, russian);
     }
 
     /** null or an unknown code means Russian. */

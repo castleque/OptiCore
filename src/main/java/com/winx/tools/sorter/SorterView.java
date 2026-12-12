@@ -106,7 +106,7 @@ final class SorterView extends VBox {
     private final Panel drawer;
 
     // settings drawer
-    private final CheckBox includeOther = new CheckBox(tr("Прочее → «Другое»"));
+    private final CheckBox includeOther = new CheckBox(tr("Прочее → «{0}»", com.winx.tools.sorter.logic.SorterRules.OTHER));
     private final ComboBox<String> groupingBox = new ComboBox<>();
     private final Button rulesButton = new Button(tr("[ ПРАВИЛА ]"));
     private final Button defaultFolder = new Button(tr("[ ПАПКА ПО УМОЛЧАНИЮ ]"));

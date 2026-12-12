@@ -33,14 +33,11 @@ public final class Privileges {
      *         false if the user declined the UAC prompt or it failed
      */
     public static boolean relaunchAsAdmin() {
-        ProcessHandle.Info info = ProcessHandle.current().info();
-        String exe = info.command().orElse(null);
+        String exe = ProcessHandle.current().info().command().orElse(null);
         if (exe == null) {
             return false;
         }
-        List<String> args = new ArrayList<>(List.of(info.arguments().orElse(new String[0])));
-        args.removeIf(RELAUNCH_FLAG::equals);
-        args.add(RELAUNCH_FLAG);
+        List<String> args = relaunchArguments();
 
         String params = String.join(" ", args.stream().map(Privileges::quote).toList());
         String workDir = Path.of("").toAbsolutePath().toString();
@@ -51,6 +48,28 @@ public final class Privileges {
             return false;
         }
         return true;
+    }
+
+    /** Starts the same program again with the same rights; the caller then exits. */
+    public static boolean relaunch() {
+        String exe = ProcessHandle.current().info().command().orElse(null);
+        if (exe == null) return false;
+        List<String> command = relaunchArguments();
+        command.add(0, exe);
+        try {
+            new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            return true;
+        } catch (java.io.IOException e) {
+            AppLog.error("Cannot restart", e);
+            return false;
+        }
+    }
+
+    private static List<String> relaunchArguments() {
+        List<String> args = new ArrayList<>(List.of(ProcessHandle.current().info().arguments().orElse(new String[0])));
+        args.removeIf(RELAUNCH_FLAG::equals);
+        args.add(RELAUNCH_FLAG);
+        return args;
     }
 
     /** Quotes one argument for the Windows command line (CommandLineToArgvW rules). */

@@ -1,0 +1,3249 @@
+# "= Russian text from the code", then its translation. {0} and %s stay as they are, \n is a line break.
+= Что-то пошло не так
+  Something went wrong
+= [ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).
+  [ ERR ] {0}: {1}\n\nDetails are in opticore0.log (Settings → Data).
+= Ноутбук
+  Laptop
+= Планшет
+  Tablet
+= Настольный ПК
+  Desktop PC
+= Моноблок
+  All-in-one
+= Мини-ПК
+  Mini PC
+= Сервер
+  Server
+= Компьютер
+  Computer
+= Корзина Windows недоступна: файлы не тронуты.
+  The Windows Recycle Bin is unavailable: no files were touched.
+= Дождитесь завершения: {0}
+  Wait until this finishes: {0}
+= Планировщик Windows не ответил.
+  Windows Task Scheduler did not answer.
+= schtasks: код {0}
+  schtasks: code {0}
+= Прервано.
+  Interrupted.
+= МОДУЛЬ В РАЗРАБОТКЕ  ·  ЭТАП {0}
+  MODULE IN DEVELOPMENT  ·  STAGE {0}
+= [ -- ] модуль не подключён
+  [ -- ] module not connected
+= ОТКРЫТЬ
+  OPEN
+= ОПТИМИЗАЦИЯ
+  OPTIMIZATION
+= ИНСТРУМЕНТЫ
+  TOOLS
+= БЕНЧМАРК
+  BENCHMARK
+= Бенчмарк
+  Benchmark
+= Баллы процессора, памяти и диска — и нагрузка на то, что выберете.
+  Scores for the processor, memory and disk, and a load on whatever you choose.
+= Производительность процессора, памяти и диска.
+  Processor, memory and disk performance.
+= Ещё не запускался
+  Not run yet
+= Общий балл {0}{1}
+  Total score {0}{1}
+= ЗАПУСТИТЬ
+  START
+= Читаю сведения о системе…
+  Reading system information…
+= [ ТЕСТ ]
+  [ TEST ]
+= [ НАГРУЗКА ]
+  [ STRESS ]
+= [ СРАВНЕНИЕ ]
+  [ COMPARE ]
+= [ ЖЕЛЕЗО ]
+  [ HARDWARE ]
+= [ ПОТОКИ ]
+  [ THREADS ]
+= [ ГРАФИКА ]
+  [ GRAPHICS ]
+= [ !! ]  Ноутбук работает от батареи — результат обычно ниже. Подключите зарядку для честного замера.
+  [ !! ]  The laptop is on battery, so the result is usually lower. Plug in the charger for a fair test.
+= [ !! ]  Закройте тяжёлые программы: они занижают результат. Во время теста компьютер может шуметь и греться.
+  [ !! ]  Close heavy programs: they lower the result. The computer may get loud and warm during the test.
+= {0}  ·  {1}  ·  {2} ядер / {3} потоков  ·  RAM {4}  ·  Java {5}
+  {0}  ·  {1}  ·  {2} cores / {3} threads  ·  RAM {4}  ·  Java {5}
+= Тестов пока не было.
+  No tests yet.
+= Нагрузку пока не запускали.
+  No stress runs yet.
+= Δ — изменение общего балла к предыдущему запуску с теми же тестами: удобно сравнивать до и после чистки, обновления драйверов или апгрейда.
+  Δ is the change of the total score since the previous run with the same tests: handy for comparing before and after a cleanup, a driver update or an upgrade.
+= Тесты · последние {0}
+  Tests · last {0}
+= Нагрузка · последние 5
+  Stress · last 5
+= КОГДА
+  WHEN
+= РЕЖИМ
+  MODE
+= ОБЩИЙ
+  TOTAL
+= ДИСК
+  DISK
+= ДЛИТ.
+  TIME
+= НАЧАЛО → КОНЕЦ
+  START → END
+= ОШИБКИ
+  ERRORS
+= ЧТО
+  WHAT
+= [ ЗАПУСТИТЬ ]
+  [ START ]
+= [ ОСТАНОВИТЬ ]
+  [ STOP ]
+= Грубая проверка видеокарты: на экране всё больше освещённых 3D-шаров, пока картинка не перестанет успевать 60 кадров в секунду. Результат — сколько шаров (и треугольников) держит видеокарта. Подходит, чтобы сравнивать этот компьютер с самим собой, а не для FPS в играх. До 40 секунд.
+  A rough check of the graphics card: more and more lit 3D balls appear until the picture can no longer keep 60 frames per second. The result is how many balls (and triangles) the card can handle. Good for comparing this computer with itself, not for predicting FPS in games. Up to 40 seconds.
+= [ -- ] 3D-графика недоступна: JavaFX работает без видеокарты (программная отрисовка).
+  [ -- ] 3D graphics are unavailable: JavaFX is running without the graphics card (software rendering).
+= Рисует: {0}. В ноутбуке с двумя видеокартами Windows сама выбирает, на какой запускать программу; чтобы проверить отдельную: Параметры → Система → Дисплей → Графика → OptiCore → «Высокая производительность», затем перезапустите OptiCore.
+  Drawn by: {0}. On a laptop with two graphics cards Windows picks one for each program. To test the dedicated one: Settings → System → Display → Graphics → OptiCore → “High performance”, then restart OptiCore.
+= неизвестно
+  unknown
+= Графика
+  Graphics
+= Подождите
+  Please wait
+= ИДЁТ · шаров {0} · {1} кадр/с
+  RUNNING · {0} balls · {1} fps
+= [ -- ] Остановлено.
+  [ -- ] Stopped.
+= [ OK ] Готово.
+  [ OK ] Done.
+= Графика: {0} шаров при 60 кадр/с
+  Graphics: {0} balls at 60 fps
+= больше {0}
+  over {0}
+= ШАРОВ ПРИ 60 КАДР/С
+  BALLS AT 60 FPS
+= ТРЕУГОЛЬНИКОВ
+  TRIANGLES
+=  — видеокарта быстрее, чем может показать этот тест
+   — the card is faster than this test can show
+= ВИДЕОКАРТА
+  GRAPHICS CARD
+= ПРОШЛЫЙ РАЗ
+  LAST TIME
+= {0} шаров ({1}){2}
+  {0} balls ({1}){2}
+=  — на другой видеокарте
+   — on a different card
+= Грубая оценка: не сравнивайте с играми и с чужими результатами. Если число намного меньше обычного — проверьте, на какой видеокарте запущен OptiCore, и не стоит ли экономия энергии.
+  A rough estimate: do not compare it with games or other people's results. If the number is much lower than usual, check which graphics card OptiCore runs on and whether power saving is on.
+= [ ОБНОВИТЬ ]
+  [ REFRESH ]
+= Читаю сведения о памяти, дисках и питании…
+  Reading memory, disk and power information…
+= [ ERR ] Не удалось прочитать сведения: {0}
+  [ ERR ] Could not read the information: {0}
+= Сведения от Windows; права администратора не нужны.
+  Information comes from Windows; no administrator rights needed.
+= ТИП
+  TYPE
+= ПРОЦЕССОР
+  PROCESSOR
+= {0} · {1} ядер / {2} потоков
+  {0} · {1} cores / {2} threads
+= ПАМЯТЬ
+  MEMORY
+= {0}, занято {1}%{2}
+  {0}, {1}% in use{2}
+=  · планок {0}{1}{2}
+   · modules: {0}{1}{2}
+=  из {0} слотов (по данным BIOS)
+   of {0} slots (according to the BIOS)
+=  · одноканальный режим
+   · single-channel mode
+= {0} MHz (планка умеет {1})
+  {0} MHz (the module can do {1})
+= ДИСК (СИСТЕМНЫЙ)
+  DISK (SYSTEM)
+=  · состояние: {0}
+   · health: {0}
+= СВОБОДНО НА СИСТЕМНОМ
+  FREE ON SYSTEM DISK
+= ПИТАНИЕ
+  POWER
+= Что улучшить
+  What to improve
+= Что установлено
+  What is installed
+= исправен
+  healthy
+= предупреждение
+  warning
+= неисправен
+  failing
+= Одни и те же задачи процессора на 1, 2, 4 … всех потоках. Идеально: вдвое больше потоков — вдвое больше баллов. Потоки сверх числа ядер (Hyper-Threading / SMT) дают заметно меньше — это нормально. Около 20 секунд.
+  The same processor tasks on 1, 2, 4 … all threads. Ideally twice the threads means twice the score. Threads beyond the number of cores (Hyper-Threading / SMT) add noticeably less, which is normal. About 20 seconds.
+= ИДЁТ · {0}%  ·  {1} потоков: {2} очк.
+  RUNNING · {0}%  ·  {1} threads: {2} pts
+= Потоки
+  Threads
+= ИДЁТ · прогрев…
+  RUNNING · warming up…
+= Масштабирование по потокам: {0}
+  Scaling by threads: {0}
+= ПОТОКОВ
+  THREADS
+= БАЛЛЫ
+  SCORE
+= УСКОРЕНИЕ
+  SPEEDUP
+= ЭФФЕКТИВНОСТЬ
+  EFFICIENCY
+=  (ядер)
+   (cores)
+= Масштабирование по потокам
+  Scaling by threads
+= Баллы — в масштабе теста «одно ядро»: один поток среднего ПК 2020 года ≈ 1000.
+  Scores use the scale of the “single core” test: one thread of an average 2020 PC ≈ 1000.
+= ПРОВЕРКА ОХЛАЖДЕНИЯ
+  COOLING CHECK
+= Все потоки на матрицах — они греют сильнее всего. 10 минут: держит ли ноутбук или ПК скорость, не падает ли частота.
+  All threads on matrices, the hottest task. 10 minutes: does the laptop or PC keep its speed, does the frequency drop.
+= ПРОВЕРКА РАЗГОНА
+  OVERCLOCK CHECK
+= Процессор (все задачи по очереди) и память вместе, 30 минут, остановка на первой ошибке. Так проверяют стабильность после разгона или андервольта.
+  Processor (all tasks in turn) and memory together, 30 minutes, stops at the first error. This is how stability is checked after overclocking or undervolting.
+= ПРОВЕРКА ПАМЯТИ
+  MEMORY CHECK
+= Только память: максимум, что можно занять, 15 минут, остановка на первой ошибке. Ищет сбоящую планку. Для полной проверки всё же нужен MemTest86 с загрузочной флешки.
+  Memory only: as much as can be taken, 15 minutes, stops at the first error. Looks for a faulty module. A complete check still needs MemTest86 from a bootable USB stick.
+= Процессор
+  Processor
+= Память
+  Memory
+= Диск
+  Disk
+= Остановить на первой ошибке
+  Stop at the first error
+= [ ЗАПУСТИТЬ НАГРУЗКУ ]
+  [ START THE LOAD ]
+= все ({0})
+  all ({0})
+= доступно до {0} (свободно в системе {1})
+  up to {0} available ({1} free in the system)
+= все задачи по очереди
+  all tasks in turn
+= только чтение
+  read only
+= запись и чтение
+  write and read
+= до остановки
+  until stopped
+= {0} мин
+  {0} min
+= Считает задачи бенчмарка без остановки и проверяет каждый ответ.\nНеверный ответ — признак нестабильного разгона или перегрева.
+  Runs the benchmark tasks non-stop and checks every answer.\nA wrong answer means an unstable overclock or overheating.
+= Заполняет выбранный объём памяти и читает обратно, снова и снова.\nПрочитано не то, что записано — признак сбоя памяти.
+  Fills the chosen amount of memory and reads it back, again and again.\nReading something different from what was written means a memory fault.
+= Читает (и, если выбрано, пишет) временный файл 1 GB без остановки.\nФайл удаляется после нагрузки.
+  Reads (and, if chosen, writes) a temporary 1 GB file non-stop.\nThe file is deleted afterwards.
+= «Запись и чтение» постоянно пишет на диск — для SSD это расходует ресурс записи.\n«Только чтение» записывает файл один раз.
+  “Write and read” keeps writing to the disk, which uses up an SSD's write endurance.\n“Read only” writes the file once.
+= SHA-256 и простые числа — целочисленные операции, матрицы — вещественные (греют сильнее всего),\nсжатие — смешанная нагрузка с памятью.
+  SHA-256 and prime numbers are integer work, matrices are floating point (the hottest),\ncompression is a mixed load with memory.
+= ЗАДАЧА
+  TASK
+= ОБЪЁМ
+  AMOUNT
+= Отметьте, что нагружать: можно одно, можно всё сразу. Нагрузка не ставит баллы — она показывает, держит ли компьютер скорость, не перегревается ли и нет ли ошибок.
+  Tick what to load: one thing or everything at once. This gives no score. It shows whether the computer keeps its speed, overheats or makes errors.
+= Что нагружать
+  What to load
+= ГОТОВЫЕ ПРОВЕРКИ
+  READY-MADE CHECKS
+= [ {0} · {1} МИН ]
+  [ {0} · {1} MIN ]
+= {0}: {1} Нажмите [ ЗАПУСТИТЬ НАГРУЗКУ ].
+  {0}: {1} Press [ START THE LOAD ].
+= Одной ошибки достаточно, чтобы понять: компьютер нестабилен. Дальше гонять нет смысла.
+  One error is enough to know the computer is unstable. There is no point in going on.
+= ДЛИТЕЛЬНОСТЬ
+  DURATION
+= [ ОСТАНАВЛИВАЮ… ]
+  [ STOPPING… ]
+= К НАЧАЛУ
+  VS START
+= ЗАГРУЗКА CPU
+  CPU LOAD
+= ЧАСТОТА
+  FREQUENCY
+= ТЕМПЕРАТУРА
+  TEMPERATURE
+= Сейчас
+  Now
+= Нагрузка диска
+  Disk load
+= Режим «запись и чтение» пишет на диск без остановки — для SSD это расходует ресурс записи (примерно 1–2 GB в секунду). Продолжить?
+  “Write and read” writes to the disk non-stop, which uses up an SSD's write endurance (about 1–2 GB per second). Continue?
+= Продолжить
+  Continue
+= Нагрузка
+  Stress
+= Скорость CPU, очков
+  CPU speed, points
+= Скорость памяти, GB/s
+  Memory speed, GB/s
+= Скорость диска, MB/s
+  Disk speed, MB/s
+= очк.
+  pts
+= ИДЁТ · 00:00{0}
+  RUNNING · 00:00{0}
+=  из {0}
+   of {0}
+= ИДЁТ · {0}{1}
+  RUNNING · {0}{1}
+= {0} очк.
+  {0} pts
+= — (Windows не сообщает)
+  — (Windows does not report it)
+= Нагрузка {0}: {1}, ошибок {2}
+  Stress {0}: {1}, errors {2}
+= {0}{1} через {2}{3}
+  {0}{1} after {2}{3}
+= Нагрузка остановлена
+  Load stopped
+= Нагрузка завершена
+  Load finished
+=  — найдены ошибки: {0}
+   — errors found: {0}
+=  — ошибок нет
+   — no errors
+= НАГРУЗКА
+  LOAD
+= CPU В СРЕДНЕМ
+  CPU ON AVERAGE
+=  — скорость заметно упала: похоже на перегрев (троттлинг)
+   — speed dropped a lot: looks like overheating (throttling)
+=  — небольшое снижение к концу
+   — slightly lower towards the end
+=  — скорость держится
+   — speed is steady
+= нужно хотя бы 35 секунд нагрузки
+  at least 35 seconds of load are needed
+= ОШИБКИ CPU
+  CPU ERRORS
+= нет
+  none
+= {0} — процессор нестабилен
+  {0} — the processor is unstable
+= RAM В СРЕДНЕМ
+  RAM ON AVERAGE
+= ОШИБКИ ПАМЯТИ
+  MEMORY ERRORS
+= {0} — память сбоит
+  {0} — the memory is faulty
+= ДИСК В СРЕДНЕМ
+  DISK ON AVERAGE
+= ЧАСТОТА CPU
+  CPU FREQUENCY
+= Windows не сообщает: датчик этого процессора недоступен программам без своего драйвера
+  Windows does not report it: this processor's sensor is closed to programs without their own driver
+= Windows не сообщает без прав администратора
+  Windows does not report it without administrator rights
+= до {0} °C
+  up to {0} °C
+= ЗАМЕЧАНИЕ
+  NOTE
+= Итог нагрузки
+  Stress result
+= [ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]
+  [ RESTART WITH ADMINISTRATOR RIGHTS ]
+= Права администратора
+  Administrator rights
+= Перезапуск отменён.
+  Restart cancelled.
+= С правами администратора OptiCore может прочитать температуру процессора. На части ноутбуков Windows не отдаёт её никому, кроме программ производителя, — тогда она так и останется пустой.
+  With administrator rights OptiCore can read the processor temperature. On some laptops Windows gives it only to the maker's own programs, and then it stays empty.
+= ПОЛНЫЙ
+  FULL
+= Все тесты, 3 повтора, медиана. Около 35 секунд.
+  All tests, 3 repeats, median. About 35 seconds.
+= БЫСТРЫЙ
+  QUICK
+= Все тесты по одному разу, файл 256 MB. Около 10 секунд, точность ниже.
+  All tests once, 256 MB file. About 10 seconds, less precise.
+= Только процессор: одно ядро и все ядра.
+  Processor only: single core and all cores.
+= Только память: скорость и задержка.
+  Memory only: speed and latency.
+= Только диск: запись, чтение, случайные 4K и 4K с очередью 32.
+  Disk only: write, read, random 4K and 4K with a queue of 32.
+= СВОЙ
+  CUSTOM
+= Отмеченные вручную тесты.
+  Tests ticked by hand.
+= [ ЗАПУСТИТЬ ТЕСТ ]
+  [ START TEST ]
+= Останавливаю тест…
+  Stopping the test…
+= Что тестировать
+  What to test
+= Сколько потоков нагружает тест «все ядра». Меньше — чтобы проверить, как CPU работает частично.
+  How many threads the “all cores” test uses. Choose fewer to see how the CPU does when partly loaded.
+= Диск для теста. Временный файл удаляется сразу после теста.
+  Disk for the test. The temporary file is deleted right after it.
+= Размер тестового файла. Больше — точнее для дисков с большим кэшем, но дольше.
+  Test file size. Bigger is more accurate for disks with a large cache, but takes longer.
+= Каждый тест повторяется, в зачёт идёт средний (медиана) результат.
+  Each test is repeated, the middle (median) result counts.
+= 15 с
+  15 s
+= 30 с
+  30 s
+= 60 с
+  60 s
+= Пауза между тестом одного ядра и всех ядер и после процессора.\nНагретый процессор снижает частоту — пауза делает результат честнее, особенно на ноутбуке.
+  A pause between the single-core and all-core tests and after the processor.\nA hot processor lowers its frequency, so a pause makes the result fairer, especially on a laptop.
+= ФАЙЛ
+  FILE
+= ПОВТОРОВ
+  REPEATS
+= ОСТЫВАНИЕ
+  COOLDOWN
+= Режим «{0}»: {1}
+  Mode “{0}”: {1}
+= Отметьте хотя бы один тест.
+  Tick at least one test.
+= Займёт около {0} с
+  Takes about {0} s
+= Бенчмарк · {0}
+  Benchmark · {0}
+= Бенчмарк «{0}»: общий балл {1}{2}
+  Benchmark “{0}”: total score {1}{2}
+= [ OK ] Готово: общий балл {0}{1}
+  [ OK ] Done: total score {0}{1}
+=  ({0} к прошлому такому же тесту)
+   ({0} vs the previous same test)
+= [ -- ] Тест остановлен. Результат не сохранён, временный файл удалён.
+  [ -- ] Test stopped. The result was not saved, the temporary file was deleted.
+= {0}  ·  {1}  ·  {2} ядер / {3} потоков  ·  RAM {4}
+  {0}  ·  {1}  ·  {2} cores / {3} threads  ·  RAM {4}
+= ОБЩИЙ БАЛЛ
+  TOTAL SCORE
+= {0} к прошлому такому же тесту ({1})
+  {0} vs the previous same test ({1})
+= {0} баллов
+  {0} points
+= {0}  ·  режим «{1}»  ·  {2} потоков{3}  ·  повторов {4}
+  {0}  ·  mode “{1}”  ·  {2} threads{3}  ·  repeats {4}
+=   ·  диск {0}, файл {1}
+    ·  disk {0}, file {1}
+= ВАШ КОМПЬЮТЕР: {0}
+  YOUR COMPUTER: {0}
+= Шкала: 1000 баллов — эталонный ПК 2020 года (4 ядра, DDR4, SATA SSD). Это точка отсчёта для сравнения, а не ваш компьютер. Больше — быстрее.
+  Scale: 1000 points is a reference PC from 2020 (4 cores, DDR4, SATA SSD). It is a starting point for comparison, not your computer. Higher is faster.
+= Результат
+  Result
+= [ КОПИРОВАТЬ ОТЧЁТ ]
+  [ COPY REPORT ]
+= [ СОХРАНИТЬ В ФАЙЛ ]
+  [ SAVE TO FILE ]
+= Текст с результатом и сведениями о компьютере — вставить в чат или на форум.
+  Text with the result and computer details, to paste into a chat or a forum.
+= Скопировано в буфер обмена.
+  Copied to the clipboard.
+= Сохранить отчёт бенчмарка
+  Save the benchmark report
+= Текст
+  Text
+= Сохранено: {0}
+  Saved: {0}
+= [ ERR ] Не удалось сохранить: {0}
+  [ ERR ] Could not save: {0}
+= одно ядро {0}
+  single core {0}
+= все ядра {0}
+  all cores {0}
+= запись {0} MB/s
+  write {0} MB/s
+= чтение {0} MB/s
+  read {0} MB/s
+=  · бенчмарк · 
+   · benchmark · 
+= Режим «
+  Mode “
+= », повторов 
+  ”, repeats 
+= КОМПЬЮТЕР\n
+  COMPUTER\n
+= Тип: 
+  Type: 
+= Процессор: 
+  Processor: 
+=  ядер / 
+   cores / 
+=  потоков)\n
+   threads)\n
+= Память: 
+  Memory: 
+= , планок 
+  , modules: 
+=  (одноканальный режим)
+   (single-channel mode)
+= Диск: 
+  Disk: 
+= , системный
+  , system
+= Видеокарта: 
+  Graphics card: 
+= Компьютер: 
+  Computer: 
+= Питание: 
+  Power: 
+= ОБЩИЙ БАЛЛ: 
+  TOTAL SCORE: 
+=   (шкала: 1000 — эталонный ПК 2020 года: 4 ядра, DDR4, SATA SSD)\n
+    (scale: 1000 is a reference PC from 2020: 4 cores, DDR4, SATA SSD)\n
+=  баллов
+   points
+= Диск теста: 
+  Test disk: 
+= , файл 
+  , file 
+= ЧТО УЛУЧШИТЬ\n
+  WHAT TO IMPROVE\n
+= CPU · ОДНО ЯДРО
+  CPU · SINGLE CORE
+= Один поток: SHA-256, простые числа, матрицы, сжатие
+  One thread: SHA-256, prime numbers, matrices, compression
+= CPU · ВСЕ ЯДРА
+  CPU · ALL CORES
+= Те же задачи во всех потоках сразу
+  The same tasks in all threads at once
+= RAM · СКОРОСТЬ
+  RAM · SPEED
+= Копирование больших массивов
+  Copying large arrays
+= RAM · ЗАДЕРЖКА
+  RAM · LATENCY
+= Случайные переходы по памяти
+  Random jumps through memory
+= ДИСК · ЗАПИСЬ
+  DISK · WRITE
+= Последовательная запись большого файла
+  Writing a large file in sequence
+= ДИСК · ЧТЕНИЕ
+  DISK · READ
+= Последовательное чтение того же файла
+  Reading the same file in sequence
+= ДИСК · СЛУЧАЙНЫЕ 4K
+  DISK · RANDOM 4K
+= Чтение и запись блоков по 4 KB в случайных местах
+  Reading and writing 4 KB blocks in random places
+= ДИСК · 4K ОЧЕРЕДЬ 32
+  DISK · 4K QUEUE 32
+= Чтение блоков по 4 KB в 32 потока сразу — так раскрываются NVMe-диски
+  Reading 4 KB blocks in 32 threads at once, where NVMe disks shine
+= ПРОВЕРКА ФОНА
+  BACKGROUND CHECK
+= Перед тестом процессор уже был занят на {0}% — другие программы занижают результат. Закройте их и повторите.
+  The processor was already {0}% busy before the test: other programs lower the result. Close them and repeat.
+= CPU · ПРОГРЕВ
+  CPU · WARM-UP
+= ГОТОВО
+  DONE
+= ОСТЫВАНИЕ · {0} с
+  COOLDOWN · {0} s
+= CPU · MULTI · {0} потоков
+  CPU · MULTI · {0} threads
+= 1 поток · 
+  1 thread · 
+= {0} потоков · 
+  {0} threads · 
+= мало места на {0}: нужно {1} MB + 1 GB запаса
+  not enough space on {0}: {1} MB + 1 GB spare needed
+= Диск пропущен — {0}
+  Disk skipped — {0}
+= ДИСК: {0}
+  DISK: {0}
+= возможно влияние кэша
+  the cache may have affected this
+= Диск не разрешает чтение мимо кэша Windows — результат может быть завышен
+  The disk does not allow reading past the Windows cache, so the result may be too high
+= ДИСК · ЗАПИСЬ {0}/{1}
+  DISK · WRITE {0}/{1}
+= ДИСК · ЧТЕНИЕ {0}/{1}
+  DISK · READ {0}/{1}
+= ДИСК · СЛУЧАЙНЫЕ 4K {0}/{1}
+  DISK · RANDOM 4K {0}/{1}
+= ДИСК · 4K ОЧЕРЕДЬ 32 {0}/{1}
+  DISK · 4K QUEUE 32 {0}/{1}
+= Временный файл удалён
+  Temporary file deleted
+= {0} {1} {2}  →  {3} баллов
+  {0} {1} {2}  →  {3} points
+= Простые числа
+  Prime numbers
+= проходов/с
+  passes/s
+= Матрицы 256×256
+  Matrices 256×256
+= Сжатие
+  Compression
+= память 
+  memory 
+= диск 
+  disk 
+= процессор 
+  processor 
+= очистка 
+  cleanup 
+= сортировка 
+  sorting 
+= Частота процессора упала с {0} до {1} MHz ({2}%): он перегрелся или упёрся в лимит мощности, баллы CPU занижены. Дайте компьютеру остыть, поставьте паузу «Остывание» или проверьте охлаждение на вкладке «Нагрузка».
+  The processor frequency fell from {0} to {1} MHz ({2}%): it overheated or hit its power limit, so the CPU scores are too low. Let the computer cool down, set a “Cooldown” pause or check the cooling on the “Stress” tab.
+= программная отрисовка или не DirectX ({0})
+  software rendering or not DirectX ({0})
+= диск
+  disk
+= экономия энергии
+  power saving
+= сбалансированный
+  balanced
+= производительность
+  performance
+= Включена экономия заряда — процессор ограничен, баллы будут заметно ниже. Выключите её на время теста.
+  Battery saver is on: the processor is limited and scores will be much lower. Turn it off for the test.
+= Схема питания «Экономия энергии» ограничивает процессор — баллы будут ниже. Для теста выберите «Сбалансированная» или «Высокая производительность».
+  The “Power saver” plan limits the processor, so scores will be lower. Choose “Balanced” or “High performance” for the test.
+= Режим питания Windows стоит на максимальной экономии энергии — процессор ограничен, баллы будут ниже. Поставьте сбалансированный или производительный: Параметры → Система → Питание → Режим питания.
+  The Windows power mode is set to best power efficiency: the processor is limited and scores will be lower. Choose balanced or best performance: Settings → System → Power → Power mode.
+= схема неизвестна
+  plan unknown
+= схема «{0}»
+  plan “{0}”
+= , режим «{0}»
+  , mode “{0}”
+= , экономия заряда
+  , battery saver
+= Экономия энергии
+  Power saver
+= Сбалансированная
+  Balanced
+= Высокая производительность
+  High performance
+= Максимальная производительность
+  Ultimate performance
+= своя
+  custom
+= Один поток — сравнивать не с чем.
+  One thread: nothing to compare with.
+= Все {0} потоков вместе быстрее одного в {1} раза.
+  All {0} threads together are {1} times faster than one.
+=  До 
+   Up to 
+=  потоков (по числу ядер) эффективность 
+   threads (the number of cores) the efficiency is 
+= %; дополнительные потоки Hyper-Threading/SMT дают ещё 
+  %; the extra Hyper-Threading/SMT threads add another 
+= % — это нормально.
+  %, which is normal.
+=  Ядра работают вместе заметно хуже ожидаемого: похоже, процессор упирается в охлаждение или лимит мощности.
+   The cores work together noticeably worse than expected: the processor seems held back by cooling or its power limit.
+=  Прирост от потоков небольшой: похоже, процессор упирается в охлаждение или лимит мощности.
+   Threads add little: the processor seems held back by cooling or its power limit.
+= [ ERR ] {0}: неверный результат вычисления
+  [ ERR ] {0}: wrong result of a calculation
+= занято только {0} MB памяти из {1}
+  only {0} MB of memory taken out of {1}
+= [ OK ] Занято памяти: {0} MB
+  [ OK ] Memory taken: {0} MB
+= [ ERR ] Память: {0} значений прочитано не так, как записано
+  [ ERR ] Memory: {0} values were read back differently from how they were written
+= мало места на {0} для нагрузки диска
+  not enough space on {0} for the disk load
+= [ -- ] Диск пропущен: мало места
+  [ -- ] Disk skipped: not enough space
+= ошибка диска: {0}
+  disk error: {0}
+= [ ERR ] Диск: {0}
+  [ ERR ] Disk: {0}
+= остановлено на первой ошибке: компьютер работает нестабильно
+  stopped at the first error: the computer is unstable
+= [ !! ] Найдена ошибка — нагрузка остановлена автоматически
+  [ !! ] An error was found, the load stopped automatically
+= все задачи
+  all tasks
+= ДИСК {0}{1}
+  DISK {0}{1}
+=  (запись и чтение)
+   (write and read)
+=  (чтение)
+   (read)
+= поток
+  thread
+= потока
+  threads
+= потоков
+  threads
+= Две видеокарты
+  Two graphics cards
+= В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: Параметры → Система → Дисплей → Графика → выберите игру → «Высокая производительность».
+  The laptop has an integrated card and a dedicated {0}. Games should run on the dedicated one: Settings → System → Display → Graphics → choose the game → “High performance”.
+= Режим питания ограничивает компьютер
+  The power mode limits the computer
+= Процессор слабее среднего
+  Processor below average
+= Одно ядро — {0} баллов (1000 — средний ПК 2020 года). Программы и игры, которые упираются в процессор, будут медленными; помогает только замена процессора или компьютера.
+  A single core scores {0} points (1000 is an average 2020 PC). Programs and games that depend on the processor will be slow; only a new processor or computer helps.
+= Узких мест не видно
+  No bottlenecks in sight
+= По тому, что сообщает Windows, ничего срочно менять не нужно.
+  Judging by what Windows reports, nothing needs changing urgently.
+= Память работает в одноканальном режиме
+  Memory runs in single-channel mode
+= Установлена одна планка ({0}{1}{2}, слот «{3}»). {4}
+  One module is installed ({0}{1}{2}, slot “{3}”). {4}
+= По данным BIOS слот один — вторую планку не добавить.
+  According to the BIOS there is one slot, so a second module cannot be added.
+= Поставьте вторую такую же — того же объёма и частоты: скорость памяти вырастет почти вдвое, заметнее всего ускорятся встроенная графика и игры. {0}{1}
+  Add a second one just like it, with the same size and speed: memory speed will almost double, and integrated graphics and games will gain the most. {0}{1}
+= Слотов по данным BIOS: {0}.
+  Slots according to the BIOS: {0}.
+=  В некоторых ноутбуках вторая память распаяна или слота нет — проверьте по модели{0}.
+   On some laptops the second memory is soldered or there is no slot, so check by model{0}.
+= Планки разного объёма
+  Modules of different sizes
+= Установлены {0}. Часть памяти может работать в одноканальном режиме; лучше пара одинаковых.
+  Installed: {0}. Part of the memory may run in single-channel mode; a matching pair is better.
+= Память работает медленнее, чем умеет
+  Memory runs slower than it can
+= Сейчас {0} MHz, а планка рассчитана на {1} MHz. {2}
+  Now {0} MHz, while the module is made for {1} MHz. {2}
+= В ноутбуке частоту обычно задаёт производитель и поменять её нельзя.
+  On a laptop the maker usually sets the frequency and it cannot be changed.
+= Включите профиль XMP или EXPO в BIOS материнской платы.
+  Turn on the XMP or EXPO profile in the motherboard BIOS.
+= Очень мало памяти
+  Very little memory
+= Установлено {0} — для Windows 10/11 и браузера этого мало. Нужно хотя бы 8 GB, лучше 16 GB.
+  {0} installed, which is not enough for Windows 10/11 and a browser. At least 8 GB is needed, 16 GB is better.
+= 8 GB памяти — впритык
+  8 GB of memory is barely enough
+= Сейчас занято {0}%. Для браузера с вкладками и игр комфортно 16 GB.
+  {0}% is in use now. 16 GB is comfortable for games and a browser with many tabs.
+= Память почти вся занята
+  Memory is almost full
+= Сейчас занято {0}% — закройте лишние программы или посмотрите, кто ест память.
+  {0}% is in use now. Close programs you do not need or see what uses the memory.
+= Windows стоит на жёстком диске (HDD)
+  Windows is on a hard disk (HDD)
+= Замена системного диска на SSD — самый заметный апгрейд: Windows и программы будут запускаться в разы быстрее.
+  Replacing the system disk with an SSD is the most noticeable upgrade: Windows and programs will start several times faster.
+= Системный диск — SATA SSD
+  The system disk is a SATA SSD
+= Это нормально для работы. Если на плате есть слот M.2 NVMe, такой диск быстрее в 3–6 раз на больших файлах.
+  That is fine for work. If the board has an M.2 NVMe slot, such a disk is 3–6 times faster with large files.
+= Диск сообщает о проблемах: {0}
+  A disk reports problems: {0}
+= Состояние по Windows — «{0}». Сохраните важные файлы на другой диск или в облако как можно скорее.
+  Windows reports its health as “{0}”. Copy important files to another disk or the cloud as soon as possible.
+= На системном диске мало места
+  The system disk is low on space
+= Свободно {0}%. Windows тормозит, когда места меньше 10%: освободите место во вкладке «Очистка».
+  {0}% is free. Windows slows down below 10%: free up space on the “Cleanup” tab.
+= Системный диск читает медленно
+  The system disk reads slowly
+= В последнем тесте — {0} MB/s, для SSD это очень мало. Проверьте, не заполнен ли он почти полностью, и обновите драйвер контроллера дисков.
+  {0} MB/s in the last test, which is very little for an SSD. Check whether it is almost full and update the disk controller driver.
+= Автоочистка: освобождено {0} · удалено {1} · пропущено {2}
+  Automatic cleanup: freed {0} · deleted {1} · skipped {2}
+= Освобождено {0}
+  Freed {0}
+= Автоочистка OptiCore: удалено {0} {1}. Нажмите, чтобы открыть.
+  OptiCore automatic cleanup: deleted {0} {1}. Click to open.
+= Файлов нет.
+  No files.
+= [ ПОКАЗАТЬ В ПРОВОДНИКЕ ]
+  [ SHOW IN EXPLORER ]
+= [ ОТКРЫТЬ ПАПКУ ]
+  [ OPEN FOLDER ]
+= [ ЗАКРЫТЬ ]
+  [ CLOSE ]
+= \nПапки: {0}
+  \nFolders: {0}
+= Самые большие {0} из {1} {2}
+  The biggest {0} of {1} {2}
+= {0} · {1}. Удалится только содержимое этих папок.
+  {0} · {1}. Only what is inside these folders will be deleted.
+= ОЧИСТКА
+  CLEANUP
+= Очистка
+  Cleanup
+= Удаляет кэши и временные файлы, в том числе те, что Windows не чистит.
+  Deletes caches and temporary files, including those Windows does not clean.
+= {0} свободно {1} ({2}%)
+  {0} has {1} free ({2}%)
+= [ !! ] Мало места: {0}
+  [ !! ] Low on space: {0}
+= Диск {0}
+  Disk {0}
+= Последняя: {0} · освобождено {1}{2}
+  Last: {0} · freed {1}{2}
+=  (авто)
+   (auto)
+= Ещё не запускалась
+  Not run yet
+= Авто: {0}
+  Auto: {0}
+= ОСВОБОДИТЬ МЕСТО
+  FREE UP SPACE
+= файл
+  file
+= файла
+  files
+= файлов
+  files
+= каждый день
+  every day
+= по понедельникам
+  on Mondays
+= по вторникам
+  on Tuesdays
+= по средам
+  on Wednesdays
+= по четвергам
+  on Thursdays
+= по пятницам
+  on Fridays
+= по субботам
+  on Saturdays
+= по воскресеньям
+  on Sundays
+= 1 часа
+  1 hour
+= 6 часов
+  6 hours
+= суток
+  1 day
+= 3 дней
+  3 days
+= недели
+  1 week
+= Нужны права администратора.
+  Administrator rights are needed.
+= СВЕРХ WINDOWS
+  BEYOND WINDOWS
+= Встроенная очистка Windows этого не находит.
+  The built-in Windows cleanup does not find this.
+= Самые большие файлы и где они лежат
+  The biggest files and where they are
+= нужны права администратора
+  administrator rights needed
+= [ !! ] открыт — свежие файлы пропущу  ·  {0}
+  [ !! ] open, recent files will be skipped  ·  {0}
+=   ·  свежих не трогаю: {0}
+    ·  recent ones kept: {0}
+= [ БЫСТРО ]
+  [ QUICK ]
+= [ ТЩАТЕЛЬНО ]
+  [ THOROUGH ]
+= [ НАСТРОЙКИ ▾ ]
+  [ SETTINGS ▾ ]
+= По расписанию
+  On a schedule
+= [ ЧТО ЗАНИМАЕТ МЕСТО ]
+  [ WHAT TAKES UP SPACE ]
+= [ ОЧИСТИТЬ ]
+  [ CLEAN ]
+= [ ПОДРОБНЕЕ ▾ ]
+  [ DETAILS ▾ ]
+= [ ПОДРОБНЕЕ ▴ ]
+  [ DETAILS ▴ ]
+= МОЖНО ОСВОБОДИТЬ
+  CAN BE FREED
+= Только самое безопасное: временные файлы, миниатюры, кэш браузеров.
+  Only the safest: temporary files, thumbnails, browser cache.
+= Всё, кроме Корзины и того, что долго скачивать заново\n(кэш шейдеров Steam, Gradle, Maven, NuGet).
+  Everything except the Recycle Bin and what takes long to download again\n(Steam shader cache, Gradle, Maven, NuGet).
+= [ НАСТРОЙКИ ▴ ]
+  [ SETTINGS ▴ ]
+= ДИСК {0}
+  DISK {0}
+= Перезапуск отменён. Категории [ADMIN] останутся недоступны.
+  Restart cancelled. [ADMIN] categories stay unavailable.
+= Не трогать файлы моложе
+  Keep files newer than
+= — для временных файлов, обновлений и открытых программ
+  (temporary files, updates and open programs)
+= Настройки
+  Settings
+= Самые большие папки и файлы в вашей папке пользователя. Только просмотр.
+  The biggest folders and files in your user folder. Only for viewing.
+= Авто
+  Auto
+= Работает, даже когда OptiCore закрыт. Корзину и категории [ADMIN]\nавтоочистка не трогает. Если компьютер был выключен, очистит при включении.
+  Works even when OptiCore is closed. Automatic cleanup does not touch the Recycle Bin\nor [ADMIN] categories. If the computer was off, it cleans once it is on again.
+= в
+  at
+= Только в OptiCore.exe
+  Only in OptiCore.exe
+= Настраиваю…
+  Setting up…
+= Следующий раз: {0}
+  Next time: {0}
+= Выключено
+  Off
+= АВТО: {0} в {1}  ·  следующий раз {2}
+  AUTO: {0} at {1}  ·  next time {2}
+= АВТО: выключено  ·  включается в настройках
+  AUTO: off  ·  turn it on in the settings
+= свободно {0} из {1} ({2})
+  {0} free of {1} ({2})
+=   →  после очистки ≈ {0}
+    →  ≈ {0} after the cleanup
+= [ !! ] мало места · {0}
+  [ !! ] low on space · {0}
+= Установлено, но чистить нечего: 
+  Installed, but nothing to clean: 
+= Папок для очистки нет: 
+  No folders to clean: 
+= Не установлено на этом компьютере: 
+  Not installed on this computer: 
+= [ ADMIN ] Ещё {0} {1} только с правами администратора: системные временные файлы, обновления, установщики драйверов.
+  [ ADMIN ] {0} more {1} available only with administrator rights: system temporary files, updates, driver installers.
+= категория доступна
+  category is
+= категорий доступны
+  categories are
+= Из них {0} — то, что встроенная очистка Windows не находит (метка «СВЕРХ WINDOWS»).
+  Of these, {0} is what the built-in Windows cleanup does not find (marked “BEYOND WINDOWS”).
+= ВЫБРАНО  {0} из {1}  ·  {2}
+  SELECTED  {0} of {1}  ·  {2}
+= [ ОЧИСТИТЬ {0} ]
+  [ CLEAN {0} ]
+= Ищу мусор
+  Looking for junk
+= Поиск мусора
+  Junk search
+= Удалить {0} {1} · {2}?\n\nБез Корзины. Пароли, история и документы не трогаются.
+  Delete {0} {1} · {2}?\n\nThey do not go to the Recycle Bin. Passwords, history and documents are not touched.
+= \nКорзина тоже будет очищена.
+  \nThe Recycle Bin will be emptied too.
+= \nСлужбы обновления остановятся на время очистки.
+  \nUpdate services will stop during the cleanup.
+= {0}, {1} и ещё {2}
+  {0}, {1} and {2} more
+= \nОткрыты 
+  \nOpen now: 
+= : их свежие файлы пропущу.
+  . Their recent files will be skipped.
+= Очистить
+  Clean
+= Удаляю мусор
+  Deleting junk
+= Освобождено {0} · удалено {1} {2} · пропущено {3} · {4}
+  Freed {0} · deleted {1} {2} · skipped {3} · {4}
+= [ OK ] Освобождено {0} · удалено {1} {2}{3}  ·  диск {4} {5} → {6}
+  [ OK ] Freed {0} · deleted {1} {2}{3}  ·  disk {4} {5} → {6}
+=  · занято {0}
+   · in use {0}
+= Смотрю, что занимает место в {0}
+  Looking at what takes up space in {0}
+= Анализ места
+  Space analysis
+= В Корзину: {0} {1} ({2})
+  To the Recycle Bin: {0} {1} ({2})
+= [ OK ] {0}. Место освободится, когда Корзина будет очищена.
+  [ OK ] {0}. The space is freed when the Recycle Bin is emptied.
+= [ -- ] Остановлено
+  [ -- ] Stopped
+= объект
+  item
+= объекта
+  items
+= объектов
+  items
+= Что занимает место
+  What takes up space
+= [ ФАЙЛ В КОРЗИНУ ]
+  [ FILE TO RECYCLE BIN ]
+= В Корзину
+  To the Recycle Bin
+= Отправить в Корзину «{0}» ({1})?\nЕго можно будет восстановить из Корзины.
+  Move “{0}” ({1}) to the Recycle Bin?\nIt can be restored from there.
+= ЧТО ЗАНИМАЕТ МЕСТО
+  WHAT TAKES UP SPACE
+= Папка пользователя {0} — всего {1}. Здесь ничего не удаляется само: решаете вы.
+  User folder {0}: {1} in total. Nothing is deleted here by itself, you decide.
+= САМЫЕ БОЛЬШИЕ ПАПКИ
+  BIGGEST FOLDERS
+= САМЫЕ БОЛЬШИЕ ФАЙЛЫ
+  BIGGEST FILES
+= Пусто.
+  Empty.
+= Только кэш страниц и картинок. Пароли, вход на сайты, история и закладки не трогаются.
+  Only the cache of pages and pictures. Passwords, sign-ins, history and bookmarks are not touched.
+= Готовые шейдеры игр. Пересоберутся сами: первый запуск игры будет чуть дольше.
+  Ready-made game shaders. They are rebuilt automatically: the first start of a game takes a little longer.
+= Временные файлы
+  Temporary files
+= Остатки установок и работы программ. Файлы моложе суток не трогаю — ими могут пользоваться.
+  Leftovers of installations and programs. Files newer than a day are kept, they may be in use.
+= Временные файлы Windows
+  Windows temporary files
+= То же для самой Windows и служб.
+  The same for Windows itself and its services.
+= Кэш миниатюр и значков
+  Thumbnail and icon cache
+= Проводник нарисует картинки заново. Пока он открыт, часть файлов занята — их пропущу.
+  Explorer will draw the pictures again. While it is open, some files are in use and will be skipped.
+= Отчёты об ошибках программ
+  Program error reports
+= Дампы и отчёты о сбоях. Нужны только разработчикам программ.
+  Crash dumps and reports. Only program developers need them.
+= Отчёты об ошибках Windows
+  Windows error reports
+= Системные отчёты о сбоях, уже отправленные или ненужные.
+  System crash reports, already sent or not needed.
+= Кэш приложений Microsoft Store
+  Microsoft Store app cache
+= Временные файлы и интернет-кэш приложений из Store (WhatsApp, Netflix, Фото…).
+  Temporary files and internet cache of Store apps (WhatsApp, Netflix, Photos…).
+= Кэш шейдеров DirectX
+  DirectX shader cache
+= Кэш Windows Update
+  Windows Update cache
+= Скачанные файлы уже установленных обновлений. На время очистки службы обновления останавливаются и сразу запускаются снова. Свежие файлы не трогаю — вдруг загрузка ещё идёт.
+  Downloaded files of updates that are already installed. Update services stop during the cleanup and start again right after. Recent files are kept in case a download is still running.
+= Кэш оптимизации доставки
+  Delivery Optimization cache
+= Куски обновлений, которыми Windows делится с другими компьютерами.
+  Pieces of updates that Windows shares with other computers.
+= Старые журналы обслуживания Windows
+  Old Windows servicing logs
+= Архивы журналов установки обновлений (CbsPersist). Текущий журнал не трогаю.
+  Archived logs of update installation (CbsPersist). The current log is kept.
+= Корзина
+  Recycle Bin
+= Выключено по умолчанию: вдруг там что-то лежит специально. Очищается средствами Windows.
+  Off by default: you may be keeping something there. Emptied by Windows itself.
+= Яндекс Браузер
+  Yandex Browser
+= Кэш картинок, видео и интерфейса. Сообщения и вход остаются.
+  Cache of pictures, video and the interface. Messages and the sign-in stay.
+= Кэш фото и видео из чатов. Переписка и вход остаются, медиа скачается заново при открытии.
+  Cache of photos and videos from chats. Chats and the sign-in stay, media download again when opened.
+= Microsoft Teams (классический)
+  Microsoft Teams (classic)
+= Кэш интерфейса и картинок. Чаты хранятся в облаке.
+  Interface and picture cache. Chats are stored in the cloud.
+= Кэш интерфейса и картинок нового Teams. Чаты хранятся в облаке.
+  Interface and picture cache of the new Teams. Chats are stored in the cloud.
+= Кэш прослушанных треков. Скачанные для офлайна песни не трогаются.
+  Cache of played tracks. Songs downloaded for offline are not touched.
+= Adobe: кэш медиа
+  Adobe: media cache
+= Кэш Premiere Pro и After Effects. Пересоздаётся при открытии проекта.
+  Premiere Pro and After Effects cache. Created again when a project opens.
+= Steam: кэш магазина
+  Steam: store cache
+= Картинки и страницы магазина и сообщества.
+  Pictures and pages of the store and community.
+= Steam: журналы и дампы
+  Steam: logs and dumps
+= Журналы работы и отчёты о сбоях клиента.
+  Logs and crash reports of the client.
+= Steam: кэш шейдеров игр
+  Steam: game shader cache
+= Выключено по умолчанию: после очистки игры могут подтормаживать, пока кэш не соберётся снова.
+  Off by default: games may stutter after the cleanup until the cache is built again.
+= Кэш магазина и журналы. Игры не трогаются.
+  Store cache and logs. Games are not touched.
+= Кэш браузера внутри клиента.
+  Cache of the browser inside the client.
+= NVIDIA: кэш шейдеров
+  NVIDIA: shader cache
+= драйвер NVIDIA
+  NVIDIA driver
+= NVIDIA: старые установщики драйверов
+  NVIDIA: old driver installers
+= Распакованные и скачанные установщики. Драйвер уже стоит — они не нужны.
+  Unpacked and downloaded installers. The driver is already installed, they are not needed.
+= AMD: кэш шейдеров
+  AMD: shader cache
+= драйвер AMD
+  AMD driver
+= AMD: старые установщики драйверов
+  AMD: old driver installers
+= Распакованные установщики драйверов. Драйвер уже стоит — они не нужны.
+  Unpacked driver installers. The driver is already installed, they are not needed.
+= Intel: кэш шейдеров
+  Intel: shader cache
+= драйвер видеокарты Intel
+  Intel graphics driver
+= Кэш интерфейса, журналы и скачанные пакеты расширений.
+  Interface cache, logs and downloaded extension packages.
+= Кэш npm
+  npm cache
+= Пакеты Node.js. Скачаются заново при следующей установке.
+  Node.js packages. Downloaded again at the next install.
+= Кэш pip
+  pip cache
+= Пакеты Python. Скачаются заново при следующей установке.
+  Python packages. Downloaded again at the next install.
+= Кэш Yarn
+  Yarn cache
+= JetBrains: журналы
+  JetBrains: logs
+= Журналы IntelliJ IDEA, PyCharm и других. Проекты не трогаются.
+  Logs of IntelliJ IDEA, PyCharm and others. Projects are not touched.
+= Кэш Gradle
+  Gradle cache
+= Выключено по умолчанию: всё скачается заново при сборке, это может занять долго.
+  Off by default: everything downloads again at the next build, which can take long.
+= Репозиторий Maven (.m2)
+  Maven repository (.m2)
+= Выключено по умолчанию: библиотеки скачаются заново при сборке, это может занять долго.
+  Off by default: libraries download again at the next build, which can take long.
+= Кэш NuGet
+  NuGet cache
+= Выключено по умолчанию: пакеты .NET скачаются заново при сборке.
+  Off by default: .NET packages download again at the next build.
+= Система
+  System
+= Браузеры
+  Browsers
+= Программы
+  Programs
+= Игры
+  Games
+= Видеокарта
+  Graphics card
+= Разработка
+  Development
+= Центр обновления Windows
+  Windows Update
+= Фоновая передача (BITS)
+  Background transfer (BITS)
+= Оптимизация доставки
+  Delivery Optimization
+= Остановлено. Уже удалённое не вернуть, остальное не тронуто.
+  Stopped. What was deleted cannot be brought back, the rest is untouched.
+= {0} — нужны права администратора
+  {0} — administrator rights needed
+= Корзина очищена · {0}
+  Recycle Bin emptied · {0}
+= Корзину очистить не удалось
+  Could not empty the Recycle Bin
+= {0} · освобождено {1}
+  {0} · freed {1}
+= Служба «{0}» остановлена на время очистки
+  Service “{0}” stopped for the cleanup
+= Службу «{0}» остановить не удалось — занятые файлы пропущу
+  Could not stop service “{0}”, files in use will be skipped
+= Служба «{0}» снова запущена
+  Service “{0}” started again
+= Службу «{0}» запустить не удалось — Windows запустит её сама при следующей проверке обновлений
+  Could not start service “{0}”, Windows will start it at the next check for updates
+= {0} файлов
+  {0} files
+= Расширенный запуск
+  Advanced test
+= ПИНГ
+  PING
+= Замеров пинга
+  Ping samples
+= Сколько маленьких запросов отправить. Пинг — медиана, джиттер — средняя разница между соседними замерами, потери — запросы без ответа за 2 секунды. Больше замеров — точнее, но дольше.
+  How many small requests to send. Ping is the median, jitter is the average difference between neighbouring samples, loss is requests with no answer within 2 seconds. More samples are more accurate but take longer.
+= Тест Bufferbloat
+  Bufferbloat test
+= Пинг под нагрузкой: пока идёт загрузка, отдельное соединение продолжает пинговать. Показывает, насколько интернет тормозит, когда кто-то что-то качает. Оценка от A до F. Нужен включённый тест загрузки.
+  Ping under load: while a download runs, a separate connection keeps pinging. Shows how much the internet lags when someone is downloading. Graded from A to F. Needs the download test to be on.
+= ИГРОВОЙ ТЕСТ
+  GAME TEST
+= Имитация игры
+  Game simulation
+= Отправляет небольшие пакеты с постоянной частотой, как онлайн-игра. Показывает задержку, её разброс, опоздавшие (на 50 мс медленнее обычного — заметный рывок в игре) и потерянные пакеты (нет ответа за 2 секунды). По нему ставится оценка «Игры онлайн».
+  Sends small packets at a steady rate, like an online game. Shows the delay, how much it varies, late packets (50 ms slower than usual, a visible stutter in a game) and lost packets (no answer within 2 seconds). The “Online games” grade comes from it.
+= Частота тиков (Гц)
+  Tick rate (Hz)
+= Сколько пакетов в секунду. 64 — как в CS2 и Valorant, 20–30 — как во многих MMO и battle royale, 128 — соревновательные серверы.
+  Packets per second. 64 is like CS2 and Valorant, 20–30 like many MMO and battle royale games, 128 is for competitive servers.
+= Случайный размер пакетов
+  Random packet size
+= Размер каждого пакета случайный — от половины до полутора заданного. В играх пакеты разного размера: так тест ближе к настоящей игре.
+  The size of each packet is random, from half to one and a half of the one set. Packets in games vary in size, so the test is closer to a real game.
+= Размер пакета (байт)
+  Packet size (bytes)
+= Сколько байт приходит в ответ на каждый пакет. Обычный игровой пакет — 100–1200 байт.
+  How many bytes come back for each packet. A usual game packet is 100–1200 bytes.
+= Длительность (с)
+  Duration (s)
+= Сколько секунд слать пакеты. Первая секунда — разгон, она не считается.
+  How many seconds to send packets. The first second is a warm-up and does not count.
+= СКОРОСТЬ
+  SPEED
+= Тест загрузки
+  Download test
+= Скачивание с сервера теста. Без него не будет оценок «Видеозвонки» и «Стриминг 4K» и теста Bufferbloat.
+  Downloading from the test server. Without it there are no “Video calls” and “4K streaming” grades and no Bufferbloat test.
+= Тест отдачи
+  Upload test
+= Отправка на сервер теста. Без него не будет оценок «Видеозвонки» и «Стрим (отдача)».
+  Sending to the test server. Without it there are no “Video calls” and “Broadcasting (upload)” grades.
+= Потоков
+  Threads
+= Сколько соединений качают одновременно. Один поток показывает скорость одной загрузки, несколько — всю ширину канала. Обычно 4.
+  How many connections download at once. One thread shows the speed of a single download, several show the whole line. Usually 4.
+= Длительность каждого (с)
+  Duration of each (s)
+= Сколько секунд длится загрузка и столько же — отдача. Первые 2 секунды — разгон, они не считаются.
+  How many seconds the download lasts; the upload lasts the same. The first 2 seconds are a warm-up and do not count.
+= MTU и UDP здесь не настраиваются: тест идёт через веб-сервер Cloudflare, а там пакеты режет сама сеть. Потери считаются по пакетам без ответа.
+  MTU and UDP cannot be set here: the test goes through a Cloudflare web server, where the network itself splits packets. Loss is counted by packets with no answer.
+= [ ПО УМОЛЧАНИЮ ]
+  [ DEFAULTS ]
+= [ НАЗАД ]
+  [ BACK ]
+= РАСШИРЕННЫЙ ЗАПУСК
+  ADVANCED TEST
+=  · игровой тест — {0} пакетов
+   · game test: {0} packets
+= Тест займёт около {0} с{1}.
+  The test takes about {0} s{1}.
+= [ НАЙТИ ПРОБЛЕМУ ]
+  [ FIND THE PROBLEM ]
+= [ ОЧИСТИТЬ КЭШ DNS ]
+  [ CLEAR DNS CACHE ]
+= [ СБРОСИТЬ СЕТЬ WINDOWS ]
+  [ RESET WINDOWS NETWORK ]
+= [ i ]  Проверяет по очереди Wi-Fi, роутер, интернет и DNS и говорит, где тормозит. Занимает 5–10 секунд и почти не тратит трафик.
+  [ i ]  Checks Wi-Fi, the router, the internet and DNS one by one and tells where it is slow. Takes 5–10 seconds and almost no traffic.
+= Если какой-то сайт перестал открываться или открывается старая версия. Безопасно, права администратора не нужны.
+  For when a site stopped opening or an old version opens. Safe, no administrator rights needed.
+= Если интернета нет, хотя роутер работает, или после VPN и «ускорителей». Возвращает настройки Winsock и TCP/IP к стандартным. Нужны права администратора и перезагрузка.
+  For when there is no internet although the router works, or after a VPN or “accelerators”. Returns the Winsock and TCP/IP settings to the defaults. Needs administrator rights and a restart.
+= Быстрые исправления
+  Quick fixes
+= Поиск проблемы
+  Problem search
+= [ .. ] Проверяю: {0}…
+  [ .. ] Checking: {0}…
+= Поиск проблемы: {0}
+  Problem search: {0}
+= [ -- ] Проверка остановлена.
+  [ -- ] Check stopped.
+= [ ERR ] Проверка не удалась: {0}
+  [ ERR ] The check failed: {0}
+= «{0}» · сигнал {1}%{2}{3}{4}{5}{6}
+  “{0}” · signal {1}%{2}{3}{4}{5}{6}
+=  · канал {0}
+   · channel {0}
+=  · связь с роутером {0} Мбит/с
+   · link to the router {0} Mbit/s
+= СЕТЬ
+  NETWORK
+= кабель или Windows не сообщает данные Wi-Fi
+  a cable, or Windows does not report Wi-Fi data
+= РОУТЕР
+  ROUTER
+= не найден — компьютер не подключён к сети
+  not found, the computer is not connected to a network
+= {0} · не отвечает на пинг (многие роутеры так настроены)
+  {0} · does not answer ping (many routers are set up this way)
+= {0} · {1} · разброс {2} · потери {3}
+  {0} · {1} · spread {2} · loss {3}
+= ИНТЕРНЕТ
+  INTERNET
+= сервер теста не отвечает
+  the test server does not answer
+= {0} · разброс {1} · потери {2}{3}
+  {0} · spread {1} · loss {2}{3}
+=  · через {0}
+   · via {0}
+= не найден
+  not found
+= не отвечает
+  no answer
+= ответ за {0}
+  answers in {0}
+= ЧТО СДЕЛАТЬ
+  WHAT TO DO
+= Цепочка
+  Chain
+= Итог
+  Result
+= [ OK ] Кэш DNS очищен.
+  [ OK ] DNS cache cleared.
+= [ ERR ] Не удалось очистить кэш DNS.
+  [ ERR ] Could not clear the DNS cache.
+= Очищен кэш DNS
+  DNS cache cleared
+= Сбросить сеть Windows?
+  Reset the Windows network?
+= Настройки Winsock и TCP/IP вернутся к стандартным, кэш DNS очистится. Это помогает, когда интернета нет из-за испорченных настроек (VPN, «ускорители», вирусы).\n\nСтатические IP-адреса, если вы их задавали вручную, придётся ввести снова. Windows попросит права администратора. После сброса нужно перезагрузить компьютер.
+  The Winsock and TCP/IP settings go back to the defaults and the DNS cache is cleared. This helps when the internet is gone because of broken settings (VPN, “accelerators”, viruses).\n\nStatic IP addresses, if you set them by hand, have to be entered again. Windows will ask for administrator rights. Restart the computer after the reset.
+= СБРОСИТЬ
+  RESET
+= [ .. ] Сбрасываю… подтвердите запрос Windows.
+  [ .. ] Resetting… confirm the Windows prompt.
+= [ -- ] Сброс отменён: права администратора не получены.
+  [ -- ] Reset cancelled: no administrator rights.
+= [ OK ] Сеть сброшена. Перезагрузите компьютер, чтобы изменения вступили в силу.
+  [ OK ] The network is reset. Restart the computer for the changes to take effect.
+= Сброс сети Windows (Winsock, TCP/IP), код {0}
+  Windows network reset (Winsock, TCP/IP), code {0}
+= [ ПРОВЕРИТЬ DNS ]
+  [ CHECK DNS ]
+= [ ВЕРНУТЬ АВТОМАТИЧЕСКИЙ DNS ]
+  [ BACK TO AUTOMATIC DNS ]
+= [ i ]  DNS превращает адрес сайта в IP. Быстрый DNS ускоряет открытие новых сайтов, на скорость загрузки и пинг в играх не влияет. Проверка занимает 10–20 секунд и ничего не меняет.
+  [ i ]  DNS turns a site's address into an IP. A fast DNS opens new sites quicker; it does not affect download speed or ping in games. The check takes 10–20 seconds and changes nothing.
+= Сейчас: {0}{1}
+  Now: {0}{1}
+= не удалось узнать
+  could not find out
+=   ·  адаптер «{0}»
+    ·  adapter “{0}”
+= Проверка DNS
+  DNS check
+= [ .. ] Спрашиваю серверы… {0}%
+  [ .. ] Asking the servers… {0}%
+= СЕРВЕР
+  SERVER
+= АДРЕС
+  ADDRESS
+= ОТВЕТ
+  ANSWER
+= НОВОЕ ИМЯ
+  NEW NAME
+= ИЗ КЭША
+  FROM CACHE
+=   (сейчас)
+    (now)
+= {0} из {1}
+  {0} of {1}
+= [ ПОСТАВИТЬ ]
+  [ USE ]
+= «Новое имя» — первый запрос сайта (сервер может искать его сам), «из кэша» — повторный. Ответ — медиана всех {0} запросов.
+  “New name” is the first request for a site (the server may have to look it up), “from cache” is a repeated one. The answer is the median of all {0} requests.
+= автоматический DNS (от роутера или провайдера)
+  automatic DNS (from the router or provider)
+= Вернуть автоматический DNS?
+  Go back to automatic DNS?
+= Поставить DNS {0}?
+  Use DNS {0}?
+= Адаптер «{0}» получит {1}. Это действует для всех сетей этого адаптера.\n\nWindows попросит права администратора. Вернуть как было можно кнопкой «Вернуть автоматический DNS».
+  Adapter “{0}” will get {1}. This applies to all networks of this adapter.\n\nWindows will ask for administrator rights. To undo it, use the “Back to automatic DNS” button.
+= ВЕРНУТЬ
+  GO BACK
+= ПОСТАВИТЬ
+  USE
+= [ .. ] Меняю DNS… подтвердите запрос Windows.
+  [ .. ] Changing DNS… confirm the Windows prompt.
+= [ -- ] DNS не изменён: права администратора не получены.
+  [ -- ] DNS not changed: no administrator rights.
+= [ OK ] Готово: {0}.
+  [ OK ] Done: {0}.
+= DNS адаптера «{0}»: {1}
+  DNS of adapter “{0}”: {1}
+= [ ERR ] Windows не смогла сменить DNS (код {0}).
+  [ ERR ] Windows could not change the DNS (code {0}).
+= [ ЗАГРУЗКА ]
+  [ DOWNLOAD ]
+= [ ОТДАЧА ]
+  [ UPLOAD ]
+= [ ПИНГ ]
+  [ PING ]
+= Сводка
+  Summary
+= Последние {0} тестов
+  Last {0} tests
+= Мониторинг · последние 5
+  Monitoring · last 5
+= Тестов пока не было. Запустите проверку на вкладке «Скорость».
+  No tests yet. Run one on the “Speed” tab.
+= ТЕСТОВ
+  TESTS
+= В СРЕДНЕМ
+  ON AVERAGE
+= ЛУЧШАЯ ↓
+  BEST ↓
+= {0} Мбит/с
+  {0} Mbit/s
+= ХУДШАЯ ↓
+  WORST ↓
+= ↓ МБИТ/С
+  ↓ MBIT/S
+= ↑ МБИТ/С
+  ↑ MBIT/S
+= Сделайте несколько тестов в разное время суток — здесь появится, когда интернет быстрее.
+  Run a few tests at different times of day, and this will show when the internet is faster.
+= ↓ {0} · ↑ {1} Мбит/с · пинг {2}
+  ↓ {0} · ↑ {1} Mbit/s · ping {2}
+= Мбит/с
+  Mbit/s
+= ПОТЕРИ
+  LOSS
+= Δ — изменение к предыдущему тесту. Сравнивайте до и после смены роутера, тарифа или места в квартире.
+  Δ is the change since the previous test. Compare before and after changing the router, the plan or your place at home.
+= Мониторинга ещё не было. Он на вкладке «Мониторинг».
+  No monitoring yet. It is on the “Monitoring” tab.
+= СКАЧКИ
+  SPIKES
+= ОБРЫВЫ
+  DROPS
+= ИТОГ
+  RESULT
+= {0} (до {1} с)
+  {0} (up to {1} s)
+= [ НАЧАТЬ МОНИТОРИНГ ]
+  [ START MONITORING ]
+= ПРОШЛО
+  ELAPSED
+= ПИНГ СЕЙЧАС
+  PING NOW
+= ОБЫЧНЫЙ ПИНГ
+  USUAL PING
+= ДО РОУТЕРА
+  TO ROUTER
+= Пинг до интернета раз в секунду. Потерянные ответы рисуются пиком до {0} ms. Обрыв — {1} и больше секунд подряд без ответа; скачок — пинг вдвое выше обычного и на 80+ ms.
+  Ping to the internet once a second. Lost answers are drawn as a peak up to {0} ms. A drop is {1} or more seconds in a row with no answer; a spike is a ping twice the usual and 80+ ms higher.
+= [ i ]  Пингует интернет и роутер раз в секунду, чтобы поймать обрывы и скачки, которые разовый тест не видит. Трафика почти нет — можно работать и играть дальше.
+  [ i ]  Pings the internet and the router once a second to catch drops and spikes a single test misses. It uses almost no traffic, so you can keep working and playing.
+= События
+  Events
+= Событий пока нет.
+  No events yet.
+= Мониторинг соединения
+  Connection monitoring
+= [ .. ] Мониторинг идёт. Можно переключиться на другую вкладку — он продолжится.
+  [ .. ] Monitoring is running. You can switch to another tab, it will go on.
+= нет ответа
+  no answer
+= обрыв {0} с{1}
+  drop of {0} s{1}
+=  — роутер тоже не отвечал: проблема дома (Wi-Fi или роутер)
+   — the router did not answer either: the problem is at home (Wi-Fi or the router)
+=  — роутер отвечал: проблема у провайдера
+   — the router answered: the problem is at the provider
+= скачок пинга до {0} (обычно {1})
+  ping spike to {0} (usually {1})
+= [ ERR ] Мониторинг прервался: {0}
+  [ ERR ] Monitoring was interrupted: {0}
+= [ -- ] Мониторинг остановлен до первого замера.
+  [ -- ] Monitoring stopped before the first sample.
+= Мониторинг {0}: {1}
+  Monitoring {0}: {1}
+= [ OK ] Мониторинг остановлен через 
+  [ OK ] Monitoring stopped after 
+= [ OK ] Мониторинг завершён: 
+  [ OK ] Monitoring finished: 
+= Ни обрывов, ни скачков.
+  No drops and no spikes.
+= {0} · {1} замеров
+  {0} · {1} samples
+= обычно {0} · 95% быстрее {1} · максимум {2}
+  usually {0} · 95% faster than {1} · maximum {2}
+= {0} ({1} из {2})
+  {0} ({1} of {2})
+= {0}, самый долгий {1} с
+  {0}, the longest {1} s
+= потери {0}
+  loss {0}
+= Обрывов: {0}{1}
+  Drops: {0}{1}
+=  — дома (Wi-Fi или роутер)
+   — at home (Wi-Fi or the router)
+=  — у провайдера
+   — at the provider
+= , из них дома {0}
+  , {0} of them at home
+= Связь теряет пакеты
+  The connection loses packets
+= Пинг часто скачет
+  Ping often spikes
+= Соединение стабильное
+  The connection is stable
+= Проверка интернета
+  Internet check
+= Скорость, пинг и стабильность подключения — и подойдёт ли он для игр, звонков и 4K.
+  Speed, ping and stability of the connection, and whether it suits games, calls and 4K.
+= {0} · игры {1}{2}
+  {0} · games {1}{2}
+= Скорость, пинг и стабильность подключения.
+  Speed, ping and stability of the connection.
+= Ещё не проверялся
+  Not checked yet
+= НАЧАТЬ ТЕСТ
+  START TEST
+= [ СКОРОСТЬ ]
+  [ SPEED ]
+= [ ГДЕ ПРОБЛЕМА ]
+  [ WHERE IS THE PROBLEM ]
+= [ МОНИТОРИНГ ]
+  [ MONITORING ]
+= [ САЙТЫ ]
+  [ SITES ]
+= [ ИСТОРИЯ ]
+  [ HISTORY ]
+= [ ПРОВЕРИТЬ САЙТЫ ]
+  [ CHECK SITES ]
+= САЙТ
+  SITE
+= ОТКРЫЛСЯ ЗА
+  OPENED IN
+= ИЗ НИХ DNS
+  OF THAT, DNS
+= свой сайт, например example.com
+  your own site, for example example.com
+= [ i ]  Проверяет, открываются ли популярные сайты и сколько ждать ответа. Это проверка доступности, а не скорости видео: сайт может открываться, а видео — тормозить.
+  [ i ]  Checks whether popular sites open and how long the answer takes. This is about access, not video speed: a site may open while its video stutters.
+= Сайты
+  Sites
+= [ ERR ] «{0}» — не похоже на адрес сайта.
+  [ ERR ] “{0}” does not look like a site address.
+= Проверка сайтов
+  Site check
+= [ .. ] Проверяю {0} сайтов…
+  [ .. ] Checking {0} sites…
+= Не открылся ни один сайт — похоже, интернета нет. Запустите «Где проблема».
+  No site opened, so there seems to be no internet. Run “Where is the problem”.
+= Открываются {0} из {1}.
+  {0} of {1} open.
+=  Не открываются: {0}. Если у других они работают — попробуйте другой DNS (вкладка «DNS») или очистите кэш DNS («Где проблема» → «Быстрые исправления»).
+   Do not open: {0}. If they work for others, try another DNS (the “DNS” tab) or clear the DNS cache (“Where is the problem” → “Quick fixes”).
+=  Медленно (дольше {0} с): {1}.
+   Slow (over {0} s): {1}.
+= %.1f с
+  %.1f s
+= [ НАЧАТЬ ТЕСТ ]
+  [ START TEST ]
+= [ СКОПИРОВАТЬ РЕЗУЛЬТАТ ]
+  [ COPY RESULT ]
+= [ РАСШИРЕННЫЙ ЗАПУСК ]
+  [ ADVANCED TEST ]
+= ГОТОВ К ТЕСТУ
+  READY TO TEST
+= [ !! ]  Закройте загрузки, торренты и видео — они занижают результат. Тест скачивает и отправляет около 10 секунд, на медленном интернете — несколько десятков МБ.
+  [ !! ]  Close downloads, torrents and video: they lower the result. The test downloads and uploads for about 10 seconds, which is a few dozen MB on a slow line.
+= Свои настройки: игровой тест с частотой тиков и размером пакетов, Bufferbloat, число замеров, потоков и длительность.
+  Your own settings: a game test with tick rate and packet size, Bufferbloat, number of samples and threads, duration.
+= ИГРА · {0} ГЦ · ЗАДЕРЖКА
+  GAME · {0} HZ · DELAY
+= ЗАГРУЗКА
+  DOWNLOAD
+= ОТДАЧА
+  UPLOAD
+= {0} · ГОТОВО
+  {0} · DONE
+= ИГРА · ГОТОВО · МЕДИАНА
+  GAME · DONE · MEDIAN
+= ПИНГ · ГОТОВО
+  PING · DONE
+= [ OK ] Тест завершён: ↓ {0} · ↑ {1} Мбит/с · пинг {2}{3}
+  [ OK ] Test finished: ↓ {0} · ↑ {1} Mbit/s · ping {2}{3}
+=  · игра: потери {0}
+   · game: loss {0}
+= [ -- ] Тест остановлен. Результат не сохранён.
+  [ -- ] Test stopped. The result was not saved.
+= Сервер теста недоступен. Проверьте подключение.
+  The test server is unavailable. Check your connection.
+= [ ИДЁТ ТЕСТ… ]
+  [ TEST RUNNING… ]
+= [ ПРОВЕРИТЬ СНОВА ]
+  [ TEST AGAIN ]
+= ДЖИТТЕР
+  JITTER
+= ПИНГ ПОД НАГРУЗКОЙ
+  PING UNDER LOAD
+= ИГРОВОЙ ТЕСТ · {0} ГЦ · {1}{2} Б · {3} ПАКЕТОВ
+  GAME TEST · {0} HZ · {1}{2} B · {3} PACKETS
+= ЗАДЕРЖКА
+  DELAY
+= 95% БЫСТРЕЕ
+  95% FASTER THAN
+= ПОТЕРЯНО
+  LOST
+= ОПОЗДАЛИ
+  LATE
+= ЗАДЕРЖКА ПРИ ЗАГРУЗКАХ
+  DELAY DURING DOWNLOADS
+= сервер {0}
+  server {0}
+= Текстовая сводка в буфер обмена — например, чтобы отправить провайдеру.
+  A text summary on the clipboard, for example to send to your provider.
+= ГДЕ ПРОБЛЕМА:  {0}
+  WHERE IS THE PROBLEM:  {0}
+= {0}роутер {1}  ·  интернет {2}
+  {0}router {1}  ·  internet {2}
+= не отвечает на пинг
+  does not answer ping
+= → {0}  Подробнее — на вкладке «Где проблема».
+  → {0}  More on the “Where is the problem” tab.
+= [ ОТЛИЧНО ]
+  [ GREAT   ]
+= [ ХОРОШО  ]
+  [ GOOD    ]
+= [ ПЛОХО   ]
+  [ POOR    ]
+= не измерялось в этом запуске
+  not measured in this run
+= есть потери пакетов
+  some packets are lost
+= пинг {0}, лучше до 30
+  ping {0}, below 30 is better
+= пинг скачет на {0}
+  ping jumps by {0}
+=  (по игровому тесту)
+   (from the game test)
+= мало отдачи для камеры
+  not enough upload for a camera
+= мало скорости
+  not enough speed
+= пинг нестабилен
+  ping is unstable
+= для 4K нужно от 25 Мбит/с, лучше 50
+  4K needs 25 Mbit/s, 50 is better
+= для трансляций нужно от 8 Мбит/с отдачи, лучше 20
+  broadcasting needs 8 Mbit/s of upload, 20 is better
+= [ OK ] Результат скопирован в буфер обмена.
+  [ OK ] Result copied to the clipboard.
+= OptiCore · проверка интернета · {0}{1}\n
+  OptiCore · internet check · {0}{1}\n
+= Загрузка 
+  Download 
+=  Мбит/с, отдача 
+   Mbit/s, upload 
+=  Мбит/с\n
+   Mbit/s\n
+= Пинг 
+  Ping 
+= , джиттер 
+  , jitter 
+= , потери 
+  , loss 
+= , пинг под нагрузкой 
+  , ping under load 
+= Игровой тест 
+  Game test 
+=  Гц, 
+   Hz, 
+=  Б: задержка 
+   B: delay 
+= , потеряно 
+  , lost 
+= , опоздали 
+  , late 
+= Сервер теста: 
+  Test server: 
+= Wi-Fi: сигнал 
+  Wi-Fi: signal 
+= Пинг до роутера: 
+  Ping to the router: 
+= Где проблема: 
+  Where is the problem: 
+= Сервер теста ответил кодом {0}
+  The test server answered with code {0}
+= Связь в порядке
+  The connection is fine
+= Проблема в Wi-Fi
+  The problem is Wi-Fi
+= Проблема между компьютером и роутером
+  The problem is between the computer and the router
+= Проблема у провайдера
+  The problem is at the provider
+= Проблема в мобильной сети телефона
+  The problem is the phone's mobile network
+= Роутер работает, а интернета нет
+  The router works, but there is no internet
+= Компьютер не подключён к сети
+  The computer is not connected to a network
+= Wi-Fi «{0}»: сигнал {1}%{2}{3}{4}{5}.
+  Wi-Fi “{0}”: signal {1}%{2}{3}{4}{5}.
+= , канал {0}
+  , channel {0}
+= , связь с роутером {0} Мбит/с
+  , link to the router {0} Mbit/s
+= Роутер {0} отвечает за {1}, разброс {2}, потери {3}.
+  Router {0} answers in {1}, spread {2}, loss {3}.
+= Роутер {0} не ответил на пинг. Многие роутеры так настроены — это не обязательно ошибка.
+  Router {0} did not answer ping. Many routers are set up this way, so it is not necessarily a fault.
+= Интернет раздаётся с телефона: скорость и пинг зависят от мобильной сети.
+  The internet comes from a phone: speed and ping depend on the mobile network.
+= Интернет (сервер теста) отвечает за {0}, разброс {1}, потери {2}.
+  The internet (the test server) answers in {0}, spread {1}, loss {2}.
+= Сервер теста в интернете не ответил ни разу.
+  The test server on the internet never answered.
+= Тест шёл через {0}. Это город сервера, а не ваше местоположение.
+  The test went through {0}. This is the server's city, not your location.
+= Проверьте, что Wi-Fi включён или кабель вставлен, и подключитесь к сети.
+  Check that Wi-Fi is on or the cable is plugged in, and connect to a network.
+= Если сеть есть, но адреса нет — перезагрузите роутер.
+  If there is a network but no address, restart the router.
+= Проверьте на телефоне мобильный интернет и остаток трафика.
+  Check mobile internet and the remaining data on the phone.
+= Перезагрузите роутер: выключите на 30 секунд и включите.
+  Restart the router: turn it off for 30 seconds and on again.
+= Проверьте, оплачен ли интернет и не ведутся ли работы у провайдера.
+  Check that the internet is paid for and the provider has no maintenance.
+= Если не помогло — «Сброс сети» ниже и перезагрузка компьютера.
+  If that did not help: “Network reset” below and a restart of the computer.
+= Подойдите ближе к роутеру или уберите преграды: стены и зеркала сильно глушат сигнал.
+  Move closer to the router or remove obstacles: walls and mirrors weaken the signal a lot.
+= Вы на 2,4 ГГц — если роутер умеет 5 ГГц, подключитесь к сети на 5 ГГц: она быстрее и меньше забита соседями.
+  You are on 2.4 GHz. If the router supports 5 GHz, connect to the 5 GHz network: it is faster and less crowded by neighbours.
+= Перезагрузите роутер.
+  Restart the router.
+= Для игр надёжнее кабель: он не зависит от помех.
+  A cable is more reliable for games: interference does not affect it.
+= Проверьте кабель и разъёмы, попробуйте другой порт роутера.
+  Check the cable and connectors, try another port of the router.
+= Обновите драйвер сетевой карты с сайта производителя ноутбука или платы.
+  Update the network card driver from the website of the laptop or motherboard maker.
+= Положите телефон ближе к окну: от уровня мобильного сигнала зависит всё остальное.
+  Put the phone closer to a window: everything else depends on the mobile signal.
+= Проверьте, не включён ли на телефоне режим экономии трафика.
+  Check that data saving is not on in the phone.
+= Перезагрузите роутер — иногда помогает и с этим.
+  Restart the router, sometimes that helps with this too.
+= Если повторяется в разное время, позвоните провайдеру и отправьте ему результат теста (кнопка «Скопировать результат»).
+  If it happens at different times, call the provider and send them the test result (the “Copy result” button).
+= Провайдер ведёт трафик через сервер Cloudflare в городе {0}. Если вы далеко от него, часть пинга — просто расстояние.
+  The provider routes traffic through a Cloudflare server in {0}. If you are far from it, part of the ping is simply the distance.
+= Всё работает. Если роутер умеет 5 ГГц, сеть на 5 ГГц обычно ещё быстрее.
+  Everything works. If the router supports 5 GHz, the 5 GHz network is usually even faster.
+= Связь компьютера с роутером всего {0} Мбит/с — быстрее этого интернет не будет.
+  The computer's link to the router is only {0} Mbit/s, so the internet cannot be faster than that.
+= быстрый, не хранит историю
+  fast, keeps no history
+= блокирует опасные сайты
+  blocks dangerous sites
+= Яндекс
+  Yandex
+= блокирует рекламу и трекеры
+  blocks ads and trackers
+= Роутер
+  Router
+= Провайдер
+  Provider
+= Ни один DNS-сервер не отвечает стабильно — похоже, проблема с самим подключением.
+  No DNS server answers reliably: the problem seems to be the connection itself.
+= Не удалось узнать, какой DNS у вас сейчас. Быстрее всех ответил {0}.
+  Could not find out which DNS you use now. {0} answered fastest.
+= Ваш DNS ({0}) и так самый быстрый — менять ничего не нужно.
+  Your DNS ({0}) is already the fastest, nothing to change.
+= Ваш DNS ({0}) почти такой же быстрый, как лучший — менять не обязательно.
+  Your DNS ({0}) is almost as fast as the best one, changing it is optional.
+= {0} отвечает за {1}, ваш текущий — {2}. Новые сайты будут открываться быстрее; на скорость загрузки DNS не влияет.
+  {0} answers in {1}, your current one — {2}. New sites will open faster; DNS does not affect download speed.
+= за {0}
+  in {0}
+= DNS-сервер ответил ошибкой {0}
+  The DNS server answered with error {0}
+= Неверное имя: {0}
+  Wrong name: {0}
+= роутер и интернет
+  router and internet
+= DNS-сервер {0} не отвечает — сайты могут не открываться, хотя интернет есть.
+  DNS server {0} does not answer: sites may not open although there is internet.
+= Поставьте другой DNS на вкладке «DNS» (например, Cloudflare или Google).
+  Choose another DNS on the “DNS” tab (for example Cloudflare or Google).
+= DNS-сервер отвечает медленно ({0} ms) — сайты долго начинают открываться.
+  The DNS server is slow ({0} ms): sites take long to start opening.
+= Проверьте на вкладке «DNS», какой сервер быстрее.
+  See on the “DNS” tab which server is faster.
+= Неверный адрес DNS
+  Wrong DNS address
+= Не удалось определить сетевой адаптер
+  Could not find the network adapter
+= ночью
+  at night
+= утром
+  in the morning
+= днём
+  in the afternoon
+= вечером
+  in the evening
+= Неизвестно
+  Unknown
+= По кабелю загрузка в среднем в {0} выше, чем по Wi-Fi: узкое место — Wi-Fi.
+  Downloads over the cable are on average {0} faster than over Wi-Fi: Wi-Fi is the bottleneck.
+= Загрузка {0} в среднем на {1}% ниже, чем {2}: похоже, сеть провайдера в это время перегружена.
+  Downloads {0} are on average {1}% slower than {2}: the provider's network seems overloaded then.
+= {0} раз
+  {0} times
+= {0} раза
+  {0} times
+= ОТЛИЧНО
+  GREAT
+= ХОРОШО
+  GOOD
+= ПЛОХО
+  POOR
+= Игры онлайн
+  Online games
+= Видеозвонки
+  Video calls
+= Стриминг 4K
+  4K streaming
+= Стрим (отдача)
+  Broadcasting (upload)
+= под нагрузкой пинг почти не растёт
+  ping barely rises under load
+= под нагрузкой пинг немного растёт
+  ping rises a little under load
+= загрузки заметно мешают играм и звонкам
+  downloads noticeably disturb games and calls
+= во время загрузок игры и звонки тормозят
+  games and calls lag during downloads
+= загрузки сильно перегружают канал
+  downloads overload the line badly
+= Москва|RU
+  Moscow|RU
+= Санкт-Петербург|RU
+  Saint Petersburg|RU
+= Екатеринбург|RU
+  Yekaterinburg|RU
+= Новосибирск|RU
+  Novosibirsk|RU
+= Красноярск|RU
+  Krasnoyarsk|RU
+= Хабаровск|RU
+  Khabarovsk|RU
+= Казань|RU
+  Kazan|RU
+= Алматы|KZ
+  Almaty|KZ
+= Астана|KZ
+  Astana|KZ
+= Бишкек|KG
+  Bishkek|KG
+= Ташкент|UZ
+  Tashkent|UZ
+= Душанбе|TJ
+  Dushanbe|TJ
+= Ашхабад|TM
+  Ashgabat|TM
+= Баку|AZ
+  Baku|AZ
+= Тбилиси|GE
+  Tbilisi|GE
+= Ереван|AM
+  Yerevan|AM
+= Минск|BY
+  Minsk|BY
+= Киев|UA
+  Kyiv|UA
+= Кишинёв|MD
+  Chisinau|MD
+= Рига|LV
+  Riga|LV
+= Таллин|EE
+  Tallinn|EE
+= Вильнюс|LT
+  Vilnius|LT
+= Варшава|PL
+  Warsaw|PL
+= Франкфурт|DE
+  Frankfurt|DE
+= Дюссельдорф|DE
+  Dusseldorf|DE
+= Гамбург|DE
+  Hamburg|DE
+= Мюнхен|DE
+  Munich|DE
+= Берлин|DE
+  Berlin|DE
+= Амстердам|NL
+  Amsterdam|NL
+= Лондон|GB
+  London|GB
+= Манчестер|GB
+  Manchester|GB
+= Париж|FR
+  Paris|FR
+= Марсель|FR
+  Marseille|FR
+= Брюссель|BE
+  Brussels|BE
+= Дублин|IE
+  Dublin|IE
+= Стокгольм|SE
+  Stockholm|SE
+= Хельсинки|FI
+  Helsinki|FI
+= Копенгаген|DK
+  Copenhagen|DK
+= Осло|NO
+  Oslo|NO
+= Вена|AT
+  Vienna|AT
+= Прага|CZ
+  Prague|CZ
+= Будапешт|HU
+  Budapest|HU
+= Бухарест|RO
+  Bucharest|RO
+= София|BG
+  Sofia|BG
+= Белград|RS
+  Belgrade|RS
+= Загреб|HR
+  Zagreb|HR
+= Афины|GR
+  Athens|GR
+= Стамбул|TR
+  Istanbul|TR
+= Милан|IT
+  Milan|IT
+= Рим|IT
+  Rome|IT
+= Мадрид|ES
+  Madrid|ES
+= Барселона|ES
+  Barcelona|ES
+= Лиссабон|PT
+  Lisbon|PT
+= Цюрих|CH
+  Zurich|CH
+= Женева|CH
+  Geneva|CH
+= Тель-Авив|IL
+  Tel Aviv|IL
+= Дубай|AE
+  Dubai|AE
+= Дели|IN
+  Delhi|IN
+= Мумбаи|IN
+  Mumbai|IN
+= Сингапур|SG
+  Singapore|SG
+= Гонконг|HK
+  Hong Kong|HK
+= Токио|JP
+  Tokyo|JP
+= Сеул|KR
+  Seoul|KR
+= Улан-Батор|MN
+  Ulaanbaatar|MN
+= Нью-Йорк|US
+  New York|US
+= Вашингтон|US
+  Washington|US
+= Чикаго|US
+  Chicago|US
+= Даллас|US
+  Dallas|US
+= Лос-Анджелес|US
+  Los Angeles|US
+= Сан-Хосе|US
+  San Jose|US
+= Сиэтл|US
+  Seattle|US
+= Майами|US
+  Miami|US
+= Атланта|US
+  Atlanta|US
+= Торонто|CA
+  Toronto|CA
+= Сан-Паулу|BR
+  Sao Paulo|BR
+= Сидней|AU
+  Sydney|AU
+= Россия
+  Russia
+= Кыргызстан
+  Kyrgyzstan
+= Казахстан
+  Kazakhstan
+= Узбекистан
+  Uzbekistan
+= Таджикистан
+  Tajikistan
+= Туркменистан
+  Turkmenistan
+= Беларусь
+  Belarus
+= Украина
+  Ukraine
+= Молдова
+  Moldova
+= Азербайджан
+  Azerbaijan
+= Грузия
+  Georgia
+= Армения
+  Armenia
+= Латвия
+  Latvia
+= Литва
+  Lithuania
+= Эстония
+  Estonia
+= Польша
+  Poland
+= Германия
+  Germany
+= Нидерланды
+  Netherlands
+= Великобритания
+  United Kingdom
+= Франция
+  France
+= Финляндия
+  Finland
+= Швеция
+  Sweden
+= Турция
+  Turkey
+= США
+  USA
+= ОАЭ
+  UAE
+= Израиль
+  Israel
+= Чехия
+  Czechia
+= Австрия
+  Austria
+= Италия
+  Italy
+= Испания
+  Spain
+= Монголия
+  Mongolia
+= код {0}
+  code {0}
+= дата-центр Cloudflare: {0}
+  Cloudflare data centre: {0}
+= ВКонтакте
+  VK
+= Википедия
+  Wikipedia
+= адрес не находится (DNS)
+  address not found (DNS)
+= открывается медленно
+  opens slowly
+= открывается
+  opens
+= не ответил за {0} с
+  no answer within {0} s
+= соединение отклонено
+  connection refused
+= защищённое соединение обрывается
+  the secure connection breaks off
+= соединение обрывается
+  the connection breaks off
+= остановлено
+  stopped
+= ИГРА
+  GAME
+= {0} ГГц
+  {0} GHz
+= Автосортировка: перемещено %d %s (%s) · пропущено %d · ошибок %d · %s
+  Automatic sorting: moved %d %s (%s) · skipped %d · errors %d · %s
+= Разложено {0} {1} · {2}
+  Sorted {0} {1} · {2}
+= Папка «{0}». Нажмите, чтобы посмотреть или отменить.
+  Folder “{0}”. Click to view or undo.
+= Лишние файлы
+  Extra files
+=     копия «{0}» — она останется
+      copy of “{0}”, which stays
+= {0}  ·  {1}  ·  {2} дн.
+  {0}  ·  {1}  ·  {2} days
+= ДУБЛИКАТЫ  ·  {0}  ·  {1}
+  DUPLICATES  ·  {0}  ·  {1}
+= Точные копии: содержимое совпадает до байта. Один экземпляр всегда остаётся.
+  Exact copies: the contents match byte for byte. One copy always stays.
+= СТАРЫЕ УСТАНОВЩИКИ  ·  {0}
+  OLD INSTALLERS  ·  {0}
+= Скачаны больше {0} дней назад. Если программа уже установлена, установщик не нужен.
+  Downloaded more than {0} days ago. If the program is already installed, the installer is not needed.
+= [ В КОРЗИНУ ]
+  [ TO RECYCLE BIN ]
+= [ В КОРЗИНУ {0} · {1} ]
+  [ {0} TO RECYCLE BIN · {1} ]
+= Из Корзины всё можно восстановить.
+  Everything can be restored from the Recycle Bin.
+= ЛИШНИЕ ФАЙЛЫ
+  EXTRA FILES
+= {0} — файл исчез
+  {0} — the file is gone
+= {0} → Корзина
+  {0} → Recycle Bin
+= {0} — не удалось (занят другой программой?)
+  {0} — failed (in use by another program?)
+= История сортировок
+  Sorting history
+= [ ВЕРНУТЬ ФАЙЛЫ ]
+  [ PUT FILES BACK ]
+= ИСТОРИЯ СОРТИРОВОК
+  SORTING HISTORY
+= Выберите сортировку: её файлы вернутся туда, где лежали до неё.
+  Choose a sorting: its files go back to where they were before it.
+= авто
+  auto
+= вручную
+  manual
+= Правила сортировки
+  Sorting rules
+= [ + ДОБАВИТЬ ]
+  [ + ADD ]
+= Сначала проверяются эти правила. * — любой текст. Например: Счёт*  →  Документы\Счета
+  These rules are checked first. * is any text. For example: Invoice*  →  Documents\Invoices
+= Расширения через запятую, без точки. Остальные файлы — в «{0}», если это включено.
+  Extensions separated by commas, without the dot. Other files go to “{0}” if that is on.
+= ПО ИМЕНИ
+  BY NAME
+= ПО РАСШИРЕНИЮ
+  BY EXTENSION
+= [ ОТМЕНА ]
+  [ CANCEL ]
+= [ СОХРАНИТЬ ]
+  [ SAVE ]
+= [ !! ] Проверьте правило «{0} → {1}»: нужны имя и папка внутри сортируемой, без : * ? " < > |
+  [ !! ] Check the rule “{0} → {1}”: it needs a name and a folder inside the sorted one, without : * ? " < > |
+= ПРАВИЛА СОРТИРОВКИ
+  SORTING RULES
+= Счёт*
+  Invoice*
+= Документы\Счета
+  Documents\Invoices
+= СОРТИРОВКА
+  SORTING
+= Сортировка загрузок
+  Downloads sorting
+= Раскладывает «Загрузки» по папкам.
+  Sorts “Downloads” into folders.
+= [ OK ] Всё разложено
+  [ OK ] Everything is sorted
+= Не разобрано: {0} {1}
+  Not sorted: {0} {1}
+= [ !! ] Папка не найдена
+  [ !! ] Folder not found
+= Последняя: {0} · {1} {2}{3}
+  Last: {0} · {1} {2}{3}
+=  (отменена)
+   (undone)
+= без подпапок
+  no subfolders
+= по месяцам
+  by month
+= по сайтам
+  by site
+= [ ИЗМЕНИТЬ ]
+  [ CHANGE ]
+= [ ЛИШНИЕ ФАЙЛЫ ]
+  [ EXTRA FILES ]
+= Прочее → «{0}»
+  The rest → “{0}”
+= [ ПРАВИЛА ]
+  [ RULES ]
+= [ ПАПКА ПО УМОЛЧАНИЮ ]
+  [ DEFAULT FOLDER ]
+= [ ПОШАГОВЫЙ РЕЖИМ ]
+  [ STEP BY STEP ]
+= [ ОТМЕНИТЬ ПРОШЛУЮ ]
+  [ UNDO THE LAST ONE ]
+= [ РАЗЛОЖИТЬ ]
+  [ SORT ]
+= Категории
+  Categories
+= Сортировать файлы пошагово
+  Sort files step by step
+= [ ЗАПУСТИТЬ  → ]
+  [ START  → ]
+= ПАПКА
+  FOLDER
+= Найти дубликаты и старые установщики.
+  Find duplicates and old installers.
+= Внутри папок
+  Inside the folders
+= «По сайтам»: Архивы\github.com — откуда файл скачан.
+  “By site”: Archives\github.com, where the file was downloaded from.
+= Вернуть файлы на места: последнюю сортировку или любую из прошлых.
+  Put files back: the last sorting or any earlier one.
+= РАЗМЕР
+  SIZE
+= ИЗМЕНЁН
+  MODIFIED
+= → ПАПКА
+  → FOLDER
+= Работает, даже когда OptiCore закрыт.\nЕсли компьютер был выключен, разложит при включении.
+  Works even when OptiCore is closed.\nIf the computer was off, it sorts once it is on again.
+= Загрузки
+  Downloads
+= [ OK ] Автосортировка {0}: разложено {1} {2}. Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].
+  [ OK ] Automatic sorting {0}: sorted {1} {2}. To undo: [ UNDO THE LAST ONE ].
+= Нечего раскладывать
+  Nothing to sort
+= Не трогаю: {0} (см. «Подробнее»)
+  Not touched: {0} (see “Details”)
+= [ OK ] Всё разложено.
+  [ OK ] Everything is sorted.
+= [ РАЗЛОЖИТЬ {0} {1} ]
+  [ SORT {0} {1} ]
+= Папки «{0}» нет. Нажмите [ ИЗМЕНИТЬ ].
+  There is no folder “{0}”. Press [ CHANGE ].
+= Смотрю папку…
+  Looking at the folder…
+= Сканирование
+  Scanning
+= ... и ещё {0}
+  ... and {0} more
+= Раскладываю файлы
+  Sorting the files
+= Сортировка
+  Sorting
+= Перемещено %d %s (%s) · пропущено %d · ошибок %d
+  Moved %d %s (%s) · skipped %d · errors %d
+= {0}{1}. Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].
+  {0}{1}. To undo: [ UNDO THE LAST ONE ].
+=  (остановлено)
+   (stopped)
+= Возвращаю файлы на место
+  Putting files back
+= Отмена сортировки
+  Undoing the sorting
+= Возвращено {0} {1} · пропущено {2} · ошибок {3}
+  Returned {0} {1} · skipped {2} · errors {3}
+= Отменена сортировка от {0}: {1}
+  Undid the sorting of {0}: {1}
+= Ищу дубликаты и старые установщики
+  Looking for duplicates and old installers
+= Поиск лишних файлов
+  Search for extra files
+= [ OK ] Дубликатов и старых установщиков нет.
+  [ OK ] No duplicates or old installers.
+= Отправляю в Корзину
+  Moving to the Recycle Bin
+= В Корзину: {0} {1} ({2}){3}
+  To the Recycle Bin: {0} {1} ({2}){3}
+=  · не удалось {0}
+   · failed {0}
+= {0}{1}. Их можно восстановить из Корзины.
+  {0}{1}. They can be restored from the Recycle Bin.
+= Папка для сортировки
+  Folder to sort
+= [ ВЫЙТИ ]
+  [ EXIT ]
+= [ ДАЛЬШЕ  → ]
+  [ NEXT  → ]
+= [ ДРУГАЯ ПАПКА ]
+  [ ANOTHER FOLDER ]
+= Какую папку разобрать?
+  Which folder should be sorted?
+= Ничего не удаляется.
+  Nothing is deleted.
+= Папка не найдена
+  Folder not found
+= Папки «{0}» нет. Выберите другую.
+  There is no folder “{0}”. Choose another one.
+= Смотрю, что лежит в папке
+  Looking at what is in the folder
+= Здесь уже порядок
+  Already in order
+= Нечего раскладывать.
+  Nothing to sort.
+= [ ГОТОВО ]
+  [ DONE ]
+= Щелчок по плитке — не трогать.
+  Click a tile to leave it alone.
+= Можно вернуть одной кнопкой.
+  Can be undone with one button.
+= Вот что я нашёл
+  Here is what I found
+= [ ] не трогать
+  [ ] leave alone
+= [ НИЧЕГО НЕ ВЫБРАНО ]
+  [ NOTHING SELECTED ]
+= Мастер: перемещено {0} {1} ({2}){3} · {4}
+  Wizard: moved {0} {1} ({2}){3} · {4}
+= {0} разложено ({1})
+  {0} sorted ({1})
+= Остановлено.\n
+  Stopped.\n
+= Пропущено 
+  Skipped: 
+= Ошибок: 
+  Errors: 
+= [ ВЕРНУТЬ ]
+  [ PUT BACK ]
+= Готово!
+  Done!
+= Ничего не перенесено
+  Nothing was moved
+= Мастер: отменена сортировка, возвращено {0} {1}
+  Wizard: sorting undone, returned {0} {1}
+= {0} возвращено
+  {0} returned
+= Всё как было
+  Everything is as it was
+= Не вернулось: {0}
+  Not returned: {0}
+= Какую папку разобрать
+  Which folder to sort
+= {0}  ШАГ {1} ИЗ 3
+  {0}  STEP {1} OF 3
+= [ ←  НАЗАД ]
+  [ ←  BACK ]
+= Без сайта
+  No site
+= недокачан
+  not fully downloaded
+= скрытый или системный
+  hidden or system
+= временный файл Office
+  temporary Office file
+= изменён меньше минуты назад
+  changed less than a minute ago
+= нет подходящей категории
+  no matching category
+= ярлык-ссылка (symlink)
+  symbolic link
+= пн
+  Mon
+= вт
+  Tue
+= ср
+  Wed
+= чт
+  Thu
+= пт
+  Fri
+= сб
+  Sat
+= вс
+  Sun
+= {0} {1} в {2}
+  {0} {1} at {2}
+= Эта сортировка уже отменена
+  This sorting is already undone
+= Остановлено пользователем.
+  Stopped by the user.
+= {0}  ←  обратно
+  {0}  ←  back
+= {0} — файл удалён или переименован
+  {0} — the file was deleted or renamed
+= {0} — занят другой программой или нет доступа
+  {0} — in use by another program or no access
+= Папка «{0}» не пуста — оставлена
+  Folder “{0}” is not empty, it stays
+= Папку «{0}» не удалось удалить
+  Could not delete folder “{0}”
+= Возвращено {0} · пропущено {1} · ошибок {2}
+  Returned {0} · skipped {1} · errors {2}
+= Остановлено пользователем. Уже перемещённые файлы можно вернуть.
+  Stopped by the user. Files that were already moved can be put back.
+= {0} — имя занято, файл не тронут
+  {0} — the name is taken, the file was left alone
+= Перемещено %d (%s) · пропущено %d · ошибок %d
+  Moved %d (%s) · skipped %d · errors %d
+= «{0}» существует, но это не папка
+  “{0}” exists but is not a folder
+= Найдено к сортировке: {0}, пропущено: {1}
+  Found to sort: {0}, skipped: {1}
+= Другое
+  Other
+= Изображения
+  Images
+= Видео
+  Videos
+= Музыка
+  Music
+= Документы
+  Documents
+= Архивы
+  Archives
+= Код
+  Code
+= Торренты
+  Torrents
+= ПРИМЕНИТЬ
+  APPLY
+= УЗНАТЬ, КАК СЕЙЧАС
+  SEE HOW IT IS NOW
+= Настройки загрузчика Windows показывает только администратору, поэтому спросит права.
+  Windows shows boot loader settings only to an administrator, so it will ask for permission.
+= Загрузка Windows
+  Windows startup screen
+= СЕЙЧАС: НЕИЗВЕСТНО
+  NOW: UNKNOWN
+= СЕЙЧАС: ВКЛ
+  NOW: ON
+= СЕЙЧАС: ВЫКЛ
+  NOW: OFF
+= Windows спросит права администратора.
+  Windows will ask for administrator rights.
+= ПЕРЕЗАГРУЗКА
+  RESTART
+= Изменение заработает после перезагрузки.
+  Takes effect after a restart.
+= {0}\n\nМеняется только вид экрана загрузки. Снимите отметку и примените, чтобы вернуть обычный.{1}
+  {0}\n\nOnly the look of the startup screen changes. Untick and apply to bring back the usual one.{1}
+=  Windows спросит права администратора.
+   Windows will ask for administrator rights.
+= Применить
+  Apply
+= Читаю…
+  Reading…
+= Применяю…
+  Applying…
+= [ -- ] Права администратора не даны — ничего не изменено.
+  [ -- ] No administrator rights, nothing was changed.
+= [ ERR ] Windows не показала настройки загрузчика.
+  [ ERR ] Windows did not show the boot loader settings.
+= [ ERR ] Windows не изменила настройки загрузчика.
+  [ ERR ] Windows did not change the boot loader settings.
+= [ OK ] Готово. Увидите при следующей перезагрузке.
+  [ OK ] Done. You will see it at the next restart.
+= Загрузка Windows: {0}
+  Windows startup screen: {0}
+= ОТМЕНИТЬ ВЫБОР
+  CLEAR CHANGES
+= Ищу установленные приложения…
+  Looking for installed apps…
+= УДАЛИТЬ СНЯТЫЕ
+  REMOVE UNTICKED
+= СНЯТЬ РЕКОМЕНДУЕМЫЕ
+  UNTICK RECOMMENDED
+= Предустановленные приложения
+  Preinstalled apps
+= Отметка — приложение остаётся. Снимите отметку с ненужных и нажмите «Удалить снятые». Удаляется только для вашей учётной записи; почти все можно вернуть из Microsoft Store.
+  A tick means the app stays. Untick the ones you do not need and press “Remove unticked”. They are removed only for your account; almost all can be installed again from the Microsoft Store.
+= Не удалось получить список приложений.
+  Could not get the list of apps.
+= Ничего из списка не установлено — выпиливать нечего.
+  Nothing from the list is installed, there is nothing to remove.
+= Найдено {0} из {1} известных лишних приложений.
+  Found {0} of {1} known unnecessary apps.
+= МОЖНО УДАЛИТЬ
+  CAN BE REMOVED
+= Большинству не нужно.
+  Most people do not need these.
+= НА ВАШ ВЫБОР
+  UP TO YOU
+= Кому-то нужно — решайте сами.
+  Some people need these, decide for yourself.
+= НАЙТИ В STORE
+  FIND IN STORE
+= Удалено через OptiCore
+  Removed with OptiCore
+= Чтобы вернуть приложение, установите его из Microsoft Store.
+  To get an app back, install it from the Microsoft Store.
+= Удалить приложения
+  Remove apps
+= Будут удалены:\n{0}\n\nАвтоматически OptiCore их не вернёт — только вручную из Microsoft Store.
+  These will be removed:\n{0}\n\nOptiCore cannot bring them back by itself, only you can, from the Microsoft Store.
+= Удалить
+  Remove
+= Удаляю…
+  Removing…
+= Выпиливание
+  Debloat
+= не удалось
+  failed
+= {0} Удалено: {1}{2}
+  {0} Removed: {1}{2}
+= . Не удалось: {0} — Windows их защищает.
+  . Failed: {0}, Windows protects them.
+= Удалены приложения: {0}
+  Apps removed: {0}
+= OneDrive не установлен.
+  OneDrive is not installed.
+= OneDrive установлен.
+  OneDrive is installed.
+= Файлы, которые уже лежат в папке OneDrive на компьютере, останутся, но перестанут синхронизироваться с облаком. Файлы «только в облаке» (значок облака) на компьютере не появятся — сначала скачайте нужные.
+  Files that are already in the OneDrive folder on this computer stay, but stop syncing with the cloud. “Online-only” files (a cloud icon) will not appear on the computer, so download the ones you need first.
+= УДАЛИТЬ ONEDRIVE
+  REMOVE ONEDRIVE
+= Удалить OneDrive
+  Remove OneDrive
+= OneDrive будет удалён его собственным установщиком. Файлы «только в облаке» останутся в облаке — скачайте нужные до удаления. Вернуть OneDrive можно с сайта Microsoft.
+  OneDrive will be removed by its own installer. “Online-only” files stay in the cloud, so download the ones you need before removing it. You can get OneDrive back from the Microsoft website.
+= [ OK ] OneDrive удалён.
+  [ OK ] OneDrive removed.
+= [ ERR ] OneDrive не удалился.
+  [ ERR ] OneDrive was not removed.
+= Удалён OneDrive
+  OneDrive removed
+= Читаю компоненты Windows…
+  Reading Windows features…
+= Компоненты Windows
+  Windows features
+= Отметка — компонент включён. Изменения требуют прав администратора и обычно перезагрузки. То же самое — в «Включение или отключение компонентов Windows».
+  A tick means the feature is on. Changes need administrator rights and usually a restart. The same is in “Turn Windows features on or off”.
+= Не удалось прочитать компоненты Windows.
+  Could not read Windows features.
+= Найдено {0} компонентов.
+  Features found: {0}.
+= СЕЙЧАС: {0}
+  NOW: {0}
+= ВЫКЛЮЧЕН, КАК И НАДО
+  OFF, AS IT SHOULD BE
+= ЛУЧШЕ ВЫКЛЮЧИТЬ
+  BETTER OFF
+= ВКЛЮЧЁН
+  ON
+= ВКЛЮЧИТЬ ДЛЯ СТАРЫХ ИГР
+  TURN ON FOR OLD GAMES
+= {0}\n\nWindows спросит права администратора. Это может занять несколько минут, потом нужна перезагрузка.
+  {0}\n\nWindows will ask for administrator rights. This may take a few minutes and then needs a restart.
+= + включить: 
+  + turn on: 
+= − выключить: 
+  − turn off: 
+= Меняю компоненты Windows… Это может занять несколько минут.
+  Changing Windows features… This may take a few minutes.
+= [ ERR ] Не удалось изменить компоненты.
+  [ ERR ] Could not change the features.
+= [ ERR ] Windows не изменила: {0}.
+  [ ERR ] Windows did not change: {0}.
+= [ OK ] Готово.{0}
+  [ OK ] Done.{0}
+=  Изменение закончится после перезагрузки.
+   The change finishes after a restart.
+= Компоненты Windows: {0}
+  Windows features: {0}
+= ПРОВЕРИТЬ И ПОЧИНИТЬ
+  CHECK AND REPAIR
+= УБРАТЬ СТАРЫЕ ФАЙЛЫ
+  REMOVE OLD FILES
+= Починка системных файлов
+  System file repair
+= Помогает, когда Windows вылетает, не открываются Параметры или не ставятся обновления. Windows сверит свои файлы с исправными и заменит повреждённые. Ваши файлы и программы не трогаются. Обычно 10–30 минут, может понадобиться интернет.
+  Helps when Windows crashes, Settings do not open or updates do not install. Windows compares its files with good ones and replaces the damaged. Your files and programs are not touched. Usually 10–30 minutes, the internet may be needed.
+= Старые файлы обновлений
+  Old update files
+= После обновлений Windows хранит прежние версии своих файлов. Она убирает их сама, но не сразу — здесь это можно сделать сейчас. Обычно 5–20 минут.
+  After updates Windows keeps the previous versions of its files. It removes them itself, but not right away; you can do it here now. Usually 5–20 minutes.
+= Windows проверит свои файлы и восстановит повреждённые (команды DISM и SFC). Обычно это 10–30 минут. Компьютером можно пользоваться, но не выключайте его. Остановить проверку из OptiCore нельзя.\n\nWindows спросит права администратора.
+  Windows will check its files and restore the damaged ones (the DISM and SFC commands). This usually takes 10–30 minutes. You can use the computer, but do not turn it off. The check cannot be stopped from OptiCore.\n\nWindows will ask for administrator rights.
+= Начать
+  Start
+= Починка Windows
+  Windows repair
+= Windows удалит прежние версии своих файлов, оставшиеся после обновлений. Вернуть их нельзя, но для работы они не нужны. Не выключайте компьютер, пока это идёт. Остановить уборку из OptiCore нельзя.\n\nWindows спросит права администратора.
+  Windows will delete the previous versions of its files left after updates. They cannot be brought back, but they are not needed for work. Do not turn the computer off while it runs. It cannot be stopped from OptiCore.\n\nWindows will ask for administrator rights.
+= Убрать
+  Remove
+= Жду права администратора…
+  Waiting for administrator rights…
+= [ ERR ] Не получилось: {0}
+  [ ERR ] It did not work: {0}
+= ошибка
+  error
+= Изменено в прежних версиях
+  Changed in earlier versions
+= Эти настройки вы меняли в разделах, которых в OptiCore больше нет. Они продолжают действовать.
+  You changed these settings in sections OptiCore no longer has. They still apply.
+= ВЕРНУТЬ КАК БЫЛО
+  PUT BACK
+= Питание: схема, режим, экран и сон, USB, гибернация
+  Power: plan, mode, screen and sleep, USB, hibernation
+= Вернуть как было
+  Put back
+= {0}\n\nВернутся значения, которые были до изменений в OptiCore. Windows может спросить права администратора.
+  {0}\n\nThe values from before the changes in OptiCore will return. Windows may ask for administrator rights.
+= Вернуть
+  Put back
+= [ OK ] Всё возвращено.
+  [ OK ] Everything is back.
+= Возвращены настройки убранных разделов
+  Settings of removed sections were put back
+= [ ERR ] Не удалось вернуть: {0}.
+  [ ERR ] Could not put back: {0}.
+= СОЗДАТЬ ТОЧКУ ВОССТАНОВЛЕНИЯ
+  CREATE A RESTORE POINT
+= Ничего не меняется без вашего подтверждения.
+  Nothing changes without your confirmation.
+= Точка восстановления
+  Restore point
+= Windows сохранит текущее состояние системы. Если после изменений что-то пойдёт не так, его можно вернуть: Панель управления → Восстановление → Запуск восстановления системы.\n\nНужны права администратора. Windows создаёт точку, только если для диска C: включена «Защита системы», и обычно не чаще раза в сутки.
+  Windows will save the current state of the system. If something goes wrong after the changes, you can return to it: Control Panel → Recovery → Open System Restore.\n\nAdministrator rights are needed. Windows creates a point only if “System Protection” is on for drive C:, and usually no more than once a day.
+= Создать
+  Create
+= Создаю точку восстановления…
+  Creating a restore point…
+= [ -- ] Права администратора не даны.
+  [ -- ] No administrator rights.
+= [ OK ] Точка восстановления создана.
+  [ OK ] Restore point created.
+= Создана точка восстановления
+  Restore point created
+= [ -- ] Новую точку Windows не создала: обычно она делает не больше одной в сутки. Прежние точки на месте.
+  [ -- ] Windows did not create a new point: it usually makes no more than one a day. Earlier points are still there.
+= [ ERR ] Точка НЕ создана. Включите «Защиту системы» для диска C: и попробуйте снова.
+  [ ERR ] The point was NOT created. Turn on “System Protection” for drive C: and try again.
+= Автозапуск программ
+  Programs that start with Windows
+= Ничего не запускается вместе с Windows.
+  Nothing starts with Windows.
+= Запускается с Windows: {0} из {1}. Отметка — программа запускается сама. Выключение — как в Диспетчере задач: программа остаётся, просто не стартует вместе с Windows.
+  Starts with Windows: {0} of {1}. A tick means the program starts by itself. Turning it off works like in Task Manager: the program stays, it just does not start with Windows.
+= Автозапуск
+  Startup
+= + запускать: 
+  + start: 
+= − не запускать: 
+  − do not start: 
+= [ OK ] Готово. Изменения — при следующем входе в Windows.
+  [ OK ] Done. Takes effect the next time you sign in to Windows.
+= [ ERR ] Не изменено: {0}
+  [ ERR ] Not changed: {0}
+= Автозапуск: {0}
+  Startup: {0}
+= Читаю планировщик заданий…
+  Reading the Task Scheduler…
+= ВЕРНУТЬ ЗАДАЧИ КАК БЫЛО
+  PUT THE TASKS BACK
+= Сбор данных Microsoft
+  Microsoft data collection
+= Эти задачи только собирают и отправляют статистику. Windows работает без них так же.
+  These tasks only collect and send statistics. Windows works the same without them.
+= Не удалось прочитать планировщик заданий.
+  Could not read the Task Scheduler.
+= Задач сбора данных не найдено.
+  No data collection tasks found.
+= Отметка — задача включена. Включено: {0} из {1}.
+  A tick means the task is on. On: {0} of {1}.
+= {0}\n\nWindows спросит права администратора.
+  {0}\n\nWindows will ask for administrator rights.
+= [ ERR ] Не удалось изменить задачи.
+  [ ERR ] Could not change the tasks.
+= [ OK ] Готово, проверено: {0}.
+  [ OK ] Done and checked: {0}.
+= Сбор данных Microsoft: {0}
+  Microsoft data collection: {0}
+= ВЕРНУТЬ ВСЁ КАК БЫЛО
+  PUT EVERYTHING BACK
+= Возвращает значения, которые были до того, как OptiCore их поменял.
+  Returns the values from before OptiCore changed them.
+= ВКЛ
+  ON
+= ВЫКЛ
+  OFF
+= ЧАСТИЧНО
+  PARTLY
+= Часть значений уже такая, часть — нет. Отметьте и примените, чтобы довести до конца.
+  Some values are already like this, some are not. Tick and apply to finish.
+= ПЕРЕЗАХОД
+  SIGN OUT
+= ПРОВОДНИК
+  EXPLORER
+= Изменение заработает {0}.
+  Takes effect {0}.
+= ИЗМЕНЕНО OPTICORE
+  CHANGED BY OPTICORE
+= Прежние значения сохранены: их вернёт кнопка «Вернуть всё как было».
+  The earlier values are saved: “Put everything back” returns them.
+=  (вернуть как было)
+   (put back)
+=  (выключить)
+   (turn off)
+= \nЧасть изменений — для всего компьютера: Windows один раз спросит права администратора.
+  \nSome changes are for the whole computer: Windows will ask for administrator rights once.
+= \nOptiCore запомнит прежние значения, их можно будет вернуть. Перед большими изменениями лучше создать точку восстановления (кнопка вверху).
+  \nOptiCore remembers the earlier values, so they can be put back. Before big changes it is better to create a restore point (the button at the top).
+= Применить изменения
+  Apply changes
+= Оптимизации
+  Tweaks
+= [ OK ] Готово: {0}
+  [ OK ] Done: {0}
+= [ -- ] Без прав администратора не изменено: 
+  [ -- ] Not changed without administrator rights: 
+= [ ERR ] Не удалось: 
+  [ ERR ] Failed: 
+= Оптимизации: {0}
+  Tweaks: {0}
+= ПЕРЕЗАПУСТИТЬ ПРОВОДНИК
+  RESTART EXPLORER
+= часть изменений заработает после выхода из Windows и входа
+  some changes take effect after signing out of Windows and back in
+= часть — после перезагрузки
+  some after a restart
+= Перезапустить Проводник
+  Restart Explorer
+= Панель задач и окна Проводника исчезнут на пару секунд и откроются снова. Открытые папки закроются.
+  The taskbar and Explorer windows will disappear for a couple of seconds and open again. Open folders will close.
+= Перезапустить
+  Restart
+= ОПТИМИЗАЦИЯ WINDOWS
+  WINDOWS OPTIMIZATION
+= 7 разделов: игры, приватность, вид Windows, автозапуск…
+  7 sections: games, privacy, the look of Windows, startup…
+= OptiCore пока ничего не менял
+  OptiCore has not changed anything yet
+= Изменено OptiCore: {0} — можно вернуть
+  Changed by OptiCore: {0}, can be put back
+= Возвращает состояние, которое было до изменений в OptiCore.
+  Returns everything to how it was before the changes in OptiCore.
+= Выключить логотип Windows при загрузке
+  Turn off the Windows logo at startup
+= Экран загрузки остаётся без логотипа Windows или производителя компьютера.
+  The startup screen shows no logo of Windows or the computer maker.
+= Выключить анимацию при загрузке
+  Turn off the startup animation
+= Без крутящихся точек на экране загрузки.
+  No spinning dots on the startup screen.
+= Новости (Microsoft Start)
+  News (Microsoft Start)
+= Лента новостей MSN.
+  MSN news feed.
+= Погода
+  Weather
+= Погода MSN.
+  MSN Weather.
+= Поиск Bing
+  Bing Search
+= Отдельное приложение поиска Bing.
+  A separate Bing search app.
+= Пасьянсы с рекламой.
+  Solitaire with ads.
+= Видеоредактор Microsoft.
+  Microsoft's video editor.
+= Техническая поддержка
+  Get Help
+= Чат поддержки Microsoft.
+  Microsoft support chat.
+= Советы
+  Tips
+= Подсказки по Windows.
+  Hints about Windows.
+= Ярлык-реклама Office. Сам Office, если установлен, не трогается.
+  An Office advertising shortcut. Office itself, if installed, is not touched.
+= Центр отзывов
+  Feedback Hub
+= Отзывы для Microsoft.
+  Feedback for Microsoft.
+= Люди
+  People
+= Старая адресная книга.
+  The old address book.
+= Кино и ТВ
+  Movies & TV
+= Старый видеоплеер. Видео открываются в «Медиаплеере».
+  The old video player. Videos open in Media Player.
+= Карты
+  Maps
+= Офлайн-карты Microsoft.
+  Microsoft offline maps.
+= Портал смешанной реальности
+  Mixed Reality Portal
+= Для шлемов Windows Mixed Reality.
+  For Windows Mixed Reality headsets.
+= Старый голосовой помощник.
+  The old voice assistant.
+= Родительский контроль в облаке.
+  Parental control in the cloud.
+= Автоматизация действий.
+  Automates actions.
+= Список дел.
+  A to-do list.
+= Outlook (новый)
+  Outlook (new)
+= Почта Microsoft.
+  Microsoft mail.
+= Teams (личный)
+  Teams (personal)
+= Чат Teams для дома.
+  Teams chat for home.
+= Новый Teams. Удаляйте, только если не пользуетесь.
+  The new Teams. Remove it only if you do not use it.
+= Помощник Microsoft с ИИ.
+  Microsoft's AI assistant.
+= Связь с телефоном
+  Phone Link
+= Звонки и SMS с Android на ПК.
+  Calls and SMS from Android on the PC.
+= Приложение Xbox и Game Pass. Нужно, если играете через Game Pass.
+  The Xbox and Game Pass app. Needed if you play through Game Pass.
+= Skype закрыт в 2025 году.
+  Skype was shut down in 2025.
+= Редактор 3D-моделей.
+  A 3D model editor.
+= Средство 3D-просмотра
+  3D Viewer
+= Просмотр 3D-моделей.
+  Shows 3D models.
+= Не путать с обычным Paint.
+  Not the same as regular Paint.
+= Печать на 3D-принтере.
+  Printing on a 3D printer.
+= Записки
+  Sticky Notes
+= Стикеры на рабочем столе.
+  Notes on the desktop.
+= Старый протокол общих папок, через него распространялся вирус WannaCry. Нужен только очень старым NAS и принтерам.
+  An old shared folder protocol that the WannaCry virus spread through. Only very old NAS devices and printers need it.
+= Старая версия PowerShell без защиты от вредоносных скриптов. Современный PowerShell 5.1 остаётся.
+  An old PowerShell version without protection from malicious scripts. The modern PowerShell 5.1 stays.
+= Устаревший браузер (Windows 10).
+  An outdated browser (Windows 10).
+= Факсы и сканирование Windows
+  Windows Fax and Scan
+= Отправка факсов через модем.
+  Sending faxes through a modem.
+= Службы XPS
+  XPS Services
+= Печать в формат XPS, замену которому давно занял PDF.
+  Printing to XPS, a format PDF replaced long ago.
+= Рабочие папки
+  Work Folders
+= Синхронизация с корпоративным сервером.
+  Syncing with a company server.
+= Нужен старым играм (примерно до 2008 года) для запуска и сетевой игры.
+  Old games (up to about 2008) need it to start and to play over a network.
+= Нужен старым программам и играм. Windows скачает его — это займёт несколько минут.
+  Old programs and games need it. Windows will download it, which takes a few minutes.
+= Права администратора не даны — ничего не сделано.
+  No administrator rights, nothing was done.
+= Шаг 2 из 2: проверяю системные файлы{0}
+  Step 2 of 2: checking system files{0}
+= Шаг 1 из 2: проверяю хранилище Windows{0}
+  Step 1 of 2: checking the Windows component store{0}
+= Убираю старые файлы обновлений{0}
+  Removing old update files{0}
+= Windows не закончила уборку ({0}). Перезагрузите компьютер и повторите.
+  Windows did not finish the cleanup ({0}). Restart the computer and repeat.
+= Готово. Лишнего почти не было, места не прибавилось.
+  Done. There was almost nothing extra, no space was gained.
+= Готово. Свободного места стало больше примерно на {0}.
+  Done. About {0} more space is free.
+= Системные файлы в порядке, повреждений нет.
+  System files are fine, no damage.
+= Нашлись повреждённые системные файлы, Windows их восстановила. Перезагрузите компьютер.
+  Damaged system files were found and Windows restored them. Restart the computer.
+= Часть повреждённых файлов Windows восстановить не смогла. Перезагрузите компьютер и повторите; если не поможет, нужна переустановка Windows с сохранением файлов.
+  Windows could not restore some of the damaged files. Restart the computer and repeat; if that does not help, Windows has to be reinstalled while keeping your files.
+= Явных повреждений нет, но ручаться Windows не может: повреждено её хранилище файлов. Перезагрузите компьютер и повторите.
+  No obvious damage, but Windows cannot be sure: its own component store is damaged. Restart the computer and repeat.
+= Починка не закончена: Windows ждёт перезагрузки. Перезагрузите компьютер и запустите её ещё раз.
+  The repair is not finished: Windows is waiting for a restart. Restart the computer and run it again.
+= Windows занята другим обслуживанием, например обновлением. Повторите позже.
+  Windows is busy with other servicing, such as an update. Repeat later.
+= Windows не смогла проверить системные файлы. Перезагрузите компьютер и повторите.
+  Windows could not check the system files. Restart the computer and repeat.
+= Проверка не закончилась или её ответ не удалось прочитать. Повторите после перезагрузки.
+  The check did not finish or its answer could not be read. Repeat after a restart.
+= {0} Хранилище файлов Windows починить не удалось ({1}){2}
+  {0} The Windows component store could not be repaired ({1}){2}
+= : не получилось скачать исправные файлы, проверьте интернет и повторите.
+  : could not download good files, check the internet and repeat.
+= не закончилось
+  did not finish
+= ошибка 0x{0}
+  error 0x{0}
+= Сбалансированный
+  Balanced
+= Макс. производительность
+  Best performance
+= Выключать экран
+  Turn off the screen
+= Переходить в сон
+  Go to sleep
+= схема питания
+  power plan
+= время экрана и сна
+  screen and sleep times
+= добавленная схема
+  the added plan
+= режим питания
+  power mode
+= гибернация
+  hibernation
+= (по умолчанию)
+  (default)
+= Базовое
+  Basics
+= Игры, мышь, клавиатура и проводник: то, что стоит поменять почти всем.
+  Games, mouse, keyboard and Explorer: what almost everyone should change.
+= Конфиденциальность
+  Privacy
+= Меньше данных уходит в Microsoft и рекламу.
+  Less data goes to Microsoft and advertisers.
+= Кастомизация
+  Customization
+= Как выглядят Windows, панель задач и проводник.
+  How Windows, the taskbar and Explorer look.
+= Удаление предустановленных приложений, которые мало кому нужны.
+  Removes preinstalled apps that few people need.
+= Фоновая активность
+  Background activity
+= Что запускается вместе с Windows и работает в фоне.
+  What starts with Windows and runs in the background.
+= Устаревшее
+  Legacy
+= Старые компоненты Windows: выключить ненужные и опасные, включить нужные старым играм.
+  Old Windows features: turn off the unneeded and dangerous, turn on what old games need.
+= Обслуживание
+  Maintenance
+= Починка системных файлов и уборка после обновлений средствами самой Windows.
+  System file repair and a cleanup after updates, done by Windows itself.
+= реестр, этот пользователь
+  registry, this user
+= реестр, все пользователи
+  registry, all users
+= реестр, все пользователи (32-бит)
+  registry, all users (32-bit)
+= папка «Автозагрузка»
+  Startup folder
+= папка «Автозагрузка» всех пользователей
+  Startup folder of all users
+= Оценка совместимости
+  Compatibility Appraiser
+= Собирает сведения о программах для Microsoft. Много читает диск.
+  Collects information about programs for Microsoft. Reads the disk a lot.
+= Сбор данных о программах
+  Program data collection
+= Данные для программы улучшения качества.
+  Data for the Customer Experience Improvement Program.
+= Проверка автозагрузки
+  Startup check
+= Оценивает, как программы замедляют запуск.
+  Estimates how programs slow down startup.
+= Программа улучшения качества
+  Customer Experience Improvement Program
+= Собирает и отправляет статистику использования.
+  Collects and sends usage statistics.
+= Статистика USB
+  USB statistics
+= Данные об USB-устройствах для Microsoft.
+  Data about USB devices for Microsoft.
+= Данные проверки диска
+  Disk check data
+= Отправляет данные о проверке диска при загрузке.
+  Sends data about the disk check at startup.
+= Сбор данных о дисках
+  Disk data collection
+= Отправляет диагностику дисков в Microsoft.
+  Sends disk diagnostics to Microsoft.
+= Отзывы: опросы
+  Feedback: surveys
+= Опросы «Центра отзывов».
+  Feedback Hub surveys.
+= Отзывы: сценарии
+  Feedback: scenarios
+= Сценарии опросов «Центра отзывов».
+  Scenarios of Feedback Hub surveys.
+= Отправка отчётов об ошибках
+  Sending error reports
+= Отправляет накопленные отчёты о сбоях программ.
+  Sends the collected program crash reports.
+= Обновление карт
+  Map updates
+= Скачивает офлайн-карты.
+  Downloads offline maps.
+= Уведомления карт
+  Map notifications
+= Уведомления приложения «Карты».
+  Notifications of the Maps app.
+= после перезагрузки
+  after a restart
+= после выхода из Windows и входа
+  after signing out of Windows and back in
+= после перезапуска Проводника
+  after Explorer restarts
+= Не удалось сохранить прежние значения, поэтому ничего не изменено
+  Could not save the earlier values, so nothing was changed
+= Игровой режим
+  Game Mode
+= Windows отдаёт игре приоритет и не ставит обновления, пока вы играете.
+  Windows gives the game priority and does not install updates while you play.
+= Без фоновой записи игр
+  No background game recording
+= Xbox Game Bar перестаёт всё время записывать последние минуты игры — это отнимает несколько FPS. Снимки экрана Win+Alt+PrtScn продолжат работать.
+  Xbox Game Bar stops recording the last minutes of a game all the time, which costs a few FPS. Win+Alt+PrtScn screenshots keep working.
+= Аппаратное планирование GPU
+  Hardware-accelerated GPU scheduling
+= Видеокарта сама распределяет свою память — чуть меньше задержка в играх. Нужна видеокарта не старше NVIDIA GTX 10xx или AMD RX 5000 и свежий драйвер.
+  The graphics card manages its own memory, for slightly less delay in games. Needs an NVIDIA GTX 10xx, AMD RX 5000 or newer card and a recent driver.
+= Без ускорения мыши
+  No mouse acceleration
+= Выключает «Повышенную точность указателя»: курсор двигается ровно на столько, на сколько мышь. Привычнее в играх-шутерах.
+  Turns off “Enhance pointer precision”: the cursor moves exactly as far as the mouse. Feels better in shooters.
+= Мышь и клавиатура
+  Mouse and keyboard
+= Не предлагать залипание клавиш
+  Do not offer Sticky Keys
+= Окно «Залипание клавиш» больше не выскакивает от пяти нажатий Shift посреди игры. То же для фильтрации и озвучивания переключения клавиш.
+  The “Sticky Keys” window no longer pops up after five Shift presses in the middle of a game. The same for Filter Keys and Toggle Keys.
+= Показывать расширения файлов
+  Show file extensions
+= Видно «фото.jpg.exe», а не «фото.jpg» — так проще заметить подозрительный файл.
+  You see “photo.jpg.exe” instead of “photo.jpg”, so a suspicious file is easier to spot.
+= Проводник и файлы
+  Explorer and files
+= Показывать скрытые файлы
+  Show hidden files
+= Проводник показывает скрытые папки, например AppData. Системные файлы остаются скрытыми.
+  Explorer shows hidden folders such as AppData. System files stay hidden.
+= Проводник открывается на «Этот компьютер»
+  Explorer opens at “This PC”
+= Сразу видно диски, а не «Главная» с недавними файлами.
+  You see the disks at once instead of “Home” with recent files.
+= Кнопка «Завершить задачу» у программ
+  “End task” button for programs
+= Появляется по правому клику на значке программы в панели задач и сразу закрывает её, даже если она зависла. Несохранённое в ней пропадёт.
+  Appears when you right-click a program on the taskbar and closes it at once, even if it hangs. Unsaved work in it is lost.
+= Панель задач
+  Taskbar
+= Старое контекстное меню (Windows 10)
+  Old context menu (Windows 10)
+= Правый клик сразу показывает полное меню, как в Windows 10, без пункта «Показать дополнительные параметры».
+  A right click shows the full menu at once, as in Windows 10, without “Show more options”.
+= Меню и буфер обмена
+  Menus and clipboard
+= Быстрее открывать контекстное меню
+  Open the context menu faster
+= Меню по правому клику: вложенные списки, например «Создать», раскрываются через 0,1 с вместо 0,4 с.
+  The right-click menu: nested lists such as “New” open after 0.1 s instead of 0.4 s.
+= Журнал буфера обмена (Win+V)
+  Clipboard history (Win+V)
+= Win+V показывает последние скопированные тексты и картинки, а не только самое последнее. Скопированные пароли тоже могут там остаться; после перезагрузки журнал очищается, кроме закреплённого.
+  Win+V shows the last copied texts and pictures, not just the latest one. Copied passwords may stay there too; after a restart the history is cleared except for pinned items.
+= Телеметрия — только обязательная
+  Telemetry: required only
+= Windows отправляет в Microsoft только обязательные сведения (уровень «Обязательные диагностические данные»).
+  Windows sends Microsoft only the required data (the “Required diagnostic data” level).
+= Без рекламного идентификатора
+  No advertising ID
+= Приложения не получают номер, по которому вам показывают персональную рекламу.
+  Apps do not get the number used to show you personal ads.
+= Без персональных советов по диагностике
+  No tailored experiences
+= Microsoft не подбирает советы и рекламу по вашим диагностическим данным.
+  Microsoft does not pick tips and ads from your diagnostic data.
+= Не следить за запуском программ
+  Do not track program launches
+= Windows не запоминает, что вы запускаете, для подсказок в меню Пуск.
+  Windows does not remember what you start for suggestions in the Start menu.
+= Без советов и рекламы в Параметрах и Пуске
+  No tips and ads in Settings and Start
+= Убирает «рекомендуемое содержимое» в Параметрах, предложения в меню Пуск и советы на экране блокировки.
+  Removes “suggested content” in Settings, suggestions in the Start menu and tips on the lock screen.
+= Не ставить рекламные приложения без спроса
+  Do not install promoted apps without asking
+= Windows перестаёт сама устанавливать «рекомендуемые» игры и программы из Store.
+  Windows stops installing “suggested” games and programs from the Store by itself.
+= Без журнала действий
+  No activity history
+= Windows не собирает и не отправляет историю открытых файлов и сайтов («Журнал действий»).
+  Windows does not collect or send the history of opened files and sites (“Activity history”).
+= Поиск в Пуске без интернета
+  Start search without the internet
+= Поиск в меню Пуск ищет только на компьютере и не отправляет запросы в Bing.
+  Search in the Start menu looks only on the computer and sends nothing to Bing.
+= Тёмная тема
+  Dark theme
+= Тёмные окна, меню и панель задач.
+  Dark windows, menus and taskbar.
+= Оформление
+  Appearance
+= Без прозрачности
+  No transparency
+= Панель задач и меню без эффекта стекла — немного легче для слабых видеокарт.
+  The taskbar and menus without the glass effect, a little easier for weak graphics cards.
+= Выключить размытие на экране блокировки
+  Turn off the lock screen blur
+= Фон остаётся чётким, когда вы вводите PIN или пароль.
+  The background stays sharp while you enter your PIN or password.
+= Другой цвет выделения: тёмно-серый
+  Another selection colour: dark grey
+= Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах становятся серыми вместо обычных синих.
+  The frame you draw around files on the desktop and in Explorer, and selected text in old programs, become grey instead of the usual blue.
+= Маленькие кнопки окон
+  Small window buttons
+= Заголовок окна и кнопки «Свернуть», «Развернуть», «Закрыть» становятся ниже. Программы, которые рисуют заголовок сами (браузеры, Проводник Windows 11), не меняются.
+  The window title and the Minimize, Maximize and Close buttons become lower. Programs that draw their own title (browsers, Windows 11 Explorer) do not change.
+= Окна программ
+  Program windows
+= Убрать тени у окон программ
+  Remove shadows of program windows
+= Окна больше не отбрасывают тень. То же, что «Отображение теней, отбрасываемых окнами» в параметрах быстродействия.
+  Windows no longer cast a shadow. The same as “Show shadows under windows” in the performance options.
+= Кнопка Пуск слева
+  Start button on the left
+= Значки панели задач по левому краю, как в Windows 10.
+  Taskbar icons on the left, as in Windows 10.
+= Убрать поиск с панели задач
+  Remove search from the taskbar
+= Поиск остаётся в меню Пуск: нажмите Win и начните печатать.
+  Search stays in the Start menu: press Win and start typing.
+= Убрать «Представление задач»
+  Remove Task View
+= Кнопка рабочих столов с панели задач. Win+Tab продолжает работать.
+  The desktops button on the taskbar. Win+Tab keeps working.
+= Без виджетов
+  No widgets
+= Убирает кнопку виджетов с новостями и погодой с панели задач.
+  Removes the news and weather widgets button from the taskbar.
+= Секунды на часах
+  Seconds on the clock
+= Часы на панели задач показывают секунды.
+  The taskbar clock shows seconds.
+= «Этот компьютер» на рабочем столе
+  “This PC” on the desktop
+= Значок с дисками на рабочем столе.
+  An icon with your disks on the desktop.
+= Рабочий стол
+  Desktop
+= Запретить приложениям из Store работать в фоне
+  Stop Store apps from running in the background
+= Почта, Погода, Xbox и другие приложения из Store не работают, когда закрыты. Их уведомления тоже перестанут приходить, пока приложение не открыто.
+  Mail, Weather, Xbox and other Store apps do not run when closed. Their notifications stop too until the app is open.
+= Edge не работает после закрытия
+  Edge does not run after closing
+= Microsoft Edge не остаётся в фоне и не запускается заранее вместе с Windows.
+  Microsoft Edge does not stay in the background and does not start early with Windows.
+= Не раздавать обновления другим компьютерам
+  Do not share updates with other computers
+= Windows скачивает обновления только с серверов Microsoft и не отдаёт их чужим ПК через ваш интернет.
+  Windows downloads updates only from Microsoft servers and does not send them to other PCs over your internet.
+= Не отправлять NVIDIA данные об использовании
+  Do not send usage data to NVIDIA
+= Панель управления NVIDIA перестаёт отправлять статистику использования.
+  NVIDIA Control Panel stops sending usage statistics.
+= Выключить «Быстрый запуск»
+  Turn off Fast Startup
+= Windows при выключении действительно выключается, а не засыпает наполовину. Помогает, когда после обновлений или драйверов что-то работает странно и с двумя системами на одном ПК. Включение — на пару секунд дольше.
+  Windows really shuts down instead of half sleeping. Helps when something behaves oddly after updates or drivers, and with two systems on one PC. Startup takes a couple of seconds longer.
+= Без «Регулирования мощности» фоновых программ
+  No power throttling of background programs
+= Windows не притормаживает программы в фоне (запись видео, рендер, загрузки). На ноутбуке от батареи он проработает чуть меньше.
+  Windows does not slow down programs in the background (video recording, rendering, downloads). A laptop will last a little less on battery.
+= Не ставить драйверы через Windows Update
+  Do not install drivers through Windows Update
+= Помогает, когда Windows сама меняет ваш драйвер видеокарты или звука на старый. Тогда обновляйте драйверы с сайта производителя сами.
+  Helps when Windows replaces your graphics or sound driver with an old one. Then update drivers yourself from the maker's website.
+= Не скачивать приложения производителей устройств
+  Do not download apps from device makers
+= Windows не ставит сама фирменные программы и значки к подключённым устройствам.
+  Windows does not install makers' programs and icons for connected devices by itself.
+= Не приглушать звук при звонках
+  Do not lower the sound during calls
+= Windows больше не убавляет музыку и игру на 80%, когда кто-то звонит в Discord, Teams или Skype.
+  Windows no longer lowers music and games by 80% when someone calls in Discord, Teams or Skype.
+= Не удалось сохранить прежние значения
+  Could not save the earlier values
+= Журнал пуст. Здесь появится всё, что OptiCore изменит на компьютере.
+  The log is empty. Everything OptiCore changes on the computer will appear here.
+= [ ОТКРЫТЬ ПАПКУ ДАННЫХ ]
+  [ OPEN DATA FOLDER ]
+= Журнал
+  Log
+= Все действия OptiCore: что перемещено, удалено, измерено.
+  Everything OptiCore did: what was moved, deleted and measured.
+= ОБЗОР
+  OVERVIEW
+= ЖУРНАЛ
+  LOG
+= НАСТРОЙКИ
+  SETTINGS
+= Отменить задачу
+  Cancel the task
+= Остановить «{0}»? Уже выполненные действия останутся в журнале.
+  Stop “{0}”? What was already done stays in the log.
+= Остановить
+  Stop
+= Новости
+  News
+= НОВОСТИ OPTICORE
+  OPTICORE NEWS
+= Все изменения программы, новые сверху.
+  All changes of the program, newest first.
+= … и ещё {0}
+  … and {0} more
+= [ ОСВОБОДИТЬ МЕСТО ]
+  [ FREE UP SPACE ]
+= [ !! ]  Мало места на диске %s: свободно %s из %s (%d%%). Windows начинает тормозить, когда свободно меньше 10%%.
+  [ !! ]  Low on space on disk %s: %s free of %s (%d%%). Windows starts to slow down when less than 10%% is free.
+= [ !! ]  Перед очисткой и оптимизацией создайте точку восстановления Windows. Если после изменений что-то пойдёт не так, систему можно будет вернуть к сегодняшнему состоянию.
+  [ !! ]  Before cleaning and optimizing, create a Windows restore point. If something goes wrong after the changes, you can return the system to how it is today.
+= [ СОЗДАТЬ ТОЧКУ ВОССТАНОВЛЕНИЯ ]
+  [ CREATE A RESTORE POINT ]
+= Откроется окно Windows «Защита системы»: нажмите «Создать…» и введите любое имя.\nWindows попросит права администратора.
+  The Windows “System Protection” window will open: press “Create…” and enter any name.\nWindows will ask for administrator rights.
+= Окно «Защита системы» не открылось. Его можно найти так: Пуск → «Создание точки восстановления».
+  The “System Protection” window did not open. You can find it this way: Start → “Create a restore point”.
+= Пока пусто.
+  Empty for now.
+= НОВОЕ
+  NEW
+= [ ВСЕ ИЗМЕНЕНИЯ · {0} ]
+  [ ALL CHANGES · {0} ]
+= {0} ядер · {1} потоков
+  {0} cores · {1} threads
+= %s свободно %s из %s
+  %s has %s free of %s
+= Загрузочная последовательность при запуске
+  Boot sequence at startup
+= Эффект ЭЛТ-монитора (полосы поверх окна)
+  CRT monitor effect (lines over the window)
+= Пиксельный шрифт терминала (после перезапуска)
+  Pixel terminal font (after a restart)
+= Тема
+  Theme
+= ТЁМНАЯ
+  DARK
+= БЕЛАЯ
+  WHITE
+= Сейчас {0}: больше в это окно не помещается. Разверните окно, чтобы увидеть {1}.
+  Now {0}: no more fits into this window. Make the window bigger to see {1}.
+= Масштаб интерфейса
+  Interface scale
+= Обновление строки статуса, с
+  Status bar refresh, s
+= Интерфейс
+  Interface
+= Также: Ctrl + колесо мыши, Ctrl и +/−, Ctrl+0 — сбросить. Пиксельный шрифт самый чёткий на 100% и 200%.
+  Also: Ctrl + mouse wheel, Ctrl and +/−, Ctrl+0 to reset. The pixel font is sharpest at 100% and 200%.
+= Эффекты статичные и не нагружают процессор в простое.
+  The effects are static and do not load the processor when idle.
+= [ OK ]  Запущено от имени администратора
+  [ OK ]  Running as administrator
+= [ -- ]  Обычный режим (USER MODE)
+  [ -- ]  Normal mode (USER MODE)
+= [ ПЕРЕЗАПУСТИТЬ ОТ ИМЕНИ АДМИНИСТРАТОРА ]
+  [ RESTART AS ADMINISTRATOR ]
+= Перезапуск отменён или не удался. OptiCore продолжает работать в обычном режиме.
+  The restart was cancelled or failed. OptiCore keeps running in normal mode.
+= Нужно только для части функций очистки, помеченных [ADMIN].
+  Needed only for some cleanup features, marked [ADMIN].
+= Права
+  Rights
+= Данные
+  Data
+= Настройки, история и журнал. OptiCore ничего не отправляет в интернет.
+  Settings, history and log. OptiCore sends nothing to the internet.
+= OptiCore {0}\nУтилита обслуживания Windows.\nJava {1} · JavaFX {2}
+  OptiCore {0}\nA Windows maintenance tool.\nJava {1} · JavaFX {2}
+= О программе
+  About
+= Внешний вид, права и данные приложения.
+  Look, rights and data of the app.
+= Язык
+  Language
+= Язык сменится, когда вы закроете и снова откроете OptiCore.
+  The language will change when you close OptiCore and open it again.
+= Язык сменится после перезапуска OptiCore. Перезапустить сейчас?
+  The language changes after OptiCore restarts. Restart now?
+= {0} с
+  {0} s
+= 0 с
+  0 s
+= Останавливаю после текущего файла…
+  Stopping after the current file…
+=   {0} из {1}
+    {0} of {1}
+= Сейчас: {0}
+  Now: {0}
+= Осталось примерно {0}
+  About {0} left

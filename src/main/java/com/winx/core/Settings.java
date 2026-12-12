@@ -97,6 +97,8 @@ public final class Settings {
     public static final class Sorter {
         /** Folder to sort; null means the user's Downloads folder. */
         public String folder;
+        /** Language of the default folder names, set once. */
+        public String folderLanguage;
         /** Put files with unknown extensions into «Другое». */
         public boolean includeOther = true;
         /** Old switch for month sub-folders; read once and moved into {@link #grouping}. */
@@ -134,6 +136,8 @@ public final class Settings {
     }
 
     public static final class Ui {
+        /** "ky", "ru" or "en"; null until chosen at the first start. */
+        public String language;
         /** Show the short boot sequence on start. */
         public boolean bootSequence = true;
         /** Newest «Новости» entry the user has opened; an unseen newer one gets a НОВОЕ mark. */

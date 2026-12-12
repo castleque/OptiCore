@@ -3,6 +3,7 @@ package com.winx;
 import com.winx.core.ActionLog;
 import com.winx.core.AppLog;
 import com.winx.core.AppPaths;
+import com.winx.core.L;
 import com.winx.core.Privileges;
 import com.winx.core.Settings;
 import com.winx.core.SettingsStore;
@@ -32,6 +33,9 @@ public final class App extends Application {
     private AppPaths paths;
     private SingleInstance singleInstance;
     private boolean secondCopy;
+    private SettingsStore store;
+    private Settings settings;
+    private boolean firstStart;
     private AppContext ctx;
     private MainWindow window;
 
@@ -53,9 +57,15 @@ public final class App extends Application {
             return;
         }
 
-        SettingsStore store = new SettingsStore(paths.settingsFile());
-        Settings settings = store.load();
+        firstStart = !java.nio.file.Files.exists(paths.settingsFile());
+        store = new SettingsStore(paths.settingsFile());
+        settings = store.load();
+        // until the language is known, nothing with texts may be loaded
+        if (settings.ui.language != null) createContext();
+    }
 
+    private void createContext() {
+        L.use(settings);
         // OSHI start-up costs a few hundred ms: do it off the UI thread.
         CompletableFuture<SystemInfo> sysInfo = CompletableFuture.supplyAsync(SystemInfo::new);
         CompletableFuture<SystemInfo.Snapshot> snapshot = sysInfo.thenApplyAsync(SystemInfo::snapshot);
@@ -75,6 +85,17 @@ public final class App extends Application {
             return;
         }
         installCrashHandler();
+        com.winx.ui.Theme.configure(settings.ui.pixelFont);
+        com.winx.ui.Theme.setLight(settings.ui.lightTheme);
+        com.winx.ui.UiScale.set(settings.ui.scale);
+        if (ctx == null) {
+            Platform.setImplicitExit(false); // the language window closes before the main one opens
+            settings.ui.language = com.winx.ui.LanguageDialog.choose();
+            // the folders of someone who already sorted files keep their Russian names
+            settings.sorter.folderLanguage = firstStart ? settings.ui.language : L.RU;
+            store.save(settings);
+            createContext();
+        }
 
         ToolRegistry tools = new ToolRegistry()
                 // Оптимизация
@@ -85,11 +106,9 @@ public final class App extends Application {
                 .register(new com.winx.tools.network.NetworkTool(ctx))
                 .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
 
-        com.winx.ui.Theme.configure(ctx.settings().ui.pixelFont);
-        com.winx.ui.Theme.setLight(ctx.settings().ui.lightTheme);
-        com.winx.ui.UiScale.set(ctx.settings().ui.scale);
         window = new MainWindow(stage, ctx, tools);
         window.show();
+        Platform.setImplicitExit(true);
         getParameters().getRaw().stream().filter(a -> a.startsWith(OPEN_FLAG)).findFirst()
                 .ifPresent(a -> window.openTool(a.substring(OPEN_FLAG.length())));
         singleInstance.listen(() -> Platform.runLater(window::activate));

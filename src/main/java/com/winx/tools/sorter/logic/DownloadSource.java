@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Locale;
 
-import static com.winx.core.L.tr;
+import static com.winx.core.L.folder;
 
 /**
  * Where a file was downloaded from. Browsers on Windows attach a small hidden stream
@@ -19,7 +19,7 @@ import static com.winx.core.L.tr;
 public final class DownloadSource {
 
     /** Folder name for files with no known site. */
-    public static final String UNKNOWN = tr("Без сайта");
+    public static final String UNKNOWN = folder("Без сайта");
 
     private static final int MAX_BYTES = 8192;
 
