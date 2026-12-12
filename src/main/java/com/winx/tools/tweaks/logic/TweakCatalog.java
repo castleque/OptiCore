@@ -78,6 +78,14 @@ public final class TweakCatalog {
         l.add(Tweak.of("explorer-this-pc", Section.BASIC, "Проводник открывается на «Этот компьютер»",
                         "Сразу видно диски, а не «Главная» с недавними файлами.")
                 .dword(HKCU, ADV, "LaunchTo", 1, 2, 2).group("Проводник и файлы").build());
+        l.add(Tweak.of("taskbar-end-task", Section.BASIC, "Кнопка «Завершить задачу» у программ",
+                        "Появляется по правому клику на значке программы в панели задач и сразу закрывает её, даже если она зависла. "
+                                + "Несохранённое в ней пропадёт.")
+                .dword(HKCU, ADV + "\\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 0).since(22631).group("Панель задач").build());
+        l.add(Tweak.of("classic-menu", Section.BASIC, "Старое контекстное меню (Windows 10)",
+                        "Правый клик сразу показывает полное меню, как в Windows 10, без пункта «Показать дополнительные параметры».")
+                .value(new RegValue(HKCU, CLASSIC_MENU + "\\InprocServer32", "", "", null, null, CLASSIC_MENU))
+                .after(Effect.EXPLORER).win11().group("Меню и буфер обмена").build());
         l.add(Tweak.of("menu-delay", Section.BASIC, "Быстрее открывать контекстное меню",
                         "Меню по правому клику: вложенные списки, например «Создать», раскрываются через 0,1 с вместо 0,4 с.")
                 .string(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100", "400", "400")
@@ -146,21 +154,14 @@ public final class TweakCatalog {
                         "Убирает кнопку виджетов с новостями и погодой с панели задач.")
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Dsh", "AllowNewsAndInterests", 0, null, 1)
                 .after(Effect.EXPLORER).win11().group("Панель задач").build());
-        l.add(Tweak.of("taskbar-end-task", Section.CUSTOM, "«Завершить задачу» на панели задач",
-                        "Правый клик по значку программы позволяет сразу закрыть её, даже если она зависла. Несохранённое в ней пропадёт.")
-                .dword(HKCU, ADV + "\\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 0).since(22631).group("Панель задач").build());
         l.add(Tweak.of("clock-seconds", Section.CUSTOM, "Секунды на часах",
                         "Часы на панели задач показывают секунды.")
                 .dword(HKCU, ADV, "ShowSecondsInSystemClock", 1, 0, 0).after(Effect.EXPLORER).win11().group("Панель задач").build());
-        l.add(Tweak.of("classic-menu", Section.CUSTOM, "Полное контекстное меню сразу",
-                        "Правый клик в Проводнике сразу показывает всё меню, без «Показать дополнительные параметры».")
-                .value(new RegValue(HKCU, CLASSIC_MENU + "\\InprocServer32", "", "", null, null, CLASSIC_MENU))
-                .after(Effect.EXPLORER).win11().group("Рабочий стол и меню").build());
         l.add(Tweak.of("this-pc-icon", Section.CUSTOM, "«Этот компьютер» на рабочем столе",
                         "Значок с дисками на рабочем столе.")
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
                         "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0, 1, 1)
-                .after(Effect.EXPLORER).group("Рабочий стол и меню").build());
+                .after(Effect.EXPLORER).group("Рабочий стол").build());
 
         // ---------------------------------------------------------------- NVIDIA
         l.add(Tweak.of("nvidia-telemetry-off", Section.NVIDIA, "Не отправлять NVIDIA данные об использовании",
