@@ -47,6 +47,14 @@ jobs:
       - name: Build
         run: gradle -p android assembleRelease lintRelease
 
+      - name: Signed with the permanent key
+        if: env.ANDROID_KEYSTORE != ''
+        run: |
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee signer.txt
+          # an app with another signature would not install over the old one
+          grep -q 486f201ddd561bcc77d588dd1941b039f2428f1a887d7aeef789422806927852 signer.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: android-app
