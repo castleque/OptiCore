@@ -106,6 +106,7 @@ public final class App extends Application {
                 // Инструменты
                 .register(new SorterTool(ctx))
                 .register(new com.winx.tools.preview.PreviewTool(ctx))
+                .register(new com.winx.tools.clipboard.ClipboardTool(ctx))
                 .register(new com.winx.tools.network.NetworkTool(ctx))
                 .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
 

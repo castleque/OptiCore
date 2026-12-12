@@ -15,10 +15,21 @@ public final class Settings {
     public Benchmark benchmark = new Benchmark();
     public Boot boot = new Boot();
     public Preview preview = new Preview();
+    public Clipboard clipboard = new Clipboard();
     /** Tools that work without the window start together with Windows. */
     public boolean autostart = true;
     /** The message "OptiCore goes on working near the clock" was shown. */
     public boolean trayExplained = false;
+
+    /** History of the clipboard. */
+    public static final class Clipboard {
+        public static final String KEY = "Ctrl+Alt+V";
+        /** 0 = never deleted. */
+        public static final java.util.List<Integer> KEEP_DAYS = java.util.List.of(7, 30, 90, 365, 0);
+        public boolean enabled = false;
+        public String key = KEY;
+        public int keepDays = 90;
+    }
 
     /** Quick look at the file selected in Explorer. */
     public static final class Preview {
@@ -191,6 +202,9 @@ public final class Settings {
         if (benchmark == null) benchmark = new Benchmark();
         if (boot == null) boot = new Boot();
         if (preview == null) preview = new Preview();
+        if (clipboard == null) clipboard = new Clipboard();
+        if (Hotkey.parse(clipboard.key) == null) clipboard.key = Clipboard.KEY;
+        if (!Clipboard.KEEP_DAYS.contains(clipboard.keepDays)) clipboard.keepDays = 90;
         if (Hotkey.parse(preview.key) == null) preview.key = Preview.KEY;
         if (!(preview.volume >= 0 && preview.volume <= 1)) preview.volume = 0.7;
         benchmark.fileMb = java.util.List.of(256, 1024, 4096).contains(benchmark.fileMb) ? benchmark.fileMb : 1024;

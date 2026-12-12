@@ -948,7 +948,7 @@
 = : их свежие файлы пропущу.
   . Their recent files will be skipped.
 = Очистить
-  Clean
+  Clear
 = Удаляю мусор
   Deleting junk
 = Освобождено {0} · удалено {1} {2} · пропущено {3} · {4}
@@ -1173,6 +1173,86 @@
   Could not start service “{0}”, Windows will start it at the next check for updates
 = {0} файлов
   {0} files
+= ВСЁ
+  ALL
+= ТЕКСТ
+  TEXT
+= ССЫЛКИ
+  LINKS
+= КОД
+  CODE
+= КАРТИНКИ
+  PICTURES
+= ФАЙЛЫ
+  FILES
+= ЗАКРЕПЛЁННОЕ
+  PINNED
+= Поиск по истории
+  Search the history
+= Пока пусто. Скопируйте что-нибудь, и оно появится здесь.
+  Empty so far. Copy something and it will appear here.
+= Ничего не найдено.
+  Nothing found.
+= вчера {0}
+  yesterday {0}
+= ОТКРЕПИТЬ
+  UNPIN
+= ЗАКРЕПИТЬ
+  PIN
+= и ещё {0}
+  and {0} more
+= Enter или щелчок — вставить · Tab — вкладки · Ctrl+P — закрепить · Del — удалить · Esc — закрыть
+  Enter or click: paste · Tab: tabs · Ctrl+P: pin · Del: delete · Esc: close
+= История буфера обмена
+  Clipboard history
+= БУФЕР ОБМЕНА
+  CLIPBOARD
+= Помнит всё, что вы копировали, и раскладывает по вкладкам. Нужное можно найти и вставить снова.
+  Remembers everything you copied and sorts it into tabs. Find what you need and paste it again.
+= Текст, ссылки, код, картинки и файлы с поиском.
+  Text, links, code, pictures and files with search.
+= Выключен
+  Off
+= Включён · клавиша {0}
+  On · key {0}
+= Записей: {0} · клавиша {1}
+  Records: {0} · key {1}
+= ВКЛЮЧИТЬ
+  TURN ON
+= Запоминать то, что я копирую
+  Remember what I copy
+= История буфера обмена включена
+  Clipboard history turned on
+= История буфера обмена выключена
+  Clipboard history turned off
+= Запускать вместе с Windows, без окна
+  Start with Windows, without a window
+= Клавиша
+  Key
+= Эта клавиша не подходит: ею печатают или управляют Windows. Выберите F2–F12, Insert или сочетание с Ctrl, Alt или Win.
+  This key does not fit: it is used for typing or for Windows itself. Choose F2–F12, Insert or a combination with Ctrl, Alt or Win.
+= всегда
+  always
+= {0} дн.
+  {0} days
+= [ ОЧИСТИТЬ ИСТОРИЮ ]
+  [ CLEAR HISTORY ]
+= Очистить историю
+  Clear history
+= Всё, кроме закреплённого, будет удалено без возможности вернуть.
+  Everything except pinned records will be deleted and cannot be restored.
+= Открыть историю
+  Open the history
+= Хранить
+  Keep
+= [ !! ]  Это сочетание занято другой программой. Выберите другое.
+  [ !! ]  Another program already uses this combination. Choose another one.
+= История хранится только на этом компьютере и зашифрована: прочитать её может лишь ваша учётная запись Windows. Пароли из менеджеров паролей не сохраняются. Закреплённое не удаляется само.
+  The history stays on this computer and is encrypted: only your Windows account can read it. Passwords from password managers are not kept. Pinned records are never deleted by themselves.
+= [ OK ] Скопировано. Вставьте: Ctrl+V
+  [ OK ] Copied. Paste it: Ctrl+V
+= Этого файла больше нет.
+  This file no longer exists.
 = Расширенный запуск
   Advanced test
 = ПИНГ
@@ -2123,22 +2203,14 @@
   Select a file in Explorer or on the desktop and press the key: you see what is inside without opening a program.
 = Фото, PDF, Office, музыка, видео, архивы, код.
   Photos, PDF, Office, music, video, archives, code.
-= Включён · клавиша {0}
-  On · key {0}
-= Выключен
-  Off
 = НАСТРОИТЬ
   SET UP
-= ВКЛЮЧИТЬ
-  TURN ON
 = Включить быстрый просмотр
   Turn on the quick look
 = Быстрый просмотр включён
   Quick look turned on
 = Быстрый просмотр выключен
   Quick look turned off
-= Клавиша
-  Key
 = Эта клавиша не подходит: ею печатают или управляют Windows. Выберите пробел, F2–F12, Insert или сочетание с Ctrl, Alt или Win.
   This key does not fit: it is used for typing or by Windows. Choose Space, F2–F12, Insert or a combination with Ctrl, Alt or Win.
 = [ ВЕРНУТЬ ПРОБЕЛ ]
@@ -2177,8 +2249,6 @@
   What can be shown
 = Музыку, видео, HEIC и RAW открывает сама Windows: если у неё нет нужного кодека, OptiCore скажет об этом.
   Music, video, HEIC and RAW are decoded by Windows itself: if it lacks the codec, OptiCore says so.
-= Запускать вместе с Windows, без окна
-  Start with Windows, without a window
 = Работа в фоне
   Background work
 = Пока инструмент включён, закрытое окно OptiCore остаётся значком рядом с часами. Выйти совсем: правая кнопка мыши на значке. Ничего не отправляется в интернет.

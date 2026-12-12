@@ -1,13 +1,12 @@
 package com.winx.tools.preview;
 
-import com.sun.jna.platform.win32.User32;
-import com.sun.jna.platform.win32.WinDef;
 import com.sun.jna.platform.win32.WinUser;
 import com.winx.AppContext;
 import com.winx.core.AppLog;
 import com.winx.core.Format;
 import com.winx.tools.preview.logic.FileKind;
 import com.winx.ui.Desktop;
+import com.winx.ui.ForegroundWindow;
 import com.winx.ui.Logo;
 import com.winx.ui.Theme;
 import com.winx.ui.WindowChrome;
@@ -121,8 +120,8 @@ public final class PreviewWindow {
             stage.show();
             WindowChrome.match(stage);
         }
-        stage.toFront();
-        takeKeyboard();
+        ForegroundWindow.take(stage);
+        center.requestFocus();
     }
 
     public boolean isShowing() {
@@ -286,25 +285,5 @@ public final class PreviewWindow {
         } catch (RuntimeException e) {
             return Screen.getPrimary().getVisualBounds();
         }
-    }
-
-    /** Windows does not let a background program take the keyboard unless it joins the window in front. */
-    private void takeKeyboard() {
-        try {
-            User32 u = User32.INSTANCE;
-            WinDef.HWND mine = u.FindWindow(null, stage.getTitle());
-            WinDef.HWND front = u.GetForegroundWindow();
-            if (mine == null || mine.equals(front)) return;
-            WinDef.DWORD me = new WinDef.DWORD(com.sun.jna.platform.win32.Kernel32.INSTANCE.GetCurrentThreadId());
-            WinDef.DWORD other = new WinDef.DWORD(front == null ? 0 : u.GetWindowThreadProcessId(front, null));
-            boolean joined = front != null && u.AttachThreadInput(me, other, true);
-            u.BringWindowToTop(mine);
-            u.SetForegroundWindow(mine);
-            if (joined) u.AttachThreadInput(me, other, false);
-        } catch (RuntimeException | Error e) {
-            AppLog.warn("Quick look has no keyboard: " + e.getMessage());
-        }
-        stage.requestFocus();
-        center.requestFocus();
     }
 }

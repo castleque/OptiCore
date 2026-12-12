@@ -876,3 +876,11 @@
 
 .slider .track { -fx-background-color: -winx-border-strong; -fx-background-radius: 0; -fx-background-insets: 0; -fx-pref-height: 4; -fx-padding: 0; }
 .slider .thumb { -fx-background-color: -winx-text-bright; -fx-background-radius: 0; -fx-background-insets: 0; -fx-padding: 8 4 8 4; }
+
+/* ---------- Clipboard history ---------- */
+
+.clip-code { -fx-font-family: "Consolas"; -fx-font-size: 9.75pt; }
+.list-view .clip-cell { -fx-padding: 7 10 7 10; }
+.list-view .clip-cell:filled { -fx-border-color: transparent transparent -winx-border transparent; }
+.list-view .clip-cell:filled:selected { -fx-background-color: -winx-bg-raised; }
+.clip-button { -fx-padding: 2 8 2 8; }

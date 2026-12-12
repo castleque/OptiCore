@@ -1,4 +1,10 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 10.0 | 13.12.2026 | Clipboard history
+- The new Clipboard tool remembers everything you copied: texts, links, code, pictures and files. It is off until you turn it on
+- Tabs sort the records by themselves, there is a search, and important things can be pinned
+- Ctrl+Alt+V opens the history over any program: choose a record and it is pasted. The combination can be changed
+- The history is encrypted and is not sent anywhere; passwords from password managers are not kept
+
 ## 9.0 | 13.12.2026 | Quick look at files
 - New tool Quick look: select a file in Explorer or on the desktop and press Space to see what is inside. The key can be changed.
 - It shows photos, PDF, Word, Excel, PowerPoint, music, video, ZIP and RAR archives, highlighted code. Office and other programs are not needed.
