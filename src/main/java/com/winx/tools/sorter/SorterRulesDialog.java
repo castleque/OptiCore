@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.winx.core.L.tr;
+
 /** Editor for where files go: by name (checked first) and by extension (SRS FR-S12). */
 final class SorterRulesDialog {
 
@@ -34,16 +36,15 @@ final class SorterRulesDialog {
     /** Shows the editor. Returns true if the user saved changes into {@code settings}. */
     static boolean show(Window owner, Settings.Sorter settings) {
         boolean[] saved = {false};
-        Stage stage = Dialogs.stage(owner, "Правила сортировки");
+        Stage stage = Dialogs.stage(owner, tr("Правила сортировки"));
 
         // ---- by name
         VBox nameBox = new VBox(6);
         List<NameRow> nameRows = new ArrayList<>();
         for (Settings.NameRule r : settings.nameRules) addNameRow(nameBox, nameRows, r.pattern, r.folder);
-        Button addName = new Button("[ + ДОБАВИТЬ ]");
+        Button addName = new Button(tr("[ + ДОБАВИТЬ ]"));
         addName.setOnAction(e -> addNameRow(nameBox, nameRows, "", "").pattern().requestFocus());
-        Label nameHint = Dialogs.hint("Сначала проверяются эти правила. * — любой текст. "
-                + "Например: Счёт*  →  Документы\\Счета");
+        Label nameHint = Dialogs.hint(tr("Сначала проверяются эти правила. * — любой текст. Например: Счёт*  →  Документы\\Счета"));
 
         // ---- by extension
         Map<String, TextField> fields = new LinkedHashMap<>();
@@ -51,12 +52,11 @@ final class SorterRulesDialog {
         grid.setHgap(12);
         grid.setVgap(8);
         fill(grid, fields, settings.rules != null ? settings.rules : SorterRules.defaults());
-        Label extHint = Dialogs.hint("Расширения через запятую, без точки. Остальные файлы — в «"
-                + SorterRules.OTHER + "», если это включено.");
+        Label extHint = Dialogs.hint(tr("Расширения через запятую, без точки. Остальные файлы — в «{0}», если это включено.", SorterRules.OTHER));
 
         VBox body = new VBox(10,
-                section("ПО ИМЕНИ"), nameHint, nameBox, addName,
-                section("ПО РАСШИРЕНИЮ"), extHint, grid);
+                section(tr("ПО ИМЕНИ")), nameHint, nameBox, addName,
+                section(tr("ПО РАСШИРЕНИЮ")), extHint, grid);
         ScrollPane scroll = new ScrollPane(body);
         scroll.setFitToWidth(true);
         scroll.setPrefViewportHeight(380);
@@ -65,7 +65,7 @@ final class SorterRulesDialog {
         error.getStyleClass().add("secondary");
         error.managedProperty().bind(error.textProperty().isNotEmpty());
 
-        Button reset = new Button("[ ПО УМОЛЧАНИЮ ]");
+        Button reset = new Button(tr("[ ПО УМОЛЧАНИЮ ]"));
         reset.setOnAction(e -> {
             grid.getChildren().clear();
             fields.clear();
@@ -73,10 +73,10 @@ final class SorterRulesDialog {
             nameBox.getChildren().clear();
             nameRows.clear();
         });
-        Button cancel = new Button("[ ОТМЕНА ]");
+        Button cancel = new Button(tr("[ ОТМЕНА ]"));
         cancel.setCancelButton(true);
         cancel.setOnAction(e -> stage.close());
-        Button save = new Button("[ СОХРАНИТЬ ]");
+        Button save = new Button(tr("[ СОХРАНИТЬ ]"));
         save.getStyleClass().add("primary");
         save.setOnAction(e -> {
             List<Settings.NameRule> byName = new ArrayList<>();
@@ -86,8 +86,7 @@ final class SorterRulesDialog {
                 if (pattern.isEmpty() && folderText.isEmpty()) continue;
                 String folder = SorterRules.cleanFolder(folderText);
                 if (pattern.isEmpty() || folder == null) {
-                    error.setText("[ !! ] Проверьте правило «" + pattern + " → " + folderText
-                            + "»: нужны имя и папка внутри сортируемой, без : * ? \" < > |");
+                    error.setText(tr("[ !! ] Проверьте правило «{0} → {1}»: нужны имя и папка внутри сортируемой, без : * ? \" < > |", pattern, folderText));
                     return;
                 }
                 byName.add(new Settings.NameRule(pattern, folder));
@@ -104,7 +103,7 @@ final class SorterRulesDialog {
         HBox actions = new HBox(8, reset, spacer, cancel, save);
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        VBox root = new VBox(Dialogs.title("ПРАВИЛА СОРТИРОВКИ"), scroll, error, actions);
+        VBox root = new VBox(Dialogs.title(tr("ПРАВИЛА СОРТИРОВКИ")), scroll, error, actions);
         Dialogs.showAndWait(stage, owner, root, 660);
         return saved[0];
     }
@@ -117,10 +116,10 @@ final class SorterRulesDialog {
 
     private static NameRow addNameRow(VBox box, List<NameRow> rows, String pattern, String folder) {
         TextField p = new TextField(pattern);
-        p.setPromptText("Счёт*");
+        p.setPromptText(tr("Счёт*"));
         p.setPrefWidth(200);
         TextField f = new TextField(folder);
-        f.setPromptText("Документы\\Счета");
+        f.setPromptText(tr("Документы\\Счета"));
         HBox.setHgrow(f, Priority.ALWAYS);
         Label arrow = new Label("→");
         arrow.getStyleClass().add("muted");

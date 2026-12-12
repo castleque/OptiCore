@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+import static com.winx.core.L.tr;
+
 /** History tab: all tests with the change to the previous one, a graph, and what the history says. */
 final class HistoryPane extends VBox {
 
@@ -30,9 +32,9 @@ final class HistoryPane extends VBox {
     private final NetHistory history;
     private final VBox summaryBox = new VBox(6);
     private final LineGraph graph = new LineGraph();
-    private final ToggleButton downTab = new ToggleButton("[ ЗАГРУЗКА ]");
-    private final ToggleButton upTab = new ToggleButton("[ ОТДАЧА ]");
-    private final ToggleButton pingTab = new ToggleButton("[ ПИНГ ]");
+    private final ToggleButton downTab = new ToggleButton(tr("[ ЗАГРУЗКА ]"));
+    private final ToggleButton upTab = new ToggleButton(tr("[ ОТДАЧА ]"));
+    private final ToggleButton pingTab = new ToggleButton(tr("[ ПИНГ ]"));
     private final VBox tableBox = new VBox();
     private final VBox monitorBox = new VBox();
     private List<NetResult> all = List.of();
@@ -52,10 +54,10 @@ final class HistoryPane extends VBox {
         });
         HBox graphTabs = new HBox(8, downTab, upTab, pingTab);
         graphTabs.setAlignment(Pos.CENTER_LEFT);
-        getChildren().addAll(new Panel("Сводка", summaryBox),
-                new Panel("Последние " + GRAPH_TESTS + " тестов", graphTabs, graph),
-                new Panel("Тесты · последние " + ROWS, tableBox),
-                new Panel("Мониторинг · последние 5", monitorBox));
+        getChildren().addAll(new Panel(tr("Сводка"), summaryBox),
+                new Panel(tr("Последние {0} тестов", GRAPH_TESTS), graphTabs, graph),
+                new Panel(tr("Тесты · последние {0}", ROWS), tableBox),
+                new Panel(tr("Мониторинг · последние 5"), monitorBox));
     }
 
     void refresh() {
@@ -69,20 +71,20 @@ final class HistoryPane extends VBox {
     private void summary() {
         summaryBox.getChildren().clear();
         if (all.isEmpty()) {
-            summaryBox.getChildren().add(NetUi.label("Тестов пока не было. Запустите проверку на вкладке «Скорость».", "muted"));
+            summaryBox.getChildren().add(NetUi.label(tr("Тестов пока не было. Запустите проверку на вкладке «Скорость»."), "muted"));
             return;
         }
         NetStats.Summary s = NetStats.summarize(all, ZoneId.systemDefault());
         GridPane g = new GridPane();
         g.setHgap(18);
         g.setVgap(4);
-        g.addRow(0, NetUi.label("ТЕСТОВ", "muted"), NetUi.label(String.valueOf(s.all().count()), "summary-total"),
-                NetUi.label("В СРЕДНЕМ", "muted"), NetUi.label(group(s.all()), "summary-total"));
-        g.addRow(1, NetUi.label("ЛУЧШАЯ ↓", "muted"), NetUi.label(NetworkTool.mbps(s.bestDown()) + " Мбит/с", "summary-total"),
-                NetUi.label("ХУДШАЯ ↓", "muted"), NetUi.label(NetworkTool.mbps(s.worstDown()) + " Мбит/с", "summary-total"));
+        g.addRow(0, NetUi.label(tr("ТЕСТОВ"), "muted"), NetUi.label(String.valueOf(s.all().count()), "summary-total"),
+                NetUi.label(tr("В СРЕДНЕМ"), "muted"), NetUi.label(group(s.all()), "summary-total"));
+        g.addRow(1, NetUi.label(tr("ЛУЧШАЯ ↓"), "muted"), NetUi.label(tr("{0} Мбит/с", NetworkTool.mbps(s.bestDown())), "summary-total"),
+                NetUi.label(tr("ХУДШАЯ ↓"), "muted"), NetUi.label(tr("{0} Мбит/с", NetworkTool.mbps(s.worstDown())), "summary-total"));
         summaryBox.getChildren().add(g);
 
-        GridPane parts = NetUi.grid("", "ТЕСТОВ", "↓ МБИТ/С", "↑ МБИТ/С", "ПИНГ");
+        GridPane parts = NetUi.grid("", tr("ТЕСТОВ"), tr("↓ МБИТ/С"), tr("↑ МБИТ/С"), tr("ПИНГ"));
         int y = 1;
         for (var e : s.byDayPart().entrySet()) {
             if (e.getValue().count() == 0) continue;
@@ -99,12 +101,12 @@ final class HistoryPane extends VBox {
         }
         summaryBox.getChildren().addAll(NetUi.divider(), parts);
         summaryBox.getChildren().add(NetUi.text(s.conclusion() != null ? s.conclusion()
-                : "Сделайте несколько тестов в разное время суток — здесь появится, когда интернет быстрее.",
+                : tr("Сделайте несколько тестов в разное время суток — здесь появится, когда интернет быстрее."),
                 s.conclusion() != null ? "summary-total" : "muted"));
     }
 
     private static String group(NetStats.Group g) {
-        return "↓ " + NetworkTool.mbps(g.downMbps()) + " · ↑ " + NetworkTool.mbps(g.upMbps()) + " Мбит/с · пинг " + NetUi.ms(g.pingMs());
+        return tr("↓ {0} · ↑ {1} Мбит/с · пинг {2}", NetworkTool.mbps(g.downMbps()), NetworkTool.mbps(g.upMbps()), NetUi.ms(g.pingMs()));
     }
 
     private void drawGraph() {
@@ -115,17 +117,17 @@ final class HistoryPane extends VBox {
             Double v = f.apply(last.get(i));
             if (v != null) pts.add(new double[]{i, v});
         }
-        graph.show(pts, Math.max(1, last.size() - 1), pingTab.isSelected() ? "ms" : "Мбит/с");
+        graph.show(pts, Math.max(1, last.size() - 1), pingTab.isSelected() ? "ms" : tr("Мбит/с"));
         graph.setXLabels(last.isEmpty() ? "" : NetworkTool.when(last.get(0)), last.isEmpty() ? "" : NetworkTool.when(last.get(last.size() - 1)));
     }
 
     private void table() {
         tableBox.getChildren().clear();
         if (all.isEmpty()) {
-            tableBox.getChildren().add(NetUi.label("Тестов пока не было.", "muted"));
+            tableBox.getChildren().add(NetUi.label(tr("Тестов пока не было."), "muted"));
             return;
         }
-        GridPane g = NetUi.grid("КОГДА", "↓ МБИТ/С", "Δ", "↑ МБИТ/С", "Δ", "ПИНГ", "Δ", "ПОТЕРИ", "СЕТЬ", "СЕРВЕР");
+        GridPane g = NetUi.grid(tr("КОГДА"), tr("↓ МБИТ/С"), "Δ", tr("↑ МБИТ/С"), "Δ", tr("ПИНГ"), "Δ", tr("ПОТЕРИ"), tr("СЕТЬ"), tr("СЕРВЕР"));
         int y = 1;
         for (int i = all.size() - 1; i >= 0 && y <= ROWS; i--, y++) {
             NetResult r = all.get(i);
@@ -139,8 +141,7 @@ final class HistoryPane extends VBox {
                     NetUi.label(r.connection().isEmpty() ? "—" : r.connection(), "muted"),
                     NetUi.label(r.place() == null ? "—" : r.place().city() != null ? r.place().city() : r.place().colo(), "muted"));
         }
-        tableBox.getChildren().addAll(NetUi.text("Δ — изменение к предыдущему тесту. Сравнивайте до и после смены роутера, "
-                + "тарифа или места в квартире.", "muted"), g);
+        tableBox.getChildren().addAll(NetUi.text(tr("Δ — изменение к предыдущему тесту. Сравнивайте до и после смены роутера, тарифа или места в квартире."), "muted"), g);
     }
 
     /** Bigger is better for speed: a gain is bright, a loss of more than 10% is marked. */
@@ -159,17 +160,17 @@ final class HistoryPane extends VBox {
         monitorBox.getChildren().clear();
         List<ConnectionMonitor.Result> list = history.monitors();
         if (list.isEmpty()) {
-            monitorBox.getChildren().add(NetUi.label("Мониторинга ещё не было. Он на вкладке «Мониторинг».", "muted"));
+            monitorBox.getChildren().add(NetUi.label(tr("Мониторинга ещё не было. Он на вкладке «Мониторинг»."), "muted"));
             return;
         }
-        GridPane g = NetUi.grid("КОГДА", "ДЛИТ.", "ПИНГ", "ПОТЕРИ", "СКАЧКИ", "ОБРЫВЫ", "ИТОГ");
+        GridPane g = NetUi.grid(tr("КОГДА"), tr("ДЛИТ."), tr("ПИНГ"), tr("ПОТЕРИ"), tr("СКАЧКИ"), tr("ОБРЫВЫ"), tr("ИТОГ"));
         int y = 1;
         for (ConnectionMonitor.Result r : list.subList(0, Math.min(5, list.size()))) {
             g.addRow(y++, NetUi.label(NetworkTool.WHEN.format(Instant.parse(r.time()).atZone(ZoneId.systemDefault())), "secondary"),
                     NetUi.label(NetUi.duration(r.durationSec()), "secondary"), NetUi.label(NetUi.ms(r.medianMs()), "secondary"),
                     NetUi.label(SpeedPane.fmtPct(Math.round(r.lossPct() * 10) / 10.0), "secondary"),
                     NetUi.label(String.valueOf(r.spikes()), "secondary"),
-                    NetUi.label(r.outages().isEmpty() ? "0" : r.outages().size() + " (до " + Math.round(r.longestOutageSec()) + " с)",
+                    NetUi.label(r.outages().isEmpty() ? "0" : tr("{0} (до {1} с)", r.outages().size(), Math.round(r.longestOutageSec())),
                             r.outages().isEmpty() ? "secondary" : "rating-bad"),
                     NetUi.label(MonitorPane.verdict(r), "muted"));
         }

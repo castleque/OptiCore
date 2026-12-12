@@ -22,6 +22,8 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import static com.winx.core.L.tr;
+
 /** What every pane of «Оптимизации» shares: the registry, the engine, the admin script, background work. */
 final class TweaksContext {
 
@@ -69,7 +71,7 @@ final class TweaksContext {
         try {
             f = app.taskRunner().submit(name, false, job, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(owner.getScene().getWindow(), "Подождите", e.getMessage());
+            WinxDialog.info(owner.getScene().getWindow(), tr("Подождите"), e.getMessage());
             done.accept(null, e);
             return;
         }

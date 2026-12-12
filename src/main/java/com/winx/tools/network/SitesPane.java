@@ -27,16 +27,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** Sites tab: do popular sites open from here, and how fast. */
 final class SitesPane extends VBox {
 
     private final AppContext ctx;
     private final Consumer<Boolean> busyChanged;
     private final TextField custom = new TextField();
-    private final Button start = new Button("[ ПРОВЕРИТЬ САЙТЫ ]");
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button start = new Button(tr("[ ПРОВЕРИТЬ САЙТЫ ]"));
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Label status = NetUi.text("", "result-line");
-    private final GridPane grid = NetUi.grid("", "САЙТ", "ОТКРЫЛСЯ ЗА", "ИЗ НИХ DNS", "");
+    private final GridPane grid = NetUi.grid("", tr("САЙТ"), tr("ОТКРЫЛСЯ ЗА"), tr("ИЗ НИХ DNS"), "");
     private final Label summary = NetUi.text("", "summary-total");
     private final Map<String, Label[]> cells = new HashMap<>();
 
@@ -44,7 +46,7 @@ final class SitesPane extends VBox {
         super(14);
         this.ctx = ctx;
         this.busyChanged = busyChanged;
-        custom.setPromptText("свой сайт, например example.com");
+        custom.setPromptText(tr("свой сайт, например example.com"));
         custom.setPrefColumnCount(26);
         custom.setText(ctx.settings().network.customSite);
         start.getStyleClass().add("primary");
@@ -60,9 +62,8 @@ final class SitesPane extends VBox {
         summary.visibleProperty().bind(summary.managedProperty());
         HBox row = new HBox(10, start, stop, custom);
         row.setAlignment(Pos.CENTER_LEFT);
-        getChildren().addAll(NetUi.notice("[ i ]  Проверяет, открываются ли популярные сайты и сколько ждать ответа. "
-                + "Это проверка доступности, а не скорости видео: сайт может открываться, а видео — тормозить."),
-                row, status, new Panel("Сайты", grid, summary));
+        getChildren().addAll(NetUi.notice(tr("[ i ]  Проверяет, открываются ли популярные сайты и сколько ждать ответа. Это проверка доступности, а не скорости видео: сайт может открываться, а видео — тормозить.")),
+                row, status, new Panel(tr("Сайты"), grid, summary));
         fill(services());
     }
 
@@ -91,7 +92,7 @@ final class SitesPane extends VBox {
     private void run() {
         String text = custom.getText() == null ? "" : custom.getText().strip();
         if (!text.isEmpty() && ServiceCheck.custom(text) == null) {
-            status.setText("[ ERR ] «" + text + "» — не похоже на адрес сайта.");
+            status.setText(tr("[ ERR ] «{0}» — не похоже на адрес сайта.", text));
             return;
         }
         ctx.settings().network.customSite = text;
@@ -99,16 +100,16 @@ final class SitesPane extends VBox {
         List<ServiceCheck.Service> list = services();
         CompletableFuture<List<ServiceCheck.Row>> f;
         try {
-            f = ctx.taskRunner().submit("Проверка сайтов", false,
+            f = ctx.taskRunner().submit(tr("Проверка сайтов"), false,
                     (listener, token) -> ServiceCheck.run(list, token, r -> Platform.runLater(() -> showRow(r))),
                     ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(window(), "Подождите", e.getMessage());
+            WinxDialog.info(window(), tr("Подождите"), e.getMessage());
             return;
         }
         fill(list);
         summary.setText("");
-        status.setText("[ .. ] Проверяю " + list.size() + " сайтов…");
+        status.setText(tr("[ .. ] Проверяю {0} сайтов…", list.size()));
         setBusy(true);
         f.whenComplete((rows, err) -> Platform.runLater(() -> {
             setBusy(false);
@@ -118,10 +119,10 @@ final class SitesPane extends VBox {
                 return;
             }
             Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
-            if (cause instanceof CancellationException) status.setText("[ -- ] Проверка остановлена.");
+            if (cause instanceof CancellationException) status.setText(tr("[ -- ] Проверка остановлена."));
             else {
                 AppLog.error("Site check failed", cause);
-                status.setText("[ ERR ] Проверка не удалась: " + cause.getMessage());
+                status.setText(tr("[ ERR ] Проверка не удалась: {0}", cause.getMessage()));
             }
         }));
     }
@@ -145,18 +146,17 @@ final class SitesPane extends VBox {
         List<String> failed = rows.stream().filter(r -> r.state() == ServiceCheck.State.FAIL).map(r -> r.service().name()).toList();
         long slow = rows.stream().filter(r -> r.state() == ServiceCheck.State.SLOW).count();
         int open = rows.size() - failed.size();
-        if (open == 0) return "Не открылся ни один сайт — похоже, интернета нет. Запустите «Где проблема».";
-        String s = "Открываются " + open + " из " + rows.size() + ".";
+        if (open == 0) return tr("Не открылся ни один сайт — похоже, интернета нет. Запустите «Где проблема».");
+        String s = tr("Открываются {0} из {1}.", open, rows.size());
         if (!failed.isEmpty()) {
-            s += " Не открываются: " + String.join(", ", failed) + ". Если у других они работают — попробуйте другой DNS "
-                    + "(вкладка «DNS») или очистите кэш DNS («Где проблема» → «Быстрые исправления»).";
+            s += tr(" Не открываются: {0}. Если у других они работают — попробуйте другой DNS (вкладка «DNS») или очистите кэш DNS («Где проблема» → «Быстрые исправления»).", String.join(", ", failed));
         }
-        if (slow > 0) s += " Медленно (дольше " + ServiceCheck.SLOW_MS / 1000 + " с): " + slow + ".";
+        if (slow > 0) s += tr(" Медленно (дольше {0} с): {1}.", ServiceCheck.SLOW_MS / 1000, slow);
         return s;
     }
 
     private static String seconds(double ms) {
-        return ms < 1000 ? Math.round(ms) + " ms" : String.format(java.util.Locale.ROOT, "%.1f с", ms / 1000).replace('.', ',');
+        return ms < 1000 ? Math.round(ms) + " ms" : String.format(java.util.Locale.ROOT, tr("%.1f с"), ms / 1000).replace('.', com.winx.core.L.decimalPoint());
     }
 
     private void setBusy(boolean b) {

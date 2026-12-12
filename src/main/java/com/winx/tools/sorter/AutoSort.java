@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /**
  * One sort with no window, started by the scheduled task ({@code OptiCore.exe --auto-sort}).
  * Uses the same folder, rules and options as the Sorter screen, writes the same undo
@@ -66,7 +68,7 @@ public final class AutoSort {
             // mark it, so the Sorter screen can say "sorted automatically"
             SortJournal.load(r.journal()).markAuto().save(r.journal());
         }
-        String line = String.format(Locale.ROOT, "Автосортировка: перемещено %d %s (%s) · пропущено %d · ошибок %d · %s",
+        String line = String.format(Locale.ROOT, tr("Автосортировка: перемещено %d %s (%s) · пропущено %d · ошибок %d · %s"),
                 r.moved(), SorterTool.files(r.moved()), Format.bytes(r.movedBytes()), r.skipped(), r.errors(), folder);
         AppLog.info(line);
         return r.moved() > 0 ? new Outcome(r.moved(), r.movedBytes(), line) : null;
@@ -75,7 +77,7 @@ public final class AutoSort {
     /** A Windows notification. Clicking it opens OptiCore on the Sorter screen, where it can be undone. */
     private static void notifyUser(Outcome o, Path folder) {
         com.winx.core.TrayNotice.show(
-                "Разложено " + o.moved() + " " + SorterTool.files(o.moved()) + " · " + Format.bytes(o.bytes()),
-                "Папка «" + folder.getFileName() + "». Нажмите, чтобы посмотреть или отменить.", "sorter");
+                tr("Разложено {0} {1} · {2}", o.moved(), SorterTool.files(o.moved()), Format.bytes(o.bytes())),
+                tr("Папка «{0}». Нажмите, чтобы посмотреть или отменить.", folder.getFileName()), "sorter");
     }
 }

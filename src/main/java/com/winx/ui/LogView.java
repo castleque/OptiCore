@@ -12,6 +12,8 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** Journal of everything WINX changed ({@code actions.log}). */
 public final class LogView extends VBox {
 
@@ -20,22 +22,22 @@ public final class LogView extends VBox {
     private final AppContext ctx;
     private final ListView<String> list = new ListView<>();
     private final StackPane body = new StackPane();
-    private final EmptyState empty = new EmptyState("log", "Журнал пуст. Здесь появится всё, что OptiCore изменит на компьютере.");
+    private final EmptyState empty = new EmptyState("log", tr("Журнал пуст. Здесь появится всё, что OptiCore изменит на компьютере."));
 
     public LogView(AppContext ctx) {
         super(16);
         this.ctx = ctx;
         getStyleClass().add("content");
 
-        Button refresh = new Button("[ ОБНОВИТЬ ]");
+        Button refresh = new Button(tr("[ ОБНОВИТЬ ]"));
         refresh.setOnAction(e -> refresh());
-        Button open = new Button("[ ОТКРЫТЬ ПАПКУ ДАННЫХ ]");
+        Button open = new Button(tr("[ ОТКРЫТЬ ПАПКУ ДАННЫХ ]"));
         open.setOnAction(e -> Desktop.openFolder(ctx.paths().dataDir()));
 
         list.setFocusTraversable(false);
         VBox.setVgrow(body, javafx.scene.layout.Priority.ALWAYS);
 
-        getChildren().addAll(new ViewHeader("Журнал", "Все действия OptiCore: что перемещено, удалено, измерено."),
+        getChildren().addAll(new ViewHeader(tr("Журнал"), tr("Все действия OptiCore: что перемещено, удалено, измерено.")),
                 new HBox(8, refresh, open), body);
 
         ctx.actionLog().addListener(line -> Platform.runLater(this::refresh));

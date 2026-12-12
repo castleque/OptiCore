@@ -6,6 +6,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Random;
 import java.util.zip.Deflater;
 
+import static com.winx.core.L.tr;
+
 /**
  * The four CPU jobs of SRS 7.2. Each worker owns its buffers (no sharing between threads) and
  * every {@link Worker#op()} returns a checksum: the same input must always give the same result,
@@ -29,7 +31,7 @@ public enum CpuTask {
         }
     },
 
-    PRIMES("Простые числа", "проходов/с", 1.0) {
+    PRIMES(tr("Простые числа"), tr("проходов/с"), 1.0) {
         static final int LIMIT = 5_000_000;
 
         @Override Worker newWorker() {
@@ -51,7 +53,7 @@ public enum CpuTask {
         }
     },
 
-    MATRIX("Матрицы 256×256", "GFLOPS", 2.0 * 256 * 256 * 256 / 1e9) {
+    MATRIX(tr("Матрицы 256×256"), "GFLOPS", 2.0 * 256 * 256 * 256 / 1e9) {
         static final int N = 256;
 
         @Override Worker newWorker() {
@@ -80,7 +82,7 @@ public enum CpuTask {
         }
     },
 
-    DEFLATE("Сжатие", "MB/s", 1.0) {
+    DEFLATE(tr("Сжатие"), "MB/s", 1.0) {
         @Override Worker newWorker() {
             byte[] input = text(1 << 20);
             byte[] out = new byte[input.length + 1024];
@@ -141,8 +143,8 @@ public enum CpuTask {
 
     /** Text-like bytes that compress about 3×, like real files. */
     static byte[] text(int size) {
-        String[] words = {"opticore ", "windows ", "benchmark ", "память ", "диск ", "процессор ", "the ", "and ",
-                "data ", "file ", "1024 ", "\n", "test ", "speed ", "очистка ", "сортировка "};
+        String[] words = {"opticore ", "windows ", "benchmark ", tr("память "), tr("диск "), tr("процессор "), "the ", "and ",
+                "data ", "file ", "1024 ", "\n", "test ", "speed ", tr("очистка "), tr("сортировка ")};
         Random r = new Random(3);
         byte[] out = new byte[size];
         int pos = 0;

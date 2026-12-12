@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /** Changes power settings and remembers in {@link UndoStore} how they were, so all of it can be put back. */
 public final class PowerControl {
 
@@ -122,7 +124,7 @@ public final class PowerControl {
     public List<String> restore() throws InterruptedException {
         List<String> failed = new ArrayList<>();
         String scheme = undo.original(SCHEME);
-        if (scheme != null && !activate(scheme)) failed.add("схема питания");
+        if (scheme != null && !activate(scheme)) failed.add(tr("схема питания"));
         for (Map.Entry<String, String> e : undo.all(USB).entrySet()) {
             boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(e.getKey()));
             if (!exists) undo.forget(USB + e.getKey()); // the plan is gone, and its settings with it
@@ -134,18 +136,18 @@ public final class PowerControl {
                 boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(e.getKey()));
                 String[] v = e.getValue().split(",");
                 if (!exists) undo.forget(prefix + e.getKey());
-                else if (!setTimeout(e.getKey(), t, Long.parseLong(v[0]), Long.parseLong(v[1]))) failed.add("время экрана и сна");
+                else if (!setTimeout(e.getKey(), t, Long.parseLong(v[0]), Long.parseLong(v[1]))) failed.add(tr("время экрана и сна"));
             }
         }
         for (String added : undo.all(ADDED).keySet()) {
             boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(added));
             if (!exists || api.delete(added)) undo.forget(ADDED + added);
-            else failed.add("добавленная схема");
+            else failed.add(tr("добавленная схема"));
         }
         String mode = undo.original(MODE);
-        if (mode != null && !setMode(Power.Mode.valueOf(mode))) failed.add("режим питания");
+        if (mode != null && !setMode(Power.Mode.valueOf(mode))) failed.add(tr("режим питания"));
         String hiber = undo.original(HIBERNATION);
-        if (hiber != null && setHibernation(Boolean.parseBoolean(hiber)) != 0) failed.add("гибернация");
+        if (hiber != null && setHibernation(Boolean.parseBoolean(hiber)) != 0) failed.add(tr("гибернация"));
         return failed;
     }
 

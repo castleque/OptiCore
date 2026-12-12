@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /** Windows optional components («Компоненты Windows»): old and risky ones off, ones old games need on. */
 public final class Features {
 
@@ -41,16 +43,14 @@ public final class Features {
     public enum State { ON, OFF, ABSENT }
 
     public static final List<Feature> KNOWN = List.of(
-            new Feature("SMB1Protocol", "SMB 1.0", "Старый протокол общих папок, через него распространялся вирус WannaCry. "
-                    + "Нужен только очень старым NAS и принтерам.", Advice.TURN_OFF),
-            new Feature("MicrosoftWindowsPowerShellV2Root", "Windows PowerShell 2.0", "Старая версия PowerShell без защиты от "
-                    + "вредоносных скриптов. Современный PowerShell 5.1 остаётся.", Advice.TURN_OFF),
-            new Feature("Internet-Explorer-Optional-amd64", "Internet Explorer 11", "Устаревший браузер (Windows 10).", Advice.TURN_OFF),
-            new Feature("FaxServicesClientPackage", "Факсы и сканирование Windows", "Отправка факсов через модем.", Advice.TURN_OFF),
-            new Feature("Printing-XPSServices-Features", "Службы XPS", "Печать в формат XPS, замену которому давно занял PDF.", Advice.TURN_OFF),
-            new Feature("WorkFolders-Client", "Рабочие папки", "Синхронизация с корпоративным сервером.", Advice.TURN_OFF),
-            new Feature("DirectPlay", "DirectPlay", "Нужен старым играм (примерно до 2008 года) для запуска и сетевой игры.", Advice.TURN_ON),
-            new Feature("NetFx3", ".NET Framework 3.5", "Нужен старым программам и играм. Windows скачает его — это займёт несколько минут.",
+            new Feature("SMB1Protocol", "SMB 1.0", tr("Старый протокол общих папок, через него распространялся вирус WannaCry. Нужен только очень старым NAS и принтерам."), Advice.TURN_OFF),
+            new Feature("MicrosoftWindowsPowerShellV2Root", "Windows PowerShell 2.0", tr("Старая версия PowerShell без защиты от вредоносных скриптов. Современный PowerShell 5.1 остаётся."), Advice.TURN_OFF),
+            new Feature("Internet-Explorer-Optional-amd64", "Internet Explorer 11", tr("Устаревший браузер (Windows 10)."), Advice.TURN_OFF),
+            new Feature("FaxServicesClientPackage", tr("Факсы и сканирование Windows"), tr("Отправка факсов через модем."), Advice.TURN_OFF),
+            new Feature("Printing-XPSServices-Features", tr("Службы XPS"), tr("Печать в формат XPS, замену которому давно занял PDF."), Advice.TURN_OFF),
+            new Feature("WorkFolders-Client", tr("Рабочие папки"), tr("Синхронизация с корпоративным сервером."), Advice.TURN_OFF),
+            new Feature("DirectPlay", "DirectPlay", tr("Нужен старым играм (примерно до 2008 года) для запуска и сетевой игры."), Advice.TURN_ON),
+            new Feature("NetFx3", ".NET Framework 3.5", tr("Нужен старым программам и играм. Windows скачает его — это займёт несколько минут."),
                     Advice.TURN_ON));
 
     private Features() {}

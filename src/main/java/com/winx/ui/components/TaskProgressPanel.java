@@ -11,6 +11,8 @@ import javafx.scene.layout.VBox;
 
 import java.time.Duration;
 
+import static com.winx.core.L.tr;
+
 /**
  * Large progress block shown while a long operation runs:
  * <pre>
@@ -27,10 +29,10 @@ public final class TaskProgressPanel extends VBox {
     private final SquareBar bar = new SquareBar();
     private final Label current = new Label();
     private final Label eta = new Label();
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
 
     private String verb = "";
-    private String stoppingText = "Останавливаю после текущего файла…";
+    private String stoppingText = tr("Останавливаю после текущего файла…");
     private int total;
     private long startedNs;
 
@@ -81,12 +83,12 @@ public final class TaskProgressPanel extends VBox {
             title.setText(verb + "…");
             percent.setText("");
         } else {
-            String count = total > 0 ? "  " + Math.min(total, Math.round(fraction * total)) + " из " + total : "";
+            String count = total > 0 ? tr("  {0} из {1}", Math.min(total, Math.round(fraction * total)), total) : "";
             title.setText(verb + "…" + count);
             percent.setText(Format.percent(fraction));
         }
         bar.setProgress(fraction);
-        current.setText(step == null || step.isBlank() ? " " : "Сейчас: " + step);
+        current.setText(step == null || step.isBlank() ? " " : tr("Сейчас: {0}", step));
         eta.setText(etaText(fraction));
     }
 
@@ -105,6 +107,6 @@ public final class TaskProgressPanel extends VBox {
         double elapsed = (System.nanoTime() - startedNs) / 1e9;
         if (fraction < 0.05 || fraction >= 1 || elapsed < 1) return " ";
         long left = Math.round(elapsed * (1 - fraction) / fraction);
-        return "Осталось примерно " + Format.duration(Duration.ofSeconds(Math.max(1, left)));
+        return tr("Осталось примерно {0}", Format.duration(Duration.ofSeconds(Math.max(1, left))));
     }
 }

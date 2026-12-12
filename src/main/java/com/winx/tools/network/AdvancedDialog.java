@@ -24,6 +24,8 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * «Расширенный запуск»: every knob of the internet test, with an [ i ] explanation on each row.
  * Returns true when the user pressed «Запустить»; the values are then written to {@code target}.
@@ -48,7 +50,7 @@ final class AdvancedDialog {
     }
 
     private boolean open(Window owner) {
-        Stage stage = Dialogs.stage(owner, "Расширенный запуск");
+        Stage stage = Dialogs.stage(owner, tr("Расширенный запуск"));
         copy(target, draft);
         grid.setHgap(14);
         grid.setVgap(7);
@@ -61,41 +63,33 @@ final class AdvancedDialog {
         info.setMinWidth(Region.USE_PREF_SIZE);
         grid.getColumnConstraints().addAll(name, control, info);
 
-        section("ПИНГ");
-        number("Замеров пинга", 5, 100, 1, () -> draft.pings, v -> draft.pings = v,
-                "Сколько маленьких запросов отправить. Пинг — медиана, джиттер — средняя разница между соседними замерами, "
-                        + "потери — запросы без ответа за 2 секунды. Больше замеров — точнее, но дольше.");
-        CheckBox bloat = toggle("Тест Bufferbloat", () -> draft.bufferbloat, v -> draft.bufferbloat = v,
-                "Пинг под нагрузкой: пока идёт загрузка, отдельное соединение продолжает пинговать. "
-                        + "Показывает, насколько интернет тормозит, когда кто-то что-то качает. Оценка от A до F. "
-                        + "Нужен включённый тест загрузки.");
+        section(tr("ПИНГ"));
+        number(tr("Замеров пинга"), 5, 100, 1, () -> draft.pings, v -> draft.pings = v,
+                tr("Сколько маленьких запросов отправить. Пинг — медиана, джиттер — средняя разница между соседними замерами, потери — запросы без ответа за 2 секунды. Больше замеров — точнее, но дольше."));
+        CheckBox bloat = toggle(tr("Тест Bufferbloat"), () -> draft.bufferbloat, v -> draft.bufferbloat = v,
+                tr("Пинг под нагрузкой: пока идёт загрузка, отдельное соединение продолжает пинговать. Показывает, насколько интернет тормозит, когда кто-то что-то качает. Оценка от A до F. Нужен включённый тест загрузки."));
 
-        section("ИГРОВОЙ ТЕСТ");
-        CheckBox game = toggle("Имитация игры", () -> draft.game, v -> draft.game = v,
-                "Отправляет небольшие пакеты с постоянной частотой, как онлайн-игра. Показывает задержку, её разброс, "
-                        + "опоздавшие (на 50 мс медленнее обычного — заметный рывок в игре) и потерянные пакеты "
-                        + "(нет ответа за 2 секунды). По нему ставится оценка «Игры онлайн».");
-        Spinner<Integer> tick = number("Частота тиков (Гц)", 1, 128, 1, () -> draft.tickRate, v -> draft.tickRate = v,
-                "Сколько пакетов в секунду. 64 — как в CS2 и Valorant, 20–30 — как во многих MMO и battle royale, "
-                        + "128 — соревновательные серверы.");
-        CheckBox random = toggle("Случайный размер пакетов", () -> draft.randomSize, v -> draft.randomSize = v,
-                "Размер каждого пакета случайный — от половины до полутора заданного. В играх пакеты разного размера: "
-                        + "так тест ближе к настоящей игре.");
-        Spinner<Integer> size = number("Размер пакета (байт)", 0, 65536, 100, () -> draft.packetBytes, v -> draft.packetBytes = v,
-                "Сколько байт приходит в ответ на каждый пакет. Обычный игровой пакет — 100–1200 байт.");
-        Spinner<Integer> gameSec = number("Длительность (с)", 3, 60, 1, () -> draft.gameSeconds, v -> draft.gameSeconds = v,
-                "Сколько секунд слать пакеты. Первая секунда — разгон, она не считается.");
+        section(tr("ИГРОВОЙ ТЕСТ"));
+        CheckBox game = toggle(tr("Имитация игры"), () -> draft.game, v -> draft.game = v,
+                tr("Отправляет небольшие пакеты с постоянной частотой, как онлайн-игра. Показывает задержку, её разброс, опоздавшие (на 50 мс медленнее обычного — заметный рывок в игре) и потерянные пакеты (нет ответа за 2 секунды). По нему ставится оценка «Игры онлайн»."));
+        Spinner<Integer> tick = number(tr("Частота тиков (Гц)"), 1, 128, 1, () -> draft.tickRate, v -> draft.tickRate = v,
+                tr("Сколько пакетов в секунду. 64 — как в CS2 и Valorant, 20–30 — как во многих MMO и battle royale, 128 — соревновательные серверы."));
+        CheckBox random = toggle(tr("Случайный размер пакетов"), () -> draft.randomSize, v -> draft.randomSize = v,
+                tr("Размер каждого пакета случайный — от половины до полутора заданного. В играх пакеты разного размера: так тест ближе к настоящей игре."));
+        Spinner<Integer> size = number(tr("Размер пакета (байт)"), 0, 65536, 100, () -> draft.packetBytes, v -> draft.packetBytes = v,
+                tr("Сколько байт приходит в ответ на каждый пакет. Обычный игровой пакет — 100–1200 байт."));
+        Spinner<Integer> gameSec = number(tr("Длительность (с)"), 3, 60, 1, () -> draft.gameSeconds, v -> draft.gameSeconds = v,
+                tr("Сколько секунд слать пакеты. Первая секунда — разгон, она не считается."));
 
-        section("СКОРОСТЬ");
-        CheckBox down = toggle("Тест загрузки", () -> draft.download, v -> draft.download = v,
-                "Скачивание с сервера теста. Без него не будет оценок «Видеозвонки» и «Стриминг 4K» и теста Bufferbloat.");
-        CheckBox up = toggle("Тест отдачи", () -> draft.upload, v -> draft.upload = v,
-                "Отправка на сервер теста. Без него не будет оценок «Видеозвонки» и «Стрим (отдача)».");
-        Spinner<Integer> streams = number("Потоков", 1, 16, 1, () -> draft.streams, v -> draft.streams = v,
-                "Сколько соединений качают одновременно. Один поток показывает скорость одной загрузки, "
-                        + "несколько — всю ширину канала. Обычно 4.");
-        Spinner<Integer> speedSec = number("Длительность каждого (с)", 5, 30, 1, () -> draft.speedSeconds, v -> draft.speedSeconds = v,
-                "Сколько секунд длится загрузка и столько же — отдача. Первые 2 секунды — разгон, они не считаются.");
+        section(tr("СКОРОСТЬ"));
+        CheckBox down = toggle(tr("Тест загрузки"), () -> draft.download, v -> draft.download = v,
+                tr("Скачивание с сервера теста. Без него не будет оценок «Видеозвонки» и «Стриминг 4K» и теста Bufferbloat."));
+        CheckBox up = toggle(tr("Тест отдачи"), () -> draft.upload, v -> draft.upload = v,
+                tr("Отправка на сервер теста. Без него не будет оценок «Видеозвонки» и «Стрим (отдача)»."));
+        Spinner<Integer> streams = number(tr("Потоков"), 1, 16, 1, () -> draft.streams, v -> draft.streams = v,
+                tr("Сколько соединений качают одновременно. Один поток показывает скорость одной загрузки, несколько — всю ширину канала. Обычно 4."));
+        Spinner<Integer> speedSec = number(tr("Длительность каждого (с)"), 5, 30, 1, () -> draft.speedSeconds, v -> draft.speedSeconds = v,
+                tr("Сколько секунд длится загрузка и столько же — отдача. Первые 2 секунды — разгон, они не считаются."));
 
         for (Node n : List.of(tick, random, size, gameSec)) n.disableProperty().bind(game.selectedProperty().not());
         for (Node n : List.of(streams, speedSec)) {
@@ -106,20 +100,19 @@ final class AdvancedDialog {
 
         estimate.getStyleClass().addAll("muted", "small");
         estimate.setWrapText(true);
-        Label note = Dialogs.hint("MTU и UDP здесь не настраиваются: тест идёт через веб-сервер Cloudflare, "
-                + "а там пакеты режет сама сеть. Потери считаются по пакетам без ответа.");
+        Label note = Dialogs.hint(tr("MTU и UDP здесь не настраиваются: тест идёт через веб-сервер Cloudflare, а там пакеты режет сама сеть. Потери считаются по пакетам без ответа."));
         note.setMinHeight(Region.USE_PREF_SIZE);
         estimate.setMinHeight(Region.USE_PREF_SIZE);
 
-        Button defaults = new Button("[ ПО УМОЛЧАНИЮ ]");
+        Button defaults = new Button(tr("[ ПО УМОЛЧАНИЮ ]"));
         defaults.setOnAction(e -> {
             copy(new Settings.NetworkAdvanced(), draft);
             resets.forEach(Runnable::run);
             refreshEstimate();
         });
-        Button back = new Button("[ НАЗАД ]");
+        Button back = new Button(tr("[ НАЗАД ]"));
         back.setOnAction(e -> stage.close());
-        Button run = new Button("[ ЗАПУСТИТЬ ]");
+        Button run = new Button(tr("[ ЗАПУСТИТЬ ]"));
         run.getStyleClass().add("primary");
         run.setDefaultButton(true);
         run.setOnAction(e -> {
@@ -136,7 +129,7 @@ final class AdvancedDialog {
 
         resets.forEach(Runnable::run);
         refreshEstimate();
-        VBox root = new VBox(12, Dialogs.title("РАСШИРЕННЫЙ ЗАПУСК"), grid, estimate, note, actions);
+        VBox root = new VBox(12, Dialogs.title(tr("РАСШИРЕННЫЙ ЗАПУСК")), grid, estimate, note, actions);
         Dialogs.showAndWait(stage, owner, root, 560);
         return started;
     }
@@ -211,8 +204,8 @@ final class AdvancedDialog {
         if (draft.game) sec += 1 + draft.gameSeconds + 1;
         if (draft.download) sec += draft.speedSeconds + 1;
         if (draft.upload) sec += draft.speedSeconds + 1;
-        String packets = draft.game ? " · игровой тест — " + draft.tickRate * draft.gameSeconds + " пакетов" : "";
-        estimate.setText("Тест займёт около " + sec + " с" + packets + ".");
+        String packets = draft.game ? tr(" · игровой тест — {0} пакетов", draft.tickRate * draft.gameSeconds) : "";
+        estimate.setText(tr("Тест займёт около {0} с{1}.", sec, packets));
     }
 
     static void copy(Settings.NetworkAdvanced from, Settings.NetworkAdvanced to) {

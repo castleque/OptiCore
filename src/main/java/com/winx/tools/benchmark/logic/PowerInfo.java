@@ -13,6 +13,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.winx.core.L.tr;
+
 /**
  * Windows power settings that cut benchmark scores: the power plan, the Windows 11 power mode
  * (the slider "best efficiency … best performance") and battery saver.
@@ -24,7 +26,7 @@ import java.util.regex.Pattern;
 public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batterySaver) {
 
     public enum Mode {
-        EFFICIENCY("экономия энергии"), BALANCED("сбалансированный"), PERFORMANCE("производительность");
+        EFFICIENCY(tr("экономия энергии")), BALANCED(tr("сбалансированный")), PERFORMANCE(tr("производительность"));
 
         private final String label;
 
@@ -46,17 +48,16 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
 
     /** A sentence for the screen when the settings slow the test down; null when they do not. */
     public String warning() {
-        if (batterySaver) return "Включена экономия заряда — процессор ограничен, баллы будут заметно ниже. Выключите её на время теста.";
-        if (saverPlan) return "Схема питания «Экономия энергии» ограничивает процессор — баллы будут ниже. Для теста выберите «Сбалансированная» или «Высокая производительность».";
-        if (mode == Mode.EFFICIENCY) return "Режим питания Windows стоит на максимальной экономии энергии — процессор ограничен, баллы будут ниже. "
-                + "Поставьте сбалансированный или производительный: Параметры → Система → Питание → Режим питания.";
+        if (batterySaver) return tr("Включена экономия заряда — процессор ограничен, баллы будут заметно ниже. Выключите её на время теста.");
+        if (saverPlan) return tr("Схема питания «Экономия энергии» ограничивает процессор — баллы будут ниже. Для теста выберите «Сбалансированная» или «Высокая производительность».");
+        if (mode == Mode.EFFICIENCY) return tr("Режим питания Windows стоит на максимальной экономии энергии — процессор ограничен, баллы будут ниже. Поставьте сбалансированный или производительный: Параметры → Система → Питание → Режим питания.");
         return null;
     }
 
     /** One line for the screen and the report. */
     public String label() {
-        String p = plan == null ? "схема неизвестна" : "схема «" + plan + "»";
-        return p + (mode == null ? "" : ", режим «" + mode.label() + "»") + (batterySaver ? ", экономия заряда" : "");
+        String p = plan == null ? tr("схема неизвестна") : tr("схема «{0}»", plan);
+        return p + (mode == null ? "" : tr(", режим «{0}»", mode.label())) + (batterySaver ? tr(", экономия заряда") : "");
     }
 
     public static PowerInfo read() {
@@ -93,11 +94,11 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
     static String planName(String guid, String windowsName) {
         if (guid == null) return null;
         return switch (guid) {
-            case SAVER_PLAN -> "Экономия энергии";
-            case BALANCED_PLAN -> "Сбалансированная";
-            case HIGH_PLAN -> "Высокая производительность";
-            case ULTIMATE_PLAN -> "Максимальная производительность";
-            default -> windowsName == null || windowsName.isBlank() ? "своя" : windowsName;
+            case SAVER_PLAN -> tr("Экономия энергии");
+            case BALANCED_PLAN -> tr("Сбалансированная");
+            case HIGH_PLAN -> tr("Высокая производительность");
+            case ULTIMATE_PLAN -> tr("Максимальная производительность");
+            default -> windowsName == null || windowsName.isBlank() ? tr("своя") : windowsName;
         };
     }
 

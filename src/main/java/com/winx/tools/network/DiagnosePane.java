@@ -29,17 +29,19 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** "Where is the problem" tab: the chain computer → Wi-Fi → router → internet → DNS, a verdict and quick fixes. */
 final class DiagnosePane extends VBox {
 
     private final AppContext ctx;
     private final Consumer<Boolean> busyChanged;
-    private final Button start = new Button("[ НАЙТИ ПРОБЛЕМУ ]");
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button start = new Button(tr("[ НАЙТИ ПРОБЛЕМУ ]"));
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Label status = NetUi.text("", "result-line");
     private final VBox result = new VBox(14);
-    private final Button flush = new Button("[ ОЧИСТИТЬ КЭШ DNS ]");
-    private final Button reset = new Button("[ СБРОСИТЬ СЕТЬ WINDOWS ]");
+    private final Button flush = new Button(tr("[ ОЧИСТИТЬ КЭШ DNS ]"));
+    private final Button reset = new Button(tr("[ СБРОСИТЬ СЕТЬ WINDOWS ]"));
     private final Label fixStatus = NetUi.text("", "result-line");
 
     DiagnosePane(AppContext ctx, Consumer<Boolean> busyChanged) {
@@ -58,8 +60,7 @@ final class DiagnosePane extends VBox {
             l.managedProperty().bind(l.textProperty().isNotEmpty());
             l.visibleProperty().bind(l.managedProperty());
         }
-        getChildren().addAll(NetUi.notice("[ i ]  Проверяет по очереди Wi-Fi, роутер, интернет и DNS и говорит, где тормозит. "
-                + "Занимает 5–10 секунд и почти не тратит трафик."), row, status, result, fixesPanel());
+        getChildren().addAll(NetUi.notice(tr("[ i ]  Проверяет по очереди Wi-Fi, роутер, интернет и DNS и говорит, где тормозит. Занимает 5–10 секунд и почти не тратит трафик.")), row, status, result, fixesPanel());
     }
 
     private Panel fixesPanel() {
@@ -68,23 +69,21 @@ final class DiagnosePane extends VBox {
         GridPane g = new GridPane();
         g.setHgap(14);
         g.setVgap(8);
-        g.addRow(0, flush, NetUi.text("Если какой-то сайт перестал открываться или открывается старая версия. "
-                + "Безопасно, права администратора не нужны.", "muted"));
-        g.addRow(1, reset, NetUi.text("Если интернета нет, хотя роутер работает, или после VPN и «ускорителей». "
-                + "Возвращает настройки Winsock и TCP/IP к стандартным. Нужны права администратора и перезагрузка.", "muted"));
-        return new Panel("Быстрые исправления", g, fixStatus);
+        g.addRow(0, flush, NetUi.text(tr("Если какой-то сайт перестал открываться или открывается старая версия. Безопасно, права администратора не нужны."), "muted"));
+        g.addRow(1, reset, NetUi.text(tr("Если интернета нет, хотя роутер работает, или после VPN и «ускорителей». Возвращает настройки Winsock и TCP/IP к стандартным. Нужны права администратора и перезагрузка."), "muted"));
+        return new Panel(tr("Быстрые исправления"), g, fixStatus);
     }
 
     private void run() {
         String server = ctx.settings().network.server;
         CompletableFuture<NetDiagnose.Check> f;
         try {
-            f = ctx.taskRunner().submit("Поиск проблемы", false,
+            f = ctx.taskRunner().submit(tr("Поиск проблемы"), false,
                     (listener, token) -> NetDiagnose.run(server, token,
-                            step -> Platform.runLater(() -> status.setText("[ .. ] Проверяю: " + step + "…"))),
+                            step -> Platform.runLater(() -> status.setText(tr("[ .. ] Проверяю: {0}…", step)))),
                     ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(window(), "Подождите", e.getMessage());
+            WinxDialog.info(window(), tr("Подождите"), e.getMessage());
             return;
         }
         setBusy(true);
@@ -94,15 +93,15 @@ final class DiagnosePane extends VBox {
             if (err == null) {
                 status.setText("");
                 show(c);
-                ctx.actionLog().append("network", "Поиск проблемы: " + c.verdict().where().title());
+                ctx.actionLog().append("network", tr("Поиск проблемы: {0}", c.verdict().where().title()));
                 return;
             }
             Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
             if (cause instanceof CancellationException) {
-                status.setText("[ -- ] Проверка остановлена.");
+                status.setText(tr("[ -- ] Проверка остановлена."));
             } else {
                 AppLog.error("Diagnosis failed", cause);
-                status.setText("[ ERR ] Проверка не удалась: " + cause.getMessage());
+                status.setText(tr("[ ERR ] Проверка не удалась: {0}", cause.getMessage()));
             }
         }));
     }
@@ -124,41 +123,35 @@ final class DiagnosePane extends VBox {
         int row = 0;
         WifiInfo w = c.wifi();
         if (w != null) {
-            chain.addRow(row++, NetUi.mark(!w.weak()), NetUi.label("WI-FI", "secondary"), NetUi.text("«" + w.ssid() + "» · сигнал "
-                    + w.signalPct() + "%" + (w.rssi() == null ? "" : " (" + w.rssi() + " dBm)")
-                    + (w.bandLabel() == null ? "" : " · " + w.bandLabel()) + (w.channel() == null ? "" : " · канал " + w.channel())
-                    + (w.radio() == null ? "" : " · " + w.radio())
-                    + (w.rxMbps() == null ? "" : " · связь с роутером " + Math.round(w.rxMbps()) + " Мбит/с"), "summary-total"));
+            chain.addRow(row++, NetUi.mark(!w.weak()), NetUi.label("WI-FI", "secondary"), NetUi.text(tr("«{0}» · сигнал {1}%{2}{3}{4}{5}{6}", w.ssid(), w.signalPct(), w.rssi() == null ? "" : " (" + w.rssi() + " dBm)", w.bandLabel() == null ? "" : " · " + w.bandLabel(), w.channel() == null ? "" : tr(" · канал {0}", w.channel()), w.radio() == null ? "" : " · " + w.radio(), w.rxMbps() == null ? "" : tr(" · связь с роутером {0} Мбит/с", Math.round(w.rxMbps()))), "summary-total"));
         } else {
-            chain.addRow(row++, NetUi.label("[ -- ]", "muted"), NetUi.label("СЕТЬ", "secondary"),
-                    NetUi.text("кабель или Windows не сообщает данные Wi-Fi", "muted"));
+            chain.addRow(row++, NetUi.label("[ -- ]", "muted"), NetUi.label(tr("СЕТЬ"), "secondary"),
+                    NetUi.text(tr("кабель или Windows не сообщает данные Wi-Fi"), "muted"));
         }
         LatencyTest.Result r = c.router();
         Boolean routerOk = c.gateway() == null ? null : r == null || r.failed() ? Boolean.FALSE
                 : r.medianMs() <= 15 && r.lossPct() < 2 && r.jitterMs() <= 10;
         chain.addRow(row++, c.gateway() != null && (r == null || r.failed()) ? NetUi.label("[ ?? ]", "muted") : NetUi.mark(routerOk),
-                NetUi.label("РОУТЕР", "secondary"), NetUi.text(c.gateway() == null ? "не найден — компьютер не подключён к сети"
-                        : r == null || r.failed() ? c.gateway() + " · не отвечает на пинг (многие роутеры так настроены)"
-                        : c.gateway() + " · " + NetUi.ms(r.medianMs()) + " · разброс " + NetUi.ms(r.jitterMs())
-                        + " · потери " + NetUi.pct(r.lossPct()), "summary-total"));
+                NetUi.label(tr("РОУТЕР"), "secondary"), NetUi.text(c.gateway() == null ? tr("не найден — компьютер не подключён к сети")
+                        : r == null || r.failed() ? tr("{0} · не отвечает на пинг (многие роутеры так настроены)", c.gateway())
+                        : tr("{0} · {1} · разброс {2} · потери {3}", c.gateway(), NetUi.ms(r.medianMs()), NetUi.ms(r.jitterMs()), NetUi.pct(r.lossPct())), "summary-total"));
         LatencyTest.Result n = c.net();
         Boolean netOk = n.failed() ? null : n.medianMs() <= 100 && n.lossPct() < 2 && n.jitterMs() <= 30;
-        chain.addRow(row++, NetUi.mark(netOk), NetUi.label("ИНТЕРНЕТ", "secondary"), NetUi.text(n.failed() ? "сервер теста не отвечает"
-                : NetUi.ms(n.medianMs()) + " · разброс " + NetUi.ms(n.jitterMs()) + " · потери " + NetUi.pct(n.lossPct())
-                + (c.place() == null ? "" : " · через " + c.place().fullLabel()), "summary-total"));
+        chain.addRow(row++, NetUi.mark(netOk), NetUi.label(tr("ИНТЕРНЕТ"), "secondary"), NetUi.text(n.failed() ? tr("сервер теста не отвечает")
+                : tr("{0} · разброс {1} · потери {2}{3}", NetUi.ms(n.medianMs()), NetUi.ms(n.jitterMs()), NetUi.pct(n.lossPct()), c.place() == null ? "" : tr(" · через {0}", c.place().fullLabel())), "summary-total"));
         Boolean dnsOk = c.dnsServer() == null || c.dnsMs() == null ? null : c.dnsMs() <= 300;
-        chain.addRow(row, NetUi.mark(dnsOk), NetUi.label("DNS", "secondary"), NetUi.text(c.dnsServer() == null ? "не найден"
-                : c.dnsServer() + " · " + (c.dnsMs() == null ? "не отвечает" : "ответ за " + NetUi.ms(c.dnsMs())), "summary-total"));
+        chain.addRow(row, NetUi.mark(dnsOk), NetUi.label("DNS", "secondary"), NetUi.text(c.dnsServer() == null ? tr("не найден")
+                : c.dnsServer() + " · " + (c.dnsMs() == null ? tr("не отвечает") : tr("ответ за {0}", NetUi.ms(c.dnsMs()))), "summary-total"));
 
         Label title = NetUi.label(v.where().title().toUpperCase(Locale.ROOT), "metric-big");
         VBox verdict = new VBox(6, title);
         for (String note : v.notes()) verdict.getChildren().add(NetUi.text(note, "secondary"));
         if (!v.advice().isEmpty()) {
-            verdict.getChildren().addAll(NetUi.divider(), NetUi.label("ЧТО СДЕЛАТЬ", "muted", "small"));
+            verdict.getChildren().addAll(NetUi.divider(), NetUi.label(tr("ЧТО СДЕЛАТЬ"), "muted", "small"));
             int i = 1;
             for (String a : v.advice()) verdict.getChildren().add(NetUi.text(i++ + ".  " + a, "summary-total"));
         }
-        result.getChildren().setAll(new Panel("Цепочка", chain), new Panel("Итог", verdict));
+        result.getChildren().setAll(new Panel(tr("Цепочка"), chain), new Panel(tr("Итог"), verdict));
     }
 
     // ================================================================== fixes
@@ -173,21 +166,19 @@ final class DiagnosePane extends VBox {
             }
         }).thenAccept(ok -> Platform.runLater(() -> {
             flush.setDisable(false);
-            fixStatus.setText(ok ? "[ OK ] Кэш DNS очищен." : "[ ERR ] Не удалось очистить кэш DNS.");
-            if (ok) ctx.actionLog().append("network", "Очищен кэш DNS");
+            fixStatus.setText(ok ? tr("[ OK ] Кэш DNS очищен.") : tr("[ ERR ] Не удалось очистить кэш DNS."));
+            if (ok) ctx.actionLog().append("network", tr("Очищен кэш DNS"));
         }));
     }
 
     private void resetNetwork() {
-        if (!WinxDialog.confirm(window(), "Сбросить сеть Windows?",
-                "Настройки Winsock и TCP/IP вернутся к стандартным, кэш DNS очистится. Это помогает, когда интернета нет "
-                        + "из-за испорченных настроек (VPN, «ускорители», вирусы).\n\nСтатические IP-адреса, если вы их задавали "
-                        + "вручную, придётся ввести снова. Windows попросит права администратора. После сброса нужно перезагрузить компьютер.",
-                "СБРОСИТЬ", true)) {
+        if (!WinxDialog.confirm(window(), tr("Сбросить сеть Windows?"),
+                tr("Настройки Winsock и TCP/IP вернутся к стандартным, кэш DNS очистится. Это помогает, когда интернета нет из-за испорченных настроек (VPN, «ускорители», вирусы).\n\nСтатические IP-адреса, если вы их задавали вручную, придётся ввести снова. Windows попросит права администратора. После сброса нужно перезагрузить компьютер."),
+                tr("СБРОСИТЬ"), true)) {
             return;
         }
         reset.setDisable(true);
-        fixStatus.setText("[ .. ] Сбрасываю… подтвердите запрос Windows.");
+        fixStatus.setText(tr("[ .. ] Сбрасываю… подтвердите запрос Windows."));
         CompletableFuture.supplyAsync(() -> {
             try {
                 return Elevated.run(NetFixes.resetCommand(), 60_000);
@@ -197,10 +188,10 @@ final class DiagnosePane extends VBox {
         }).thenAccept(code -> Platform.runLater(() -> {
             reset.setDisable(false);
             if (code == Elevated.DECLINED) {
-                fixStatus.setText("[ -- ] Сброс отменён: права администратора не получены.");
+                fixStatus.setText(tr("[ -- ] Сброс отменён: права администратора не получены."));
             } else {
-                fixStatus.setText("[ OK ] Сеть сброшена. Перезагрузите компьютер, чтобы изменения вступили в силу.");
-                ctx.actionLog().append("network", "Сброс сети Windows (Winsock, TCP/IP), код " + code);
+                fixStatus.setText(tr("[ OK ] Сеть сброшена. Перезагрузите компьютер, чтобы изменения вступили в силу."));
+                ctx.actionLog().append("network", tr("Сброс сети Windows (Winsock, TCP/IP), код {0}", code));
             }
         }));
     }

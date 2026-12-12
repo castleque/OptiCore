@@ -14,6 +14,8 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** Screen of the internet tool: speed test, diagnosis, DNS, monitor, sites and history in tabs. */
 final class NetworkView extends VBox {
 
@@ -31,8 +33,8 @@ final class NetworkView extends VBox {
         MonitorPane monitor = new MonitorPane(ctx, history, this::setBusy, historyPane::refresh);
         SitesPane sites = new SitesPane(ctx, this::setBusy);
 
-        tabs = List.of(new ToggleButton("[ СКОРОСТЬ ]"), new ToggleButton("[ ГДЕ ПРОБЛЕМА ]"), new ToggleButton("[ DNS ]"),
-                new ToggleButton("[ МОНИТОРИНГ ]"), new ToggleButton("[ САЙТЫ ]"), new ToggleButton("[ ИСТОРИЯ ]"));
+        tabs = List.of(new ToggleButton(tr("[ СКОРОСТЬ ]")), new ToggleButton(tr("[ ГДЕ ПРОБЛЕМА ]")), new ToggleButton("[ DNS ]"),
+                new ToggleButton(tr("[ МОНИТОРИНГ ]")), new ToggleButton(tr("[ САЙТЫ ]")), new ToggleButton(tr("[ ИСТОРИЯ ]")));
         panes = List.of(speed, diagnose, dns, monitor, sites, historyPane);
         ToggleGroup group = new ToggleGroup();
         for (ToggleButton b : tabs) {

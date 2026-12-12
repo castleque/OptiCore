@@ -10,6 +10,8 @@ import java.time.Duration;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongConsumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * Cloudflare Speed Test endpoints (SRS 6.3): {@code __down?bytes=N} and {@code POST __up}.
  * HTTP/1.1, one connection per instance. Nothing about the user is sent.
@@ -101,7 +103,7 @@ public final class CloudflareBackend implements SpeedTestBackend {
         long start = System.nanoTime();
         return client.sendAsync(req, HttpResponse.BodyHandlers.discarding()).thenApply(r -> {
             if (r.statusCode() / 100 != 2) throw new java.util.concurrent.CompletionException(
-                    new IOException("Сервер теста ответил кодом " + r.statusCode()));
+                    new IOException(tr("Сервер теста ответил кодом {0}", r.statusCode())));
             return System.nanoTime() - start;
         });
     }
@@ -117,6 +119,6 @@ public final class CloudflareBackend implements SpeedTestBackend {
     }
 
     private static void check(int status) throws IOException {
-        if (status / 100 != 2) throw new IOException("Сервер теста ответил кодом " + status);
+        if (status / 100 != 2) throw new IOException(tr("Сервер теста ответил кодом {0}", status));
     }
 }

@@ -9,6 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /**
  * Where a file was downloaded from. Browsers on Windows attach a small hidden stream
  * {@code file:Zone.Identifier} ("mark of the web") with the page and the file address.
@@ -17,7 +19,7 @@ import java.util.Locale;
 public final class DownloadSource {
 
     /** Folder name for files with no known site. */
-    public static final String UNKNOWN = "Без сайта";
+    public static final String UNKNOWN = tr("Без сайта");
 
     private static final int MAX_BYTES = 8192;
 

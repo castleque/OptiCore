@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+import static com.winx.core.L.tr;
+
 /** The "where is the problem" check: Wi-Fi, router, internet and DNS one after another, about 5 seconds. */
 public final class NetDiagnose {
 
@@ -39,7 +41,7 @@ public final class NetDiagnose {
         WifiInfo wifi = WifiInfo.read();
         t.throwIfCancelled();
         String gw = LocalNet.gateway();
-        l.step("роутер и интернет");
+        l.step(tr("роутер и интернет"));
         CompletableFuture<LatencyTest.Result> router = CompletableFuture.supplyAsync(() -> {
             try {
                 return LocalNet.pingRouter(gw, PINGS, 150, t);
@@ -71,11 +73,11 @@ public final class NetDiagnose {
         }
         Diagnosis.Verdict v = Diagnosis.judge(LocalLink.of(wifi, gw, r), net.medianMs(), net.jitterMs(), net.lossPct(), p);
         if (dnsServer != null && dnsMs == null && net.medianMs() != null) {
-            v = withExtra(v, "DNS-сервер " + dnsServer + " не отвечает — сайты могут не открываться, хотя интернет есть.",
-                    "Поставьте другой DNS на вкладке «DNS» (например, Cloudflare или Google).");
+            v = withExtra(v, tr("DNS-сервер {0} не отвечает — сайты могут не открываться, хотя интернет есть.", dnsServer),
+                    tr("Поставьте другой DNS на вкладке «DNS» (например, Cloudflare или Google)."));
         } else if (dnsMs != null && dnsMs > 300) {
-            v = withExtra(v, "DNS-сервер отвечает медленно (" + Math.round(dnsMs) + " ms) — сайты долго начинают открываться.",
-                    "Проверьте на вкладке «DNS», какой сервер быстрее.");
+            v = withExtra(v, tr("DNS-сервер отвечает медленно ({0} ms) — сайты долго начинают открываться.", Math.round(dnsMs)),
+                    tr("Проверьте на вкладке «DNS», какой сервер быстрее."));
         }
         return new Check(wifi, gw, r, net, dnsServer, dnsMs, p, v);
     }

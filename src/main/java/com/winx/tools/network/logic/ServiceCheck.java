@@ -20,6 +20,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * Does a site open from here and how fast: the name lookup, then one HTTPS request for the
  * headers only. Any answer from the site counts — this checks reachability, not video speed.
@@ -37,14 +39,14 @@ public final class ServiceCheck {
             new Service("Telegram", "https://web.telegram.org/"),
             new Service("WhatsApp", "https://web.whatsapp.com/"),
             new Service("Discord", "https://discord.com/"),
-            new Service("ВКонтакте", "https://vk.com/"),
-            new Service("Яндекс", "https://ya.ru/"),
+            new Service(tr("ВКонтакте"), "https://vk.com/"),
+            new Service(tr("Яндекс"), "https://ya.ru/"),
             new Service("Steam", "https://store.steampowered.com/"),
             new Service("Epic Games", "https://store.epicgames.com/"),
             new Service("Twitch", "https://www.twitch.tv/"),
             new Service("GitHub", "https://github.com/"),
             new Service("Microsoft", "https://www.microsoft.com/"),
-            new Service("Википедия", "https://ru.wikipedia.org/"),
+            new Service(tr("Википедия"), "https://ru.wikipedia.org/"),
             new Service("ChatGPT", "https://chatgpt.com/"));
 
     public enum State { OK, SLOW, FAIL }
@@ -114,7 +116,7 @@ public final class ServiceCheck {
             InetAddress.getAllByName(uri.getHost());
             dns = (System.nanoTime() - start) / 1e6;
         } catch (UnknownHostException e) {
-            return new Row(s, State.FAIL, null, null, "адрес не находится (DNS)");
+            return new Row(s, State.FAIL, null, null, tr("адрес не находится (DNS)"));
         }
         try {
             HttpRequest req = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(TIMEOUT_SEC))
@@ -122,20 +124,20 @@ public final class ServiceCheck {
             HttpResponse<Void> r = client.send(req, HttpResponse.BodyHandlers.discarding());
             double total = (System.nanoTime() - start) / 1e6;
             State st = total > SLOW_MS ? State.SLOW : State.OK;
-            return new Row(s, st, dns, total, st == State.SLOW ? "открывается медленно" : "открывается");
+            return new Row(s, st, dns, total, st == State.SLOW ? tr("открывается медленно") : tr("открывается"));
         } catch (HttpConnectTimeoutException e) {
-            return new Row(s, State.FAIL, dns, null, "не отвечает");
+            return new Row(s, State.FAIL, dns, null, tr("не отвечает"));
         } catch (HttpTimeoutException e) {
-            return new Row(s, State.FAIL, dns, null, "не ответил за " + TIMEOUT_SEC + " с");
+            return new Row(s, State.FAIL, dns, null, tr("не ответил за {0} с", TIMEOUT_SEC));
         } catch (ConnectException e) {
-            return new Row(s, State.FAIL, dns, null, "соединение отклонено");
+            return new Row(s, State.FAIL, dns, null, tr("соединение отклонено"));
         } catch (javax.net.ssl.SSLException e) {
-            return new Row(s, State.FAIL, dns, null, "защищённое соединение обрывается");
+            return new Row(s, State.FAIL, dns, null, tr("защищённое соединение обрывается"));
         } catch (IOException e) {
-            return new Row(s, State.FAIL, dns, null, "соединение обрывается");
+            return new Row(s, State.FAIL, dns, null, tr("соединение обрывается"));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return new Row(s, State.FAIL, dns, null, "остановлено");
+            return new Row(s, State.FAIL, dns, null, tr("остановлено"));
         }
     }
 }

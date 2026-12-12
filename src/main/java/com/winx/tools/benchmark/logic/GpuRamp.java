@@ -2,6 +2,8 @@ package com.winx.tools.benchmark.logic;
 
 import com.winx.core.AppLog;
 
+import static com.winx.core.L.tr;
+
 /**
  * The graphics test's plan: more and more 3D objects until the picture can no longer keep 60
  * frames a second (a 60 Hz screen shows no more). The result is the biggest scene that
@@ -76,7 +78,7 @@ public final class GpuRamp {
             Class<?> gp = Class.forName("com.sun.prism.GraphicsPipeline");
             Object pipeline = gp.getMethod("getPipeline").invoke(null);
             if (pipeline == null || !pipeline.getClass().getName().equals("com.sun.prism.d3d.D3DPipeline")) {
-                return pipeline == null ? null : "программная отрисовка или не DirectX (" + pipeline.getClass().getSimpleName() + ")";
+                return pipeline == null ? null : tr("программная отрисовка или не DirectX ({0})", pipeline.getClass().getSimpleName());
             }
             Class<?> screen = Class.forName("com.sun.glass.ui.Screen");
             Object main = screen.getMethod("getMainScreen").invoke(null);

@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * Programs that start with Windows, switched on and off exactly like the Task Manager «Автозагрузка»
  * tab does: the entry stays where it is, a flag in StartupApproved says whether it runs.
@@ -42,13 +44,13 @@ public final class Startup {
 
     public static List<Entry> list(Registry reg) {
         List<Entry> out = new ArrayList<>();
-        fromRun(reg, out, Hive.HKCU, RUN, "Run", "реестр, этот пользователь");
-        fromRun(reg, out, Hive.HKLM, RUN, "Run", "реестр, все пользователи");
-        fromRun(reg, out, Hive.HKLM, RUN32, "Run32", "реестр, все пользователи (32-бит)");
+        fromRun(reg, out, Hive.HKCU, RUN, "Run", tr("реестр, этот пользователь"));
+        fromRun(reg, out, Hive.HKLM, RUN, "Run", tr("реестр, все пользователи"));
+        fromRun(reg, out, Hive.HKLM, RUN32, "Run32", tr("реестр, все пользователи (32-бит)"));
         fromFolder(reg, out, Hive.HKCU, System.getenv().getOrDefault("APPDATA", "")
-                + "\\Microsoft\\Windows\\Start Menu\\Programs\\Startup", "папка «Автозагрузка»");
+                + "\\Microsoft\\Windows\\Start Menu\\Programs\\Startup", tr("папка «Автозагрузка»"));
         fromFolder(reg, out, Hive.HKLM, System.getenv().getOrDefault("ProgramData", "C:\\ProgramData")
-                + "\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp", "папка «Автозагрузка» всех пользователей");
+                + "\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp", tr("папка «Автозагрузка» всех пользователей"));
         return out;
     }
 

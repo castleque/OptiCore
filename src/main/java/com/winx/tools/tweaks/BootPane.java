@@ -14,20 +14,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.winx.core.L.tr;
+
 /** «Загрузка Windows»: the logo and the spinning dots of the boot screen. */
 final class BootPane extends VBox {
 
     private final TweaksContext tc;
-    private final Checklist<Boot.Item> list = new Checklist<>("ПРИМЕНИТЬ", this::apply);
-    private final Button read = Ui.button("УЗНАТЬ, КАК СЕЙЧАС", () -> run(Map.of()));
+    private final Checklist<Boot.Item> list = new Checklist<>(tr("ПРИМЕНИТЬ"), this::apply);
+    private final Button read = Ui.button(tr("УЗНАТЬ, КАК СЕЙЧАС"), () -> run(Map.of()));
     private final Label status = Ui.status();
 
     BootPane(TweaksContext tc) {
         this.tc = tc;
-        read.setTooltip(new javafx.scene.control.Tooltip("Настройки загрузчика Windows показывает только администратору, поэтому спросит права."));
+        read.setTooltip(new javafx.scene.control.Tooltip(tr("Настройки загрузчика Windows показывает только администратору, поэтому спросит права.")));
         read.managedProperty().bind(read.visibleProperty());
         if (tc.app.admin()) remember(Boot.read(tc.reg));
-        getChildren().add(new Panel("Загрузка Windows", list, read, status));
+        getChildren().add(new Panel(tr("Загрузка Windows"), list, read, status));
         refresh();
     }
 
@@ -48,9 +50,9 @@ final class BootPane extends VBox {
     private void refresh() {
         list.setItems(List.of(Boot.Item.values()), i -> Boolean.TRUE.equals(now(i)), Boot.Item::title, i -> {
             Boolean now = now(i);
-            FlowPane tags = new FlowPane(6, 4, Ui.badge(now == null ? "СЕЙЧАС: НЕИЗВЕСТНО" : now ? "СЕЙЧАС: ВКЛ" : "СЕЙЧАС: ВЫКЛ", null));
-            if (!tc.app.admin()) tags.getChildren().add(Ui.badge("ADMIN", "Windows спросит права администратора."));
-            tags.getChildren().add(Ui.badge("ПЕРЕЗАГРУЗКА", "Изменение заработает после перезагрузки."));
+            FlowPane tags = new FlowPane(6, 4, Ui.badge(now == null ? tr("СЕЙЧАС: НЕИЗВЕСТНО") : now ? tr("СЕЙЧАС: ВКЛ") : tr("СЕЙЧАС: ВЫКЛ"), null));
+            if (!tc.app.admin()) tags.getChildren().add(Ui.badge("ADMIN", tr("Windows спросит права администратора.")));
+            tags.getChildren().add(Ui.badge(tr("ПЕРЕЗАГРУЗКА"), tr("Изменение заработает после перезагрузки.")));
             return new VBox(4, tags, Ui.muted(i.about()));
         });
         boolean unknown = false;
@@ -61,17 +63,15 @@ final class BootPane extends VBox {
     private void apply(Map<Boot.Item, Boolean> wanted) {
         if (wanted.isEmpty()) return;
         String what = wanted.entrySet().stream().map(e -> (e.getValue() ? "+ " : "− ") + e.getKey().title()).collect(Collectors.joining("\n"));
-        if (!WinxDialog.confirm(getScene().getWindow(), "Загрузка Windows", what
-                + "\n\nМеняется только вид экрана загрузки. Снимите отметку и примените, чтобы вернуть обычный."
-                + (tc.app.admin() ? "" : " Windows спросит права администратора."), "Применить", false)) return;
+        if (!WinxDialog.confirm(getScene().getWindow(), tr("Загрузка Windows"), tr("{0}\n\nМеняется только вид экрана загрузки. Снимите отметку и примените, чтобы вернуть обычный.{1}", what, tc.app.admin() ? "" : tr(" Windows спросит права администратора.")), tr("Применить"), false)) return;
         run(new EnumMap<>(wanted));
     }
 
     private void run(Map<Boot.Item, Boolean> wanted) {
         list.setBusy(true);
         read.setDisable(true);
-        status.setText(wanted.isEmpty() ? "Читаю…" : "Применяю…");
-        tc.change(this, "Загрузка Windows", (l, t) -> Boot.apply(tc.admin, wanted), (r, err) -> {
+        status.setText(wanted.isEmpty() ? tr("Читаю…") : tr("Применяю…"));
+        tc.change(this, tr("Загрузка Windows"), (l, t) -> Boot.apply(tc.admin, wanted), (r, err) -> {
             read.setDisable(false);
             list.setBusy(false);
             if (r == null) {
@@ -81,12 +81,12 @@ final class BootPane extends VBox {
             remember(r.states());
             refresh();
             boolean done = !r.states().isEmpty() && wanted.entrySet().stream().allMatch(e -> e.getValue().equals(r.states().get(e.getKey())));
-            if (r.declined()) status.setText("[ -- ] Права администратора не даны — ничего не изменено.");
-            else if (!done) status.setText(wanted.isEmpty() ? "[ ERR ] Windows не показала настройки загрузчика." : "[ ERR ] Windows не изменила настройки загрузчика.");
+            if (r.declined()) status.setText(tr("[ -- ] Права администратора не даны — ничего не изменено."));
+            else if (!done) status.setText(wanted.isEmpty() ? tr("[ ERR ] Windows не показала настройки загрузчика.") : tr("[ ERR ] Windows не изменила настройки загрузчика."));
             else if (wanted.isEmpty()) status.setText("");
             else {
-                status.setText("[ OK ] Готово. Увидите при следующей перезагрузке.");
-                tc.log("Загрузка Windows: " + wanted.entrySet().stream().map(e -> (e.getValue() ? "+" : "−") + e.getKey().title()).collect(Collectors.joining(", ")));
+                status.setText(tr("[ OK ] Готово. Увидите при следующей перезагрузке."));
+                tc.log(tr("Загрузка Windows: {0}", wanted.entrySet().stream().map(e -> (e.getValue() ? "+" : "−") + e.getKey().title()).collect(Collectors.joining(", "))));
             }
         });
     }

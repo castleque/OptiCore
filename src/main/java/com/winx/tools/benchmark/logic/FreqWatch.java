@@ -3,6 +3,8 @@ package com.winx.tools.benchmark.logic;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * Watches the CPU clock while the CPU tests run. A clock that falls well below where it started
  * means the processor got hot or hit its power limit: the CPU points are then lower than the PC can do.
@@ -58,9 +60,7 @@ public final class FreqWatch implements AutoCloseable {
         tail.sort(null);
         double end = (tail.get(1) + tail.get(2)) / 2;
         if (start <= 0 || end >= start * (1 - DROP_PCT / 100)) return null;
-        return "Частота процессора упала с " + Math.round(start) + " до " + Math.round(end) + " MHz ("
-                + Math.round(100 * (end - start) / start) + "%): он перегрелся или упёрся в лимит мощности, баллы CPU занижены. "
-                + "Дайте компьютеру остыть, поставьте паузу «Остывание» или проверьте охлаждение на вкладке «Нагрузка».";
+        return tr("Частота процессора упала с {0} до {1} MHz ({2}%): он перегрелся или упёрся в лимит мощности, баллы CPU занижены. Дайте компьютеру остыть, поставьте паузу «Остывание» или проверьте охлаждение на вкладке «Нагрузка».", Math.round(start), Math.round(end), Math.round(100 * (end - start) / start));
     }
 
     /** Average load of the CPU over {@code ms} before the test: other programs at work. */

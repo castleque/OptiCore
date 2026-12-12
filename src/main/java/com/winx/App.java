@@ -19,6 +19,8 @@ import javafx.stage.Stage;
 
 import java.util.concurrent.CompletableFuture;
 
+import static com.winx.core.L.tr;
+
 /** JavaFX entry point. */
 public final class App extends Application {
 
@@ -109,9 +111,8 @@ public final class App extends Application {
     private static void installCrashHandler() {
         Thread.UncaughtExceptionHandler handler = (thread, error) -> {
             AppLog.error("Uncaught exception in " + thread.getName(), error);
-            Runnable show = () -> WinxDialog.info(null, "Что-то пошло не так",
-                    "[ ERR ] " + error.getClass().getSimpleName() + ": " + error.getMessage()
-                            + "\n\nПодробности записаны в opticore0.log (Настройки → Данные).");
+            Runnable show = () -> WinxDialog.info(null, tr("Что-то пошло не так"),
+                    tr("[ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).", error.getClass().getSimpleName(), error.getMessage()));
             if (Platform.isFxApplicationThread()) show.run();
             else Platform.runLater(show);
         };

@@ -2,6 +2,8 @@ package com.winx.tools.cleaner.logic;
 
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * One kind of junk: what it is, where it lives and how careful to be with it.
  *
@@ -33,12 +35,12 @@ public record CleanCategory(String id, Group group, String title, String about, 
     public enum Install { INSTALLED, NOT_INSTALLED, UNKNOWN }
 
     public enum Group {
-        SYSTEM("Система"),
-        BROWSERS("Браузеры"),
-        APPS("Программы"),
-        GAMES("Игры"),
-        GPU("Видеокарта"),
-        DEV("Разработка");
+        SYSTEM(tr("Система")),
+        BROWSERS(tr("Браузеры")),
+        APPS(tr("Программы")),
+        GAMES(tr("Игры")),
+        GPU(tr("Видеокарта")),
+        DEV(tr("Разработка"));
 
         private final String label;
 

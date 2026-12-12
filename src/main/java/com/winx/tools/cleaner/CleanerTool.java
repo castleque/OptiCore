@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /** Tool 2: deletes junk, caches and temporary files (SRS part 5), including what Windows itself skips. */
 public final class CleanerTool implements Tool {
 
@@ -36,9 +38,9 @@ public final class CleanerTool implements Tool {
     }
 
     @Override public String id() { return "cleaner"; }
-    @Override public String title() { return "ОЧИСТКА"; }
-    @Override public String screenTitle() { return "Очистка"; }
-    @Override public String description() { return "Удаляет кэши и временные файлы, в том числе те, что Windows не чистит."; }
+    @Override public String title() { return tr("ОЧИСТКА"); }
+    @Override public String screenTitle() { return tr("Очистка"); }
+    @Override public String description() { return tr("Удаляет кэши и временные файлы, в том числе те, что Windows не чистит."); }
     @Override public boolean requiresAdmin() { return false; }
     @Override public com.winx.tools.ToolSection section() { return com.winx.tools.ToolSection.OPTIMIZATION; }
 
@@ -51,17 +53,16 @@ public final class CleanerTool implements Tool {
     public OverviewCard overviewCard() {
         List<String> lines = new ArrayList<>();
         DiskSpace d = DiskSpace.system();
-        String disk = d.drive() + " свободно " + Format.bytes(d.free()) + " (" + Math.round(d.freeFraction() * 100) + "%)";
-        lines.add(d.low() ? "[ !! ] Мало места: " + disk : "Диск " + disk);
+        String disk = tr("{0} свободно {1} ({2}%)", d.drive(), Format.bytes(d.free()), Math.round(d.freeFraction() * 100));
+        lines.add(d.low() ? tr("[ !! ] Мало места: {0}", disk) : tr("Диск {0}", disk));
         lines.add(new CleanHistory(ctx.paths().historyFile()).latest()
-                .map(e -> "Последняя: " + WHEN.format(Instant.parse(e.time()).atZone(ZoneId.systemDefault()))
-                        + " · освобождено " + Format.bytes(e.freedBytes()) + (e.auto() ? " (авто)" : ""))
-                .orElse("Ещё не запускалась"));
+                .map(e -> tr("Последняя: {0} · освобождено {1}{2}", WHEN.format(Instant.parse(e.time()).atZone(ZoneId.systemDefault())), Format.bytes(e.freedBytes()), e.auto() ? tr(" (авто)") : ""))
+                .orElse(tr("Ещё не запускалась")));
         Settings.Schedule s = ctx.settings().cleaner.schedule;
         if (s.enabled) {
-            lines.add("Авто: " + SortSchedule.describeRun(SortSchedule.of(s.day, s.time).nextRun(LocalDateTime.now())));
+            lines.add(tr("Авто: {0}", SortSchedule.describeRun(SortSchedule.of(s.day, s.time).nextRun(LocalDateTime.now()))));
         }
-        return new OverviewCard(lines, d.low() ? "ОСВОБОДИТЬ МЕСТО" : "ЗАПУСТИТЬ");
+        return new OverviewCard(lines, d.low() ? tr("ОСВОБОДИТЬ МЕСТО") : tr("ЗАПУСТИТЬ"));
     }
 
     /** Ticked categories; the «Быстро» set until the user changes it. */
@@ -86,14 +87,9 @@ public final class CleanerTool implements Tool {
                 "OptiCore: automatic cleaning of caches and temporary files");
     }
 
-    /** Russian plural: 1 файл, 2 файла, 5 файлов. */
+    /** 1 файл, 2 файла, 5 файлов. */
     static String files(long n) {
-        long mod100 = n % 100;
-        long mod10 = n % 10;
-        if (mod100 >= 11 && mod100 <= 14) return "файлов";
-        if (mod10 == 1) return "файл";
-        if (mod10 >= 2 && mod10 <= 4) return "файла";
-        return "файлов";
+        return com.winx.core.L.plural(n, tr("файл"), tr("файла"), tr("файлов"));
     }
 
     static String percent(double f) {

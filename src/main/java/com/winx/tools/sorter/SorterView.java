@@ -62,6 +62,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CancellationException;
 
+import static com.winx.core.L.tr;
+
 /**
  * Sorter screen. The folder is checked as soon as the screen opens, so the user sees the
  * plan straight away: folder on top, files in the middle, one main button at the bottom.
@@ -74,10 +76,10 @@ final class SorterView extends VBox {
     private static final DateTimeFormatter SHORT_WHEN = DateTimeFormatter.ofPattern("dd.MM HH:mm");
     private static final int MAX_SKIP_LINES = 200;
     /** Index 0 = every day, 1…7 = DayOfWeek values (Monday = 1). */
-    private static final List<String> DAY_CHOICES = List.of("каждый день", "по понедельникам", "по вторникам",
-            "по средам", "по четвергам", "по пятницам", "по субботам", "по воскресеньям");
+    private static final List<String> DAY_CHOICES = List.of(tr("каждый день"), tr("по понедельникам"), tr("по вторникам"),
+            tr("по средам"), tr("по четвергам"), tr("по пятницам"), tr("по субботам"), tr("по воскресеньям"));
     /** Same order as {@link SorterExecutor.Grouping}. */
-    private static final List<String> GROUPING_CHOICES = List.of("без подпапок", "по месяцам", "по сайтам");
+    private static final List<String> GROUPING_CHOICES = List.of(tr("без подпапок"), tr("по месяцам"), tr("по сайтам"));
     /** An automatic sort younger than this is announced when the screen opens. */
     private static final Duration AUTO_NOTICE = Duration.ofHours(24);
 
@@ -98,18 +100,18 @@ final class SorterView extends VBox {
     private final Panel invite;
     private final Label folderName = new Label();
     private final Label folderPath = new Label();
-    private final Button changeFolder = new Button("[ ИЗМЕНИТЬ ]");
-    private final Button leftoversButton = new Button("[ ЛИШНИЕ ФАЙЛЫ ]");
-    private final ToggleButton settingsToggle = new ToggleButton("[ НАСТРОЙКИ ▾ ]");
+    private final Button changeFolder = new Button(tr("[ ИЗМЕНИТЬ ]"));
+    private final Button leftoversButton = new Button(tr("[ ЛИШНИЕ ФАЙЛЫ ]"));
+    private final ToggleButton settingsToggle = new ToggleButton(tr("[ НАСТРОЙКИ ▾ ]"));
     private final Panel drawer;
 
     // settings drawer
-    private final CheckBox includeOther = new CheckBox("Прочее → «Другое»");
+    private final CheckBox includeOther = new CheckBox(tr("Прочее → «Другое»"));
     private final ComboBox<String> groupingBox = new ComboBox<>();
-    private final Button rulesButton = new Button("[ ПРАВИЛА ]");
-    private final Button defaultFolder = new Button("[ ПАПКА ПО УМОЛЧАНИЮ ]");
-    private final Button wizardButton = new Button("[ ПОШАГОВЫЙ РЕЖИМ ]");
-    private final CheckBox autoCheck = new CheckBox("По расписанию");
+    private final Button rulesButton = new Button(tr("[ ПРАВИЛА ]"));
+    private final Button defaultFolder = new Button(tr("[ ПАПКА ПО УМОЛЧАНИЮ ]"));
+    private final Button wizardButton = new Button(tr("[ ПОШАГОВЫЙ РЕЖИМ ]"));
+    private final CheckBox autoCheck = new CheckBox(tr("По расписанию"));
     private final ComboBox<String> dayBox = new ComboBox<>();
     private final ComboBox<String> timeBox = new ComboBox<>();
     private final Label scheduleStatus = new Label();
@@ -129,11 +131,11 @@ final class SorterView extends VBox {
 
     // bottom
     private final Label totalLabel = new Label();
-    private final Button refreshButton = new Button("[ ОБНОВИТЬ ]");
-    private final Button historyButton = new Button("[ ОТМЕНИТЬ ПРОШЛУЮ ]");
-    private final Button sortButton = new Button("[ РАЗЛОЖИТЬ ]");
+    private final Button refreshButton = new Button(tr("[ ОБНОВИТЬ ]"));
+    private final Button historyButton = new Button(tr("[ ОТМЕНИТЬ ПРОШЛУЮ ]"));
+    private final Button sortButton = new Button(tr("[ РАЗЛОЖИТЬ ]"));
     private final Label autoLine = new Label();
-    private final ToggleButton consoleToggle = new ToggleButton("[ ПОДРОБНЕЕ ▾ ]");
+    private final ToggleButton consoleToggle = new ToggleButton(tr("[ ПОДРОБНЕЕ ▾ ]"));
     private final ConsoleView console = new ConsoleView();
 
     private final List<Node> fullScreen;
@@ -154,7 +156,7 @@ final class SorterView extends VBox {
         drawer = buildDrawer();
         buildTable();
 
-        Panel categories = new Panel("Категории", categoryBox, skippedLabel);
+        Panel categories = new Panel(tr("Категории"), categoryBox, skippedLabel);
         categories.setMinWidth(250);
         categories.setPrefWidth(250);
         skippedLabel.getStyleClass().addAll("muted", "small");
@@ -181,7 +183,7 @@ final class SorterView extends VBox {
         console.managedProperty().bind(consoleToggle.selectedProperty());
         console.visibleProperty().bind(consoleToggle.selectedProperty());
         consoleToggle.selectedProperty().addListener((o, a, on) ->
-                consoleToggle.setText(on ? "[ ПОДРОБНЕЕ ▴ ]" : "[ ПОДРОБНЕЕ ▾ ]"));
+                consoleToggle.setText(on ? tr("[ ПОДРОБНЕЕ ▴ ]") : tr("[ ПОДРОБНЕЕ ▾ ]")));
 
         fullScreen = List.of(invite, folderRow(), drawer, resultLine, main, progress, bottomBar(), footer(), console);
         getChildren().setAll(fullScreen);
@@ -200,11 +202,11 @@ final class SorterView extends VBox {
 
     /** Step-by-step offer, shown only to someone who has never sorted. */
     private Panel buildInvite() {
-        Label title = new Label("Сортировать файлы пошагово");
+        Label title = new Label(tr("Сортировать файлы пошагово"));
         title.getStyleClass().add("wizard-invite-title");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button start = new Button("[ ЗАПУСТИТЬ  → ]");
+        Button start = new Button(tr("[ ЗАПУСТИТЬ  → ]"));
         start.setMinWidth(Region.USE_PREF_SIZE);
         start.setOnAction(e -> openWizard());
         HBox row = new HBox(16, title, spacer, start);
@@ -215,7 +217,7 @@ final class SorterView extends VBox {
     }
 
     private HBox folderRow() {
-        Label caption = new Label("ПАПКА");
+        Label caption = new Label(tr("ПАПКА"));
         caption.getStyleClass().add("muted");
         folderName.getStyleClass().add("folder-name");
         folderPath.getStyleClass().addAll("muted", "small");
@@ -226,9 +228,9 @@ final class SorterView extends VBox {
 
         changeFolder.setOnAction(e -> chooseFolder());
         leftoversButton.setOnAction(e -> findLeftovers());
-        leftoversButton.setTooltip(new Tooltip("Найти дубликаты и старые установщики."));
+        leftoversButton.setTooltip(new Tooltip(tr("Найти дубликаты и старые установщики.")));
         settingsToggle.selectedProperty().addListener((o, a, on) ->
-                settingsToggle.setText(on ? "[ НАСТРОЙКИ ▴ ]" : "[ НАСТРОЙКИ ▾ ]"));
+                settingsToggle.setText(on ? tr("[ НАСТРОЙКИ ▴ ]") : tr("[ НАСТРОЙКИ ▾ ]")));
         for (Region r : List.of(caption, folderName, changeFolder, leftoversButton, settingsToggle)) {
             r.setMinWidth(Region.USE_PREF_SIZE);
         }
@@ -246,7 +248,7 @@ final class SorterView extends VBox {
             scan();
         });
 
-        Label inside = new Label("Внутри папок");
+        Label inside = new Label(tr("Внутри папок"));
         inside.getStyleClass().add("secondary");
         groupingBox.getItems().setAll(GROUPING_CHOICES);
         groupingBox.getSelectionModel().select(SorterTool.grouping(settings).ordinal());
@@ -255,7 +257,7 @@ final class SorterView extends VBox {
             ctx.saveSettings();
             table.refresh(); // the "→ ПАПКА" column changes
         });
-        groupingBox.setTooltip(new Tooltip("«По сайтам»: Архивы\\github.com — откуда файл скачан."));
+        groupingBox.setTooltip(new Tooltip(tr("«По сайтам»: Архивы\\github.com — откуда файл скачан.")));
 
         rulesButton.setOnAction(e -> {
             if (SorterRulesDialog.show(window(), settings)) {
@@ -284,7 +286,7 @@ final class SorterView extends VBox {
         for (Region r : List.of(includeOther, inside, groupingBox, rulesButton, defaultFolder, wizardButton)) {
             r.setMinWidth(Region.USE_PREF_SIZE);
         }
-        Panel panel = new Panel("Настройки", where, scheduleRow(), other);
+        Panel panel = new Panel(tr("Настройки"), where, scheduleRow(), other);
         panel.setSpacing(10);
         panel.managedProperty().bind(settingsToggle.selectedProperty());
         panel.visibleProperty().bind(settingsToggle.selectedProperty());
@@ -298,7 +300,7 @@ final class SorterView extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         refreshButton.setOnAction(e -> scan());
         historyButton.setOnAction(e -> openHistory());
-        historyButton.setTooltip(new Tooltip("Вернуть файлы на места: последнюю сортировку или любую из прошлых."));
+        historyButton.setTooltip(new Tooltip(tr("Вернуть файлы на места: последнюю сортировку или любую из прошлых.")));
         sortButton.getStyleClass().add("primary");
         sortButton.setOnAction(e -> sort());
         for (Region r : List.of(refreshButton, historyButton, sortButton)) r.setMinWidth(Region.USE_PREF_SIZE);
@@ -334,11 +336,11 @@ final class SorterView extends VBox {
         pick.setMinWidth(38);
         pick.setMaxWidth(38);
 
-        TableColumn<Row, String> name = new TableColumn<>("ФАЙЛ");
+        TableColumn<Row, String> name = new TableColumn<>(tr("ФАЙЛ"));
         name.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().item.fileName()));
         name.setPrefWidth(320);
 
-        TableColumn<Row, Long> size = new TableColumn<>("РАЗМЕР");
+        TableColumn<Row, Long> size = new TableColumn<>(tr("РАЗМЕР"));
         size.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyObjectWrapper<>(c.getValue().item.size()));
         size.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
             @Override
@@ -348,11 +350,11 @@ final class SorterView extends VBox {
             }
         });
 
-        TableColumn<Row, String> modified = new TableColumn<>("ИЗМЕНЁН");
+        TableColumn<Row, String> modified = new TableColumn<>(tr("ИЗМЕНЁН"));
         modified.setCellValueFactory(c -> new ReadOnlyStringWrapper(
                 MODIFIED.format(c.getValue().item.modified().atZone(ZoneId.systemDefault()))));
 
-        TableColumn<Row, String> target = new TableColumn<>("→ ПАПКА");
+        TableColumn<Row, String> target = new TableColumn<>(tr("→ ПАПКА"));
         target.setCellValueFactory(c -> new ReadOnlyStringWrapper(
                 SorterExecutor.targetName(c.getValue().item, SorterTool.grouping(settings))));
 
@@ -380,13 +382,12 @@ final class SorterView extends VBox {
 
     /** Automatic sorting by a Windows scheduled task: on/off, day and time. */
     private HBox scheduleRow() {
-        Label caption = new Label("Авто");
+        Label caption = new Label(tr("Авто"));
         caption.getStyleClass().add("secondary");
 
         Settings.Schedule sch = settings.schedule;
         autoCheck.setSelected(sch.enabled);
-        autoCheck.setTooltip(new Tooltip("Работает, даже когда OptiCore закрыт.\n"
-                + "Если компьютер был выключен, разложит при включении."));
+        autoCheck.setTooltip(new Tooltip(tr("Работает, даже когда OptiCore закрыт.\nЕсли компьютер был выключен, разложит при включении.")));
         dayBox.getItems().setAll(DAY_CHOICES);
         dayBox.getSelectionModel().select(sch.day == null ? 0 : DayOfWeek.valueOf(sch.day).getValue());
         List<String> times = new ArrayList<>(SortSchedule.timeChoices());
@@ -397,7 +398,7 @@ final class SorterView extends VBox {
         timeBox.getItems().setAll(times);
         timeBox.getSelectionModel().select(sch.time);
         timeBox.setVisibleRowCount(10);
-        Label at = new Label("в");
+        Label at = new Label(tr("в"));
         at.getStyleClass().add("secondary");
         for (Region r : List.of(caption, autoCheck, dayBox, timeBox, at)) r.setMinWidth(Region.USE_PREF_SIZE);
         scheduleStatus.getStyleClass().add("muted");
@@ -410,7 +411,7 @@ final class SorterView extends VBox {
         if (com.winx.core.TaskScheduler.exePath().isEmpty()) {
             autoCheck.setDisable(true);
             refreshScheduleControls();
-            scheduleStatus.setText("Только в OptiCore.exe");
+            scheduleStatus.setText(tr("Только в OptiCore.exe"));
         } else if (sch.enabled) {
             // re-register on every start: keeps the task pointing at this OptiCore.exe
             applySchedule();
@@ -437,7 +438,7 @@ final class SorterView extends VBox {
         Optional<String> exe = com.winx.core.TaskScheduler.exePath();
         if (exe.isEmpty()) return;
         refreshScheduleControls();
-        if (enable) scheduleStatus.setText("Настраиваю…");
+        if (enable) scheduleStatus.setText(tr("Настраиваю…"));
         Thread.ofVirtual().name("schedule").start(() -> {
             String error = enable
                     ? com.winx.core.TaskScheduler.register(SortSchedule.TASK_NAME, schedule.taskXml(exe.get(), java.time.LocalDate.now()))
@@ -464,11 +465,10 @@ final class SorterView extends VBox {
         timeBox.setDisable(!on);
         String next = on ? SortSchedule.describeRun(SortSchedule.of(settings.schedule.day, settings.schedule.time)
                 .nextRun(LocalDateTime.now())) : null;
-        scheduleStatus.setText(on ? "Следующий раз: " + next : "Выключено");
+        scheduleStatus.setText(on ? tr("Следующий раз: {0}", next) : tr("Выключено"));
         autoLine.setText(on
-                ? "АВТО: " + DAY_CHOICES.get(Math.max(0, dayBox.getSelectionModel().getSelectedIndex()))
-                        + " в " + settings.schedule.time + "  ·  следующий раз " + next
-                : "АВТО: выключено  ·  включается в настройках");
+                ? tr("АВТО: {0} в {1}  ·  следующий раз {2}", DAY_CHOICES.get(Math.max(0, dayBox.getSelectionModel().getSelectedIndex())), settings.schedule.time, next)
+                : tr("АВТО: выключено  ·  включается в настройках"));
     }
 
     // ================================================================== state
@@ -480,7 +480,7 @@ final class SorterView extends VBox {
     private void showFolder() {
         Path f = folder();
         boolean isDefault = settings.folder == null || settings.folder.isBlank();
-        folderName.setText(isDefault ? "Загрузки" : String.valueOf(f.getFileName() != null ? f.getFileName() : f));
+        folderName.setText(isDefault ? tr("Загрузки") : String.valueOf(f.getFileName() != null ? f.getFileName() : f));
         folderPath.setText(f.toString());
         Tooltip.install(folderPath, new Tooltip(f.toString()));
     }
@@ -503,8 +503,7 @@ final class SorterView extends VBox {
             if (Duration.between(j.createdAtInstant(), Instant.now()).compareTo(AUTO_NOTICE) > 0) return;
             announcedAuto = e.file();
             int n = j.moves().size();
-            resultLine.setText("[ OK ] Автосортировка " + SHORT_WHEN.format(j.createdAtInstant().atZone(ZoneId.systemDefault()))
-                    + ": разложено " + n + " " + SorterTool.files(n) + ". Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].");
+            resultLine.setText(tr("[ OK ] Автосортировка {0}: разложено {1} {2}. Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].", SHORT_WHEN.format(j.createdAtInstant().atZone(ZoneId.systemDefault())), n, SorterTool.files(n)));
         });
     }
 
@@ -541,10 +540,10 @@ final class SorterView extends VBox {
             categoryBox.getChildren().add(line);
         });
         if (categoryChecks.isEmpty()) {
-            categoryBox.getChildren().add(muted("Нечего раскладывать"));
+            categoryBox.getChildren().add(muted(tr("Нечего раскладывать")));
         }
-        skippedLabel.setText(p.skipped().isEmpty() ? "" : "Не трогаю: " + p.skipped().size() + " (см. «Подробнее»)");
-        tablePlaceholder.setText("[ OK ] Всё разложено.");
+        skippedLabel.setText(p.skipped().isEmpty() ? "" : tr("Не трогаю: {0} (см. «Подробнее»)", p.skipped().size()));
+        tablePlaceholder.setText(tr("[ OK ] Всё разложено."));
         updateTotal();
     }
 
@@ -579,9 +578,9 @@ final class SorterView extends VBox {
         List<SortPlan.Item> sel = selectedItems();
         long bytes = sel.stream().mapToLong(SortPlan.Item::size).sum();
         totalLabel.setText(plan == null || rows.isEmpty() ? ""
-                : "ВЫБРАНО  " + sel.size() + " из " + rows.size() + "  ·  " + Format.bytes(bytes));
-        sortButton.setText(sel.isEmpty() ? "[ РАЗЛОЖИТЬ ]"
-                : "[ РАЗЛОЖИТЬ " + sel.size() + " " + SorterTool.files(sel.size()).toUpperCase(Locale.ROOT) + " ]");
+                : tr("ВЫБРАНО  {0} из {1}  ·  {2}", sel.size(), rows.size(), Format.bytes(bytes)));
+        sortButton.setText(sel.isEmpty() ? tr("[ РАЗЛОЖИТЬ ]")
+                : tr("[ РАЗЛОЖИТЬ {0} {1} ]", sel.size(), SorterTool.files(sel.size()).toUpperCase(Locale.ROOT)));
         refreshButtons();
     }
 
@@ -614,16 +613,16 @@ final class SorterView extends VBox {
         if (busy) return;
         Path folder = folder();
         if (!Files.isDirectory(folder)) {
-            clearPlan("Папки «" + folder + "» нет. Нажмите [ ИЗМЕНИТЬ ].");
+            clearPlan(tr("Папки «{0}» нет. Нажмите [ ИЗМЕНИТЬ ].", folder));
             return;
         }
-        clearPlan("Смотрю папку…");
-        run("Сканирование", false, progressAdapter(), (l, t) -> {
+        clearPlan(tr("Смотрю папку…"));
+        run(tr("Сканирование"), false, progressAdapter(), (l, t) -> {
             SortPlan p = SorterTool.planner(settings).scan(folder, l, t);
             int shown = 0;
             for (SortPlan.Skipped s : p.skipped()) {
                 if (shown++ == MAX_SKIP_LINES) {
-                    l.log(ProgressListener.Level.SKIP, "... и ещё " + (p.skipped().size() - MAX_SKIP_LINES));
+                    l.log(ProgressListener.Level.SKIP, tr("... и ещё {0}", p.skipped().size() - MAX_SKIP_LINES));
                     break;
                 }
                 l.log(ProgressListener.Level.SKIP, s.path().getFileName() + " — " + s.reason().label());
@@ -638,14 +637,14 @@ final class SorterView extends VBox {
         Path folder = plan.folder();
         resultLine.setText("");
         console.getItems().clear();
-        progress.start("Раскладываю файлы", items.size());
+        progress.start(tr("Раскладываю файлы"), items.size());
         SorterExecutor executor = new SorterExecutor(ctx.paths().actionsDir(), SorterTool.grouping(settings), Clock.systemDefaultZone());
-        run("Сортировка", true, progressAdapter(), (l, t) -> executor.execute(folder, items, l, t), r -> {
-            String line = String.format(Locale.ROOT, "Перемещено %d %s (%s) · пропущено %d · ошибок %d",
+        run(tr("Сортировка"), true, progressAdapter(), (l, t) -> executor.execute(folder, items, l, t), r -> {
+            String line = String.format(Locale.ROOT, tr("Перемещено %d %s (%s) · пропущено %d · ошибок %d"),
                     r.moved(), SorterTool.files(r.moved()), Format.bytes(r.movedBytes()), r.skipped(), r.errors());
-            resultLine.setText((r.errors() > 0 ? "[ !! ] " : "[ OK ] ") + line + ". Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].");
+            resultLine.setText(tr("{0}{1}. Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].", r.errors() > 0 ? "[ !! ] " : "[ OK ] ", line));
             if (r.moved() > 0) {
-                ctx.actionLog().append("sorter", line + (r.cancelled() ? " (остановлено)" : "") + " · " + folder);
+                ctx.actionLog().append("sorter", line + (r.cancelled() ? tr(" (остановлено)") : "") + " · " + folder);
             }
             invite.setManaged(false);
             invite.setVisible(false);
@@ -665,12 +664,11 @@ final class SorterView extends VBox {
         int n = chosen.journal().moves().size();
         resultLine.setText("");
         console.getItems().clear();
-        progress.start("Возвращаю файлы на место", n);
-        run("Отмена сортировки", true, progressAdapter(), (l, t) -> new SortUndo().undo(chosen.file(), l, t), r -> {
-            String line = "Возвращено " + r.restored() + " " + SorterTool.files(r.restored())
-                    + " · пропущено " + r.skipped() + " · ошибок " + r.errors();
+        progress.start(tr("Возвращаю файлы на место"), n);
+        run(tr("Отмена сортировки"), true, progressAdapter(), (l, t) -> new SortUndo().undo(chosen.file(), l, t), r -> {
+            String line = tr("Возвращено {0} {1} · пропущено {2} · ошибок {3}", r.restored(), SorterTool.files(r.restored()), r.skipped(), r.errors());
             resultLine.setText((r.errors() > 0 ? "[ !! ] " : "[ OK ] ") + line);
-            ctx.actionLog().append("sorter", "Отменена сортировка от " + when + ": " + line);
+            ctx.actionLog().append("sorter", tr("Отменена сортировка от {0}: {1}", when, line));
             rescan();
         });
     }
@@ -681,11 +679,11 @@ final class SorterView extends VBox {
         if (!Files.isDirectory(folder)) return;
         resultLine.setText("");
         console.getItems().clear();
-        progress.start("Ищу дубликаты и старые установщики", 0);
-        run("Поиск лишних файлов", true, progressAdapter(),
+        progress.start(tr("Ищу дубликаты и старые установщики"), 0);
+        run(tr("Поиск лишних файлов"), true, progressAdapter(),
                 (l, t) -> new LeftoverFinder(Clock.systemDefaultZone()).find(folder, l, t), result -> {
                     if (result.isEmpty()) {
-                        resultLine.setText("[ OK ] Дубликатов и старых установщиков нет.");
+                        resultLine.setText(tr("[ OK ] Дубликатов и старых установщиков нет."));
                         rescan();
                         return;
                     }
@@ -694,11 +692,10 @@ final class SorterView extends VBox {
                         rescan();
                         return;
                     }
-                    progress.start("Отправляю в Корзину", chosen.size());
-                    run("Корзина", true, progressAdapter(), (l, t) -> RecycleBin.moveAll(chosen, l, t), r -> {
-                        String line = "В Корзину: " + r.moved() + " " + SorterTool.files(r.moved())
-                                + " (" + Format.bytes(r.bytes()) + ")" + (r.failed() > 0 ? " · не удалось " + r.failed() : "");
-                        resultLine.setText((r.failed() > 0 ? "[ !! ] " : "[ OK ] ") + line + ". Их можно восстановить из Корзины.");
+                    progress.start(tr("Отправляю в Корзину"), chosen.size());
+                    run(tr("Корзина"), true, progressAdapter(), (l, t) -> RecycleBin.moveAll(chosen, l, t), r -> {
+                        String line = tr("В Корзину: {0} {1} ({2}){3}", r.moved(), SorterTool.files(r.moved()), Format.bytes(r.bytes()), r.failed() > 0 ? tr(" · не удалось {0}", r.failed()) : "");
+                        resultLine.setText(tr("{0}{1}. Их можно восстановить из Корзины.", r.failed() > 0 ? "[ !! ] " : "[ OK ] ", line));
                         if (r.moved() > 0) ctx.actionLog().append("sorter", line + " · " + folder);
                         rescan();
                     });
@@ -707,7 +704,7 @@ final class SorterView extends VBox {
 
     private void chooseFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
-        chooser.setTitle("Папка для сортировки");
+        chooser.setTitle(tr("Папка для сортировки"));
         File current = folder().toFile();
         if (current.isDirectory()) chooser.setInitialDirectory(current);
         File chosen = chooser.showDialog(window());
@@ -760,7 +757,7 @@ final class SorterView extends VBox {
         try {
             future = ctx.taskRunner().submit(name, false, job, fx);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(window(), "Подождите", e.getMessage());
+            WinxDialog.info(window(), tr("Подождите"), e.getMessage());
             return;
         }
         busy = true;
@@ -777,7 +774,7 @@ final class SorterView extends VBox {
                 } else {
                     Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
                     if (cause instanceof CancellationException) {
-                        resultLine.setText("[ -- ] Остановлено");
+                        resultLine.setText(tr("[ -- ] Остановлено"));
                     } else {
                         resultLine.setText("[ ERR ] " + cause.getMessage());
                         console.appendAll(List.of(ConsoleView.line(ProgressListener.Level.ERROR,

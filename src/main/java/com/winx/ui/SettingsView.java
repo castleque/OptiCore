@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
+import static com.winx.core.L.tr;
+
 /** Application settings. Every change is applied and saved immediately. */
 public final class SettingsView extends ScrollPane {
 
@@ -28,14 +30,14 @@ public final class SettingsView extends ScrollPane {
         setHbarPolicy(ScrollBarPolicy.NEVER);
         Settings.Ui ui = ctx.settings().ui;
 
-        CheckBox boot = new CheckBox("Загрузочная последовательность при запуске");
+        CheckBox boot = new CheckBox(tr("Загрузочная последовательность при запуске"));
         boot.setSelected(ui.bootSequence);
         boot.selectedProperty().addListener((o, a, v) -> {
             ui.bootSequence = v;
             ctx.saveSettings();
         });
 
-        CheckBox scan = new CheckBox("Эффект ЭЛТ-монитора (полосы поверх окна)");
+        CheckBox scan = new CheckBox(tr("Эффект ЭЛТ-монитора (полосы поверх окна)"));
         scan.setSelected(ui.scanlines);
         scan.selectedProperty().addListener((o, a, v) -> {
             ui.scanlines = v;
@@ -43,14 +45,14 @@ public final class SettingsView extends ScrollPane {
             onScanlines.accept(v);
         });
 
-        CheckBox pixel = new CheckBox("Пиксельный шрифт терминала (после перезапуска)");
+        CheckBox pixel = new CheckBox(tr("Пиксельный шрифт терминала (после перезапуска)"));
         pixel.setSelected(ui.pixelFont);
         pixel.selectedProperty().addListener((o, a, v) -> {
             ui.pixelFont = v;
             ctx.saveSettings();
         });
 
-        HBox themeRow = choice("Тема", List.of("ТЁМНАЯ", "БЕЛАЯ"), ui.lightTheme ? 1 : 0, i -> {
+        HBox themeRow = choice(tr("Тема"), List.of(tr("ТЁМНАЯ"), tr("БЕЛАЯ")), ui.lightTheme ? 1 : 0, i -> {
             ui.lightTheme = i == 1;
             ctx.saveSettings();
             Theme.setLight(ui.lightTheme);
@@ -66,7 +68,7 @@ public final class SettingsView extends ScrollPane {
         zoomFit.getStyleClass().add("muted");
         zoomFit.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
                 () -> UiScale.appliedProperty().get() + 0.005 < UiScale.get()
-                        ? "Сейчас " + UiScale.percent(UiScale.appliedProperty().get()) + ": больше в это окно не помещается. Разверните окно, чтобы увидеть " + UiScale.percent(UiScale.get()) + "."
+                        ? tr("Сейчас {0}: больше в это окно не помещается. Разверните окно, чтобы увидеть {1}.", UiScale.percent(UiScale.appliedProperty().get()), UiScale.percent(UiScale.get()))
                         : "",
                 UiScale.zoomProperty(), UiScale.appliedProperty()));
         Button smaller = new Button("[ - ]");
@@ -77,7 +79,7 @@ public final class SettingsView extends ScrollPane {
         reset.setOnAction(e -> UiScale.set(1));
         smaller.disableProperty().bind(UiScale.zoomProperty().lessThanOrEqualTo(UiScale.MIN));
         bigger.disableProperty().bind(UiScale.zoomProperty().greaterThanOrEqualTo(UiScale.MAX));
-        HBox zoomButtons = new HBox(10, new Label("Масштаб интерфейса"), smaller, zoomValue, bigger, reset);
+        HBox zoomButtons = new HBox(10, new Label(tr("Масштаб интерфейса")), smaller, zoomValue, bigger, reset);
         zoomButtons.setAlignment(Pos.CENTER_LEFT);
         zoomButtons.getChildren().forEach(n -> ((javafx.scene.layout.Region) n).setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE));
         zoomFit.managedProperty().bind(zoomFit.textProperty().isNotEmpty());
@@ -91,46 +93,45 @@ public final class SettingsView extends ScrollPane {
             ctx.saveSettings();
             onStatusPeriod.accept(v);
         });
-        HBox periodRow = new HBox(10, new Label("Обновление строки статуса, с"), period);
+        HBox periodRow = new HBox(10, new Label(tr("Обновление строки статуса, с")), period);
         periodRow.setAlignment(Pos.CENTER_LEFT);
 
-        Panel uiPanel = new Panel("Интерфейс", themeRow, zoomRow,
-                hint("Также: Ctrl + колесо мыши, Ctrl и +/−, Ctrl+0 — сбросить. Пиксельный шрифт самый чёткий на 100% и 200%."),
+        Panel uiPanel = new Panel(tr("Интерфейс"), themeRow, zoomRow,
+                hint(tr("Также: Ctrl + колесо мыши, Ctrl и +/−, Ctrl+0 — сбросить. Пиксельный шрифт самый чёткий на 100% и 200%.")),
                 boot, scan, pixel, periodRow,
-                hint("Эффекты статичные и не нагружают процессор в простое."));
+                hint(tr("Эффекты статичные и не нагружают процессор в простое.")));
 
-        Label mode = new Label(ctx.admin() ? "[ OK ]  Запущено от имени администратора" : "[ -- ]  Обычный режим (USER MODE)");
+        Label mode = new Label(ctx.admin() ? tr("[ OK ]  Запущено от имени администратора") : tr("[ -- ]  Обычный режим (USER MODE)"));
         VBox rightsBox = new VBox(8, mode);
         if (!ctx.admin()) {
-            Button elevate = new Button("[ ПЕРЕЗАПУСТИТЬ ОТ ИМЕНИ АДМИНИСТРАТОРА ]");
+            Button elevate = new Button(tr("[ ПЕРЕЗАПУСТИТЬ ОТ ИМЕНИ АДМИНИСТРАТОРА ]"));
             elevate.setOnAction(e -> {
                 if (Privileges.relaunchAsAdmin()) {
                     Platform.exit();
                 } else {
-                    WinxDialog.info(getScene().getWindow(), "Права администратора",
-                            "Перезапуск отменён или не удался. OptiCore продолжает работать в обычном режиме.");
+                    WinxDialog.info(getScene().getWindow(), tr("Права администратора"),
+                            tr("Перезапуск отменён или не удался. OptiCore продолжает работать в обычном режиме."));
                 }
             });
             rightsBox.getChildren().addAll(elevate,
-                    hint("Нужно только для части функций очистки, помеченных [ADMIN]."));
+                    hint(tr("Нужно только для части функций очистки, помеченных [ADMIN].")));
         }
-        Panel rights = new Panel("Права", rightsBox);
+        Panel rights = new Panel(tr("Права"), rightsBox);
 
         Label dataPath = new Label(ctx.paths().dataDir().toString());
         dataPath.getStyleClass().add("secondary");
-        Button openData = new Button("[ ОТКРЫТЬ ПАПКУ ]");
+        Button openData = new Button(tr("[ ОТКРЫТЬ ПАПКУ ]"));
         openData.setOnAction(e -> Desktop.openFolder(ctx.paths().dataDir()));
-        Panel data = new Panel("Данные", dataPath, openData,
-                hint("Настройки, история и журнал. OptiCore ничего не отправляет в интернет."));
+        Panel data = new Panel(tr("Данные"), dataPath, openData,
+                hint(tr("Настройки, история и журнал. OptiCore ничего не отправляет в интернет.")));
 
-        Label aboutText = new Label("OptiCore " + News.versionLabel() + "\nУтилита обслуживания Windows.\nJava " + Runtime.version().feature()
-                + " · JavaFX " + System.getProperty("javafx.runtime.version", "?"));
+        Label aboutText = new Label(tr("OptiCore {0}\nУтилита обслуживания Windows.\nJava {1} · JavaFX {2}", News.versionLabel(), Runtime.version().feature(), System.getProperty("javafx.runtime.version", "?")));
         aboutText.getStyleClass().add("secondary");
         // The same live logo as on the Overview, with the version info under it.
-        Panel aboutPanel = new Panel("О программе", Logo.mark(), aboutText);
+        Panel aboutPanel = new Panel(tr("О программе"), Logo.mark(), aboutText);
 
         VBox content = new VBox(16,
-                new ViewHeader("Настройки", "Внешний вид, права и данные приложения."),
+                new ViewHeader(tr("Настройки"), tr("Внешний вид, права и данные приложения.")),
                 uiPanel, rights, data, aboutPanel);
         content.getStyleClass().add("content");
         content.setMaxWidth(760);

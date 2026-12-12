@@ -5,6 +5,8 @@ import javafx.scene.Node;
 
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * Stand-in for a tool that is not built yet (stage 1 of the plan). Replaced by the
  * real implementation in its own stage.
@@ -33,11 +35,11 @@ public final class PlaceholderTool implements Tool {
 
     @Override
     public Node createView() {
-        return new EmptyState("module", "МОДУЛЬ В РАЗРАБОТКЕ  ·  ЭТАП " + stage);
+        return new EmptyState("module", tr("МОДУЛЬ В РАЗРАБОТКЕ  ·  ЭТАП {0}", stage));
     }
 
     @Override
     public OverviewCard overviewCard() {
-        return new OverviewCard(List.of(description, "[ -- ] модуль не подключён"), "ОТКРЫТЬ");
+        return new OverviewCard(List.of(description, tr("[ -- ] модуль не подключён")), tr("ОТКРЫТЬ"));
     }
 }

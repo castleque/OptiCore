@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.winx.core.L.tr;
+
 /** Scheduled tasks: Microsoft's data collection and other programs' updaters. */
 public final class Tasks {
 
@@ -32,27 +34,27 @@ public final class Tasks {
     /** Microsoft tasks that only collect and send usage data; Windows works the same without them. */
     public static final List<Known> TELEMETRY = List.of(
             new Known("\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
-                    "Оценка совместимости", "Собирает сведения о программах для Microsoft. Много читает диск."),
+                    tr("Оценка совместимости"), tr("Собирает сведения о программах для Microsoft. Много читает диск.")),
             new Known("\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
-                    "Сбор данных о программах", "Данные для программы улучшения качества."),
+                    tr("Сбор данных о программах"), tr("Данные для программы улучшения качества.")),
             new Known("\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
-                    "Проверка автозагрузки", "Оценивает, как программы замедляют запуск."),
+                    tr("Проверка автозагрузки"), tr("Оценивает, как программы замедляют запуск.")),
             new Known("\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
-                    "Программа улучшения качества", "Собирает и отправляет статистику использования."),
+                    tr("Программа улучшения качества"), tr("Собирает и отправляет статистику использования.")),
             new Known("\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
-                    "Статистика USB", "Данные об USB-устройствах для Microsoft."),
-            new Known("\\Microsoft\\Windows\\Autochk\\Proxy", "Данные проверки диска",
-                    "Отправляет данные о проверке диска при загрузке."),
+                    tr("Статистика USB"), tr("Данные об USB-устройствах для Microsoft.")),
+            new Known("\\Microsoft\\Windows\\Autochk\\Proxy", tr("Данные проверки диска"),
+                    tr("Отправляет данные о проверке диска при загрузке.")),
             new Known("\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
-                    "Сбор данных о дисках", "Отправляет диагностику дисков в Microsoft."),
-            new Known("\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient", "Отзывы: опросы",
-                    "Опросы «Центра отзывов»."),
-            new Known("\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload", "Отзывы: сценарии",
-                    "Сценарии опросов «Центра отзывов»."),
-            new Known("\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting", "Отправка отчётов об ошибках",
-                    "Отправляет накопленные отчёты о сбоях программ."),
-            new Known("\\Microsoft\\Windows\\Maps\\MapsUpdateTask", "Обновление карт", "Скачивает офлайн-карты."),
-            new Known("\\Microsoft\\Windows\\Maps\\MapsToastTask", "Уведомления карт", "Уведомления приложения «Карты»."));
+                    tr("Сбор данных о дисках"), tr("Отправляет диагностику дисков в Microsoft.")),
+            new Known("\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient", tr("Отзывы: опросы"),
+                    tr("Опросы «Центра отзывов».")),
+            new Known("\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload", tr("Отзывы: сценарии"),
+                    tr("Сценарии опросов «Центра отзывов».")),
+            new Known("\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting", tr("Отправка отчётов об ошибках"),
+                    tr("Отправляет накопленные отчёты о сбоях программ.")),
+            new Known("\\Microsoft\\Windows\\Maps\\MapsUpdateTask", tr("Обновление карт"), tr("Скачивает офлайн-карты.")),
+            new Known("\\Microsoft\\Windows\\Maps\\MapsToastTask", tr("Уведомления карт"), tr("Уведомления приложения «Карты».")));
 
     private Tasks() {}
 
@@ -75,7 +77,7 @@ public final class Tasks {
         return out;
     }
 
-    /** What «Задачи» shows: Microsoft's data collection, and every task of other programs. */
+    /** Microsoft's data collection, then every task of other programs (shown before 7.8, needed for undo). */
     public static List<Task> shown(List<Task> all) {
         List<Task> out = new ArrayList<>();
         for (Known k : TELEMETRY) all.stream().filter(t -> t.known() == k).findFirst().ifPresent(out::add);

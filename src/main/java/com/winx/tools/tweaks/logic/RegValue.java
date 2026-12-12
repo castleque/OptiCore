@@ -3,6 +3,8 @@ package com.winx.tools.tweaks.logic;
 import java.util.Arrays;
 import java.util.Objects;
 
+import static com.winx.core.L.tr;
+
 /**
  * One registry value a tweak sets.
  *
@@ -82,6 +84,6 @@ public record RegValue(Registry.Hive hive, String key, String name, Object on, O
 
     /** "HKCU\Software\…\Advanced → HideFileExt". */
     public String path() {
-        return hive.shortName() + "\\" + key + " → " + (name.isEmpty() ? "(по умолчанию)" : name);
+        return hive.shortName() + "\\" + key + " → " + (name.isEmpty() ? tr("(по умолчанию)") : name);
     }
 }

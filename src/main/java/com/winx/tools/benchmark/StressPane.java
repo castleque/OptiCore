@@ -37,6 +37,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * «Нагрузка»: load exactly what the user wants — CPU (how many threads, which job), memory
  * (how much), disk (which, read or read+write) — for a set time, and watch speed, clock,
@@ -48,12 +50,9 @@ final class StressPane extends VBox {
 
     /** Ready-made checks: what to load and for how long. */
     enum Preset {
-        COOLING("ПРОВЕРКА ОХЛАЖДЕНИЯ", 10, "Все потоки на матрицах — они греют сильнее всего. 10 минут: держит ли ноутбук или ПК скорость, "
-                + "не падает ли частота."),
-        OVERCLOCK("ПРОВЕРКА РАЗГОНА", 30, "Процессор (все задачи по очереди) и память вместе, 30 минут, остановка на первой ошибке. "
-                + "Так проверяют стабильность после разгона или андервольта."),
-        MEMORY("ПРОВЕРКА ПАМЯТИ", 15, "Только память: максимум, что можно занять, 15 минут, остановка на первой ошибке. "
-                + "Ищет сбоящую планку. Для полной проверки всё же нужен MemTest86 с загрузочной флешки.");
+        COOLING(tr("ПРОВЕРКА ОХЛАЖДЕНИЯ"), 10, tr("Все потоки на матрицах — они греют сильнее всего. 10 минут: держит ли ноутбук или ПК скорость, не падает ли частота.")),
+        OVERCLOCK(tr("ПРОВЕРКА РАЗГОНА"), 30, tr("Процессор (все задачи по очереди) и память вместе, 30 минут, остановка на первой ошибке. Так проверяют стабильность после разгона или андервольта.")),
+        MEMORY(tr("ПРОВЕРКА ПАМЯТИ"), 15, tr("Только память: максимум, что можно занять, 15 минут, остановка на первой ошибке. Ищет сбоящую планку. Для полной проверки всё же нужен MemTest86 с загрузочной флешки."));
 
         final String label;
         final int minutes;
@@ -72,20 +71,20 @@ final class StressPane extends VBox {
     private final Consumer<Boolean> onBusy;
     private final Runnable onSaved;
 
-    private final CheckBox cpu = new CheckBox("Процессор");
+    private final CheckBox cpu = new CheckBox(tr("Процессор"));
     private final ComboBox<String> threadsBox = new ComboBox<>();
     private final ComboBox<String> taskBox = new ComboBox<>();
-    private final CheckBox ram = new CheckBox("Память");
+    private final CheckBox ram = new CheckBox(tr("Память"));
     private final ComboBox<String> ramBox = new ComboBox<>();
     private final Label ramHint = new Label();
-    private final CheckBox disk = new CheckBox("Диск");
+    private final CheckBox disk = new CheckBox(tr("Диск"));
     private final ComboBox<String> diskBox = new ComboBox<>();
     private final ComboBox<String> diskMode = new ComboBox<>();
     private final ComboBox<String> durationBox = new ComboBox<>();
-    private final CheckBox stopOnError = new CheckBox("Остановить на первой ошибке");
+    private final CheckBox stopOnError = new CheckBox(tr("Остановить на первой ошибке"));
     private final Label presetAbout = new Label();
-    private final Button runButton = new Button("[ ЗАПУСТИТЬ НАГРУЗКУ ]");
-    private final Button stopButton = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button runButton = new Button(tr("[ ЗАПУСТИТЬ НАГРУЗКУ ]"));
+    private final Button stopButton = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final VBox setup = new VBox(12);
 
     private final Label clock = new Label("—");
@@ -131,7 +130,7 @@ final class StressPane extends VBox {
     void setSystem(SystemInfo.Snapshot s) {
         cpuThreads = s.logicalThreads();
         List<String> t = new ArrayList<>();
-        t.add("все (" + cpuThreads + ")");
+        t.add(tr("все ({0})", cpuThreads));
         for (int i = cpuThreads - 1; i >= 1; i--) t.add(String.valueOf(i));
         threadsBox.getItems().setAll(t);
         threadsBox.getSelectionModel().select(settings.stressThreads <= 0 || settings.stressThreads >= cpuThreads ? 0
@@ -152,44 +151,40 @@ final class StressPane extends VBox {
         ramBox.getItems().setAll(sizes);
         String want = mbText(settings.stressRamMb);
         ramBox.getSelectionModel().select(sizes.contains(want) ? want : sizes.get(Math.min(sizes.size() - 1, 2)));
-        ramHint.setText("доступно до " + mbText((int) limit) + " (свободно в системе " + mbText((int) freeRamMb()) + ")");
+        ramHint.setText(tr("доступно до {0} (свободно в системе {1})", mbText((int) limit), mbText((int) freeRamMb())));
     }
 
     // ================================================================== layout
 
     private Panel choicePanel() {
-        taskBox.getItems().add("все задачи по очереди");
+        taskBox.getItems().add(tr("все задачи по очереди"));
         for (CpuTask t : CpuTask.values()) taskBox.getItems().add(t.title());
         taskBox.getSelectionModel().select(0);
         if (settings.stressTask != null) {
             for (CpuTask t : CpuTask.values()) if (t.name().equals(settings.stressTask)) taskBox.getSelectionModel().select(t.title());
         }
-        diskMode.getItems().setAll("только чтение", "запись и чтение");
+        diskMode.getItems().setAll(tr("только чтение"), tr("запись и чтение"));
         diskMode.getSelectionModel().select(settings.stressDiskWrite ? 1 : 0);
-        for (int m : MINUTES) durationBox.getItems().add(m == 0 ? "до остановки" : m + " мин");
+        for (int m : MINUTES) durationBox.getItems().add(m == 0 ? tr("до остановки") : tr("{0} мин", m));
         durationBox.getSelectionModel().select(0);
         for (int i = 0; i < MINUTES.length; i++) if (MINUTES[i] == settings.stressMinutes) durationBox.getSelectionModel().select(i);
         cpu.setSelected(settings.stressCpu);
         ram.setSelected(settings.stressRam);
         disk.setSelected(settings.stressDisk);
 
-        cpu.setTooltip(new Tooltip("Считает задачи бенчмарка без остановки и проверяет каждый ответ.\n"
-                + "Неверный ответ — признак нестабильного разгона или перегрева."));
-        ram.setTooltip(new Tooltip("Заполняет выбранный объём памяти и читает обратно, снова и снова.\n"
-                + "Прочитано не то, что записано — признак сбоя памяти."));
-        disk.setTooltip(new Tooltip("Читает (и, если выбрано, пишет) временный файл 1 GB без остановки.\nФайл удаляется после нагрузки."));
-        diskMode.setTooltip(new Tooltip("«Запись и чтение» постоянно пишет на диск — для SSD это расходует ресурс записи.\n"
-                + "«Только чтение» записывает файл один раз."));
-        taskBox.setTooltip(new Tooltip("SHA-256 и простые числа — целочисленные операции, матрицы — вещественные (греют сильнее всего),\n"
-                + "сжатие — смешанная нагрузка с памятью."));
+        cpu.setTooltip(new Tooltip(tr("Считает задачи бенчмарка без остановки и проверяет каждый ответ.\nНеверный ответ — признак нестабильного разгона или перегрева.")));
+        ram.setTooltip(new Tooltip(tr("Заполняет выбранный объём памяти и читает обратно, снова и снова.\nПрочитано не то, что записано — признак сбоя памяти.")));
+        disk.setTooltip(new Tooltip(tr("Читает (и, если выбрано, пишет) временный файл 1 GB без остановки.\nФайл удаляется после нагрузки.")));
+        diskMode.setTooltip(new Tooltip(tr("«Запись и чтение» постоянно пишет на диск — для SSD это расходует ресурс записи.\n«Только чтение» записывает файл один раз.")));
+        taskBox.setTooltip(new Tooltip(tr("SHA-256 и простые числа — целочисленные операции, матрицы — вещественные (греют сильнее всего),\nсжатие — смешанная нагрузка с памятью.")));
         ramHint.getStyleClass().addAll("muted", "small");
 
         GridPane g = new GridPane();
         g.setHgap(14);
         g.setVgap(10);
-        g.addRow(0, cpu, TestPane.labeled("ПОТОКОВ", threadsBox), TestPane.labeled("ЗАДАЧА", taskBox));
-        g.addRow(1, ram, TestPane.labeled("ОБЪЁМ", ramBox), ramHint);
-        g.addRow(2, disk, TestPane.labeled("ДИСК", diskBox), TestPane.labeled("РЕЖИМ", diskMode));
+        g.addRow(0, cpu, TestPane.labeled(tr("ПОТОКОВ"), threadsBox), TestPane.labeled(tr("ЗАДАЧА"), taskBox));
+        g.addRow(1, ram, TestPane.labeled(tr("ОБЪЁМ"), ramBox), ramHint);
+        g.addRow(2, disk, TestPane.labeled(tr("ДИСК"), diskBox), TestPane.labeled(tr("РЕЖИМ"), diskMode));
         ColumnConstraints c0 = new ColumnConstraints();
         c0.setMinWidth(120);
         g.getColumnConstraints().add(c0);
@@ -201,22 +196,21 @@ final class StressPane extends VBox {
         diskMode.disableProperty().bind(disk.selectedProperty().not());
         for (CheckBox c : List.of(cpu, ram, disk)) c.selectedProperty().addListener((o, a, b) -> refresh());
 
-        Label hint = new Label("Отметьте, что нагружать: можно одно, можно всё сразу. Нагрузка не ставит баллы — "
-                + "она показывает, держит ли компьютер скорость, не перегревается ли и нет ли ошибок.");
+        Label hint = new Label(tr("Отметьте, что нагружать: можно одно, можно всё сразу. Нагрузка не ставит баллы — она показывает, держит ли компьютер скорость, не перегревается ли и нет ли ошибок."));
         hint.getStyleClass().addAll("muted", "small");
         hint.setWrapText(true);
-        return new Panel("Что нагружать", hint, g);
+        return new Panel(tr("Что нагружать"), hint, g);
     }
 
     private VBox presetRow() {
         HBox row = new HBox(8);
         row.setAlignment(Pos.CENTER_LEFT);
-        Label caption = new Label("ГОТОВЫЕ ПРОВЕРКИ");
+        Label caption = new Label(tr("ГОТОВЫЕ ПРОВЕРКИ"));
         caption.getStyleClass().add("muted");
         caption.setMinWidth(Region.USE_PREF_SIZE);
         row.getChildren().add(caption);
         for (Preset p : Preset.values()) {
-            Button b = new Button("[ " + p.label + " · " + p.minutes + " МИН ]");
+            Button b = new Button(tr("[ {0} · {1} МИН ]", p.label, p.minutes));
             b.setMinWidth(Region.USE_PREF_SIZE);
             b.setTooltip(new Tooltip(p.about));
             b.setOnAction(e -> applyPreset(p));
@@ -242,7 +236,7 @@ final class StressPane extends VBox {
         }
         for (int i = 0; i < MINUTES.length; i++) if (MINUTES[i] == p.minutes) durationBox.getSelectionModel().select(i);
         stopOnError.setSelected(p != Preset.COOLING || stopOnError.isSelected());
-        presetAbout.setText(p.label + ": " + p.about + " Нажмите [ ЗАПУСТИТЬ НАГРУЗКУ ].");
+        presetAbout.setText(tr("{0}: {1} Нажмите [ ЗАПУСТИТЬ НАГРУЗКУ ].", p.label, p.about));
     }
 
     private HBox runRow() {
@@ -251,8 +245,8 @@ final class StressPane extends VBox {
         runButton.setOnAction(e -> start());
         stopOnError.setSelected(settings.stressStopOnError);
         stopOnError.setMinWidth(Region.USE_PREF_SIZE);
-        stopOnError.setTooltip(new Tooltip("Одной ошибки достаточно, чтобы понять: компьютер нестабилен. Дальше гонять нет смысла."));
-        HBox row = new HBox(14, TestPane.labeled("ДЛИТЕЛЬНОСТЬ", durationBox), stopOnError, runButton);
+        stopOnError.setTooltip(new Tooltip(tr("Одной ошибки достаточно, чтобы понять: компьютер нестабилен. Дальше гонять нет смысла.")));
+        HBox row = new HBox(14, TestPane.labeled(tr("ДЛИТЕЛЬНОСТЬ"), durationBox), stopOnError, runButton);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
@@ -261,7 +255,7 @@ final class StressPane extends VBox {
         stopButton.setMinWidth(Region.USE_PREF_SIZE);
         stopButton.setOnAction(e -> {
             stopButton.setDisable(true);
-            stopButton.setText("[ ОСТАНАВЛИВАЮ… ]");
+            stopButton.setText(tr("[ ОСТАНАВЛИВАЮ… ]"));
             ctx.taskRunner().cancelCurrent();
         });
         clock.getStyleClass().add("summary-total");
@@ -278,13 +272,13 @@ final class StressPane extends VBox {
         g.setHgap(14);
         g.setVgap(6);
         add(g, 0, 0, "CPU", cpuNow);
-        add(g, 1, 0, "К НАЧАЛУ", cpuDrift);
-        add(g, 2, 0, "ЗАГРУЗКА CPU", load);
-        add(g, 0, 1, "ЧАСТОТА", freq);
-        add(g, 1, 1, "ТЕМПЕРАТУРА", temp);
-        add(g, 2, 1, "ОШИБКИ", errors);
+        add(g, 1, 0, tr("К НАЧАЛУ"), cpuDrift);
+        add(g, 2, 0, tr("ЗАГРУЗКА CPU"), load);
+        add(g, 0, 1, tr("ЧАСТОТА"), freq);
+        add(g, 1, 1, tr("ТЕМПЕРАТУРА"), temp);
+        add(g, 2, 1, tr("ОШИБКИ"), errors);
         add(g, 0, 2, "RAM", ramNow);
-        add(g, 1, 2, "ДИСК", diskNow);
+        add(g, 1, 2, tr("ДИСК"), diskNow);
         for (int i = 0; i < 3; i++) {
             ColumnConstraints l = new ColumnConstraints();
             l.setMinWidth(Region.USE_PREF_SIZE);
@@ -294,7 +288,7 @@ final class StressPane extends VBox {
             g.getColumnConstraints().addAll(l, v);
         }
         graphCaption.getStyleClass().add("muted");
-        return new Panel("Сейчас", g, graphCaption, graph);
+        return new Panel(tr("Сейчас"), g, graphCaption, graph);
     }
 
     private static void add(GridPane g, int col, int row, String name, Label value) {
@@ -329,9 +323,8 @@ final class StressPane extends VBox {
 
     private void start() {
         StressTest.Config cfg = config();
-        if (cfg.disk() && cfg.diskWrite() && !WinxDialog.confirm(getScene().getWindow(), "Нагрузка диска",
-                "Режим «запись и чтение» пишет на диск без остановки — для SSD это расходует ресурс записи "
-                        + "(примерно 1–2 GB в секунду). Продолжить?", "Продолжить", false)) {
+        if (cfg.disk() && cfg.diskWrite() && !WinxDialog.confirm(getScene().getWindow(), tr("Нагрузка диска"),
+                tr("Режим «запись и чтение» пишет на диск без остановки — для SSD это расходует ресурс записи (примерно 1–2 GB в секунду). Продолжить?"), tr("Продолжить"), false)) {
             return;
         }
         save(cfg);
@@ -348,9 +341,9 @@ final class StressPane extends VBox {
         TaskRunner.Job<StressTest.Result> job = (listener, token) -> StressTest.run(cfg, token, live);
         CompletableFuture<StressTest.Result> future;
         try {
-            future = ctx.taskRunner().submit("Нагрузка", false, job, ProgressListener.NONE);
+            future = ctx.taskRunner().submit(tr("Нагрузка"), false, job, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(getScene().getWindow(), "Подождите", e.getMessage());
+            WinxDialog.info(getScene().getWindow(), tr("Подождите"), e.getMessage());
             return;
         }
         setBusy(true);
@@ -360,18 +353,17 @@ final class StressPane extends VBox {
         resultBox.getChildren().clear();
         for (Label l : List.of(cpuNow, cpuDrift, load, freq, temp, ramNow, diskNow, errors)) l.setText("—");
         errors.setText("0");
-        graphCaption.setText(cfg.cpu() ? "Скорость CPU, очков" : cfg.ram() ? "Скорость памяти, GB/s" : "Скорость диска, MB/s");
-        graph.reset(cfg.durationSec() > 0 ? cfg.durationSec() : 60, cfg.cpu() ? "очк." : cfg.ram() ? "GB/s" : "MB/s");
-        clock.setText("ИДЁТ · 00:00" + (cfg.durationSec() > 0 ? " из " + Format.duration(Duration.ofSeconds(cfg.durationSec())) : ""));
+        graphCaption.setText(cfg.cpu() ? tr("Скорость CPU, очков") : cfg.ram() ? tr("Скорость памяти, GB/s") : tr("Скорость диска, MB/s"));
+        graph.reset(cfg.durationSec() > 0 ? cfg.durationSec() : 60, cfg.cpu() ? tr("очк.") : cfg.ram() ? "GB/s" : "MB/s");
+        clock.setText(tr("ИДЁТ · 00:00{0}", cfg.durationSec() > 0 ? tr(" из {0}", Format.duration(Duration.ofSeconds(cfg.durationSec()))) : ""));
         future.whenComplete((r, error) -> Platform.runLater(() -> finish(r, error)));
     }
 
     private void onSample(StressTest.Sample s) {
         StressTest.Config cfg = running;
-        clock.setText("ИДЁТ · " + Format.duration(Duration.ofSeconds(Math.round(s.sec())))
-                + (cfg.durationSec() > 0 ? " из " + Format.duration(Duration.ofSeconds(cfg.durationSec())) : ""));
+        clock.setText(tr("ИДЁТ · {0}{1}", Format.duration(Duration.ofSeconds(Math.round(s.sec()))), cfg.durationSec() > 0 ? tr(" из {0}", Format.duration(Duration.ofSeconds(cfg.durationSec()))) : ""));
         if (s.cpuPoints() != null) {
-            cpuNow.setText(BenchmarkTool.points(s.cpuPoints()) + " очк.");
+            cpuNow.setText(tr("{0} очк.", BenchmarkTool.points(s.cpuPoints())));
             if (s.sec() > 3 && firstCpu.size() < 15) firstCpu.add(s.cpuPoints());
             if (firstCpu.size() >= 5) {
                 double base = firstCpu.stream().mapToDouble(Double::doubleValue).average().orElse(0);
@@ -380,7 +372,7 @@ final class StressPane extends VBox {
         }
         load.setText(Math.round(s.telemetry().loadPct()) + " %");
         freq.setText(s.telemetry().freqMhz() > 0 ? Math.round(s.telemetry().freqMhz()) + " MHz" : "—");
-        temp.setText(s.telemetry().tempC() == null ? "— (Windows не сообщает)" : Math.round(s.telemetry().tempC()) + " °C");
+        temp.setText(s.telemetry().tempC() == null ? tr("— (Windows не сообщает)") : Math.round(s.telemetry().tempC()) + " °C");
         if (s.ramGBps() != null) ramNow.setText(BenchmarkRunner.fmt(s.ramGBps()) + " GB/s");
         if (s.diskMBps() != null) diskNow.setText(BenchmarkRunner.fmt(s.diskMBps()) + " MB/s");
         errors.setText(String.valueOf(s.errors()));
@@ -402,11 +394,8 @@ final class StressPane extends VBox {
         }
         new BenchHistory(ctx.paths().historyFile()).add(r);
         long errs = r.cpuErrors() + r.ramErrors();
-        ctx.actionLog().append("benchmark", "Нагрузка " + r.what() + ": " + Format.duration(Duration.ofSeconds(Math.round(r.seconds())))
-                + ", ошибок " + errs);
-        status.setText((errs > 0 ? "[ ERR ] " : "[ OK ] ") + (r.stoppedByUser() ? "Нагрузка остановлена" : "Нагрузка завершена")
-                + " через " + Format.duration(Duration.ofSeconds(Math.round(r.seconds())))
-                + (errs > 0 ? " — найдены ошибки: " + errs : " — ошибок нет"));
+        ctx.actionLog().append("benchmark", tr("Нагрузка {0}: {1}, ошибок {2}", r.what(), Format.duration(Duration.ofSeconds(Math.round(r.seconds()))), errs));
+        status.setText(tr("{0}{1} через {2}{3}", errs > 0 ? "[ ERR ] " : "[ OK ] ", r.stoppedByUser() ? tr("Нагрузка остановлена") : tr("Нагрузка завершена"), Format.duration(Duration.ofSeconds(Math.round(r.seconds()))), errs > 0 ? tr(" — найдены ошибки: {0}", errs) : tr(" — ошибок нет")));
         showResult(r);
         onSaved.run();
     }
@@ -416,50 +405,49 @@ final class StressPane extends VBox {
         g.setHgap(18);
         g.setVgap(5);
         int row = 0;
-        row = line(g, row, "НАГРУЗКА", r.what());
-        row = line(g, row, "ДЛИТЕЛЬНОСТЬ", Format.duration(Duration.ofSeconds(Math.round(r.seconds()))));
+        row = line(g, row, tr("НАГРУЗКА"), r.what());
+        row = line(g, row, tr("ДЛИТЕЛЬНОСТЬ"), Format.duration(Duration.ofSeconds(Math.round(r.seconds()))));
         if (r.cpuAvg() != null) {
-            row = line(g, row, "CPU В СРЕДНЕМ", BenchmarkTool.points(r.cpuAvg()) + " очк.");
+            row = line(g, row, tr("CPU В СРЕДНЕМ"), tr("{0} очк.", BenchmarkTool.points(r.cpuAvg())));
             Double drop = r.cpuDropPct();
             if (drop != null) {
-                String verdict = drop < -10 ? " — скорость заметно упала: похоже на перегрев (троттлинг)"
-                        : drop < -4 ? " — небольшое снижение к концу" : " — скорость держится";
-                row = line(g, row, "НАЧАЛО → КОНЕЦ", BenchmarkTool.points(r.cpuStart()) + " → "
+                String verdict = drop < -10 ? tr(" — скорость заметно упала: похоже на перегрев (троттлинг)")
+                        : drop < -4 ? tr(" — небольшое снижение к концу") : tr(" — скорость держится");
+                row = line(g, row, tr("НАЧАЛО → КОНЕЦ"), BenchmarkTool.points(r.cpuStart()) + " → "
                         + BenchmarkTool.points(r.cpuEnd()) + "  (" + BenchmarkTool.diff(r.cpuEnd(), r.cpuStart()) + ")" + verdict);
             } else {
-                row = line(g, row, "НАЧАЛО → КОНЕЦ", "нужно хотя бы 35 секунд нагрузки");
+                row = line(g, row, tr("НАЧАЛО → КОНЕЦ"), tr("нужно хотя бы 35 секунд нагрузки"));
             }
-            row = line(g, row, "ОШИБКИ CPU", r.cpuErrors() == 0 ? "нет" : r.cpuErrors() + " — процессор нестабилен");
+            row = line(g, row, tr("ОШИБКИ CPU"), r.cpuErrors() == 0 ? tr("нет") : tr("{0} — процессор нестабилен", r.cpuErrors()));
         }
         if (r.ramAvgGBps() != null) {
-            row = line(g, row, "RAM В СРЕДНЕМ", BenchmarkRunner.fmt(r.ramAvgGBps()) + " GB/s");
-            row = line(g, row, "ОШИБКИ ПАМЯТИ", r.ramErrors() == 0 ? "нет" : r.ramErrors() + " — память сбоит");
+            row = line(g, row, tr("RAM В СРЕДНЕМ"), BenchmarkRunner.fmt(r.ramAvgGBps()) + " GB/s");
+            row = line(g, row, tr("ОШИБКИ ПАМЯТИ"), r.ramErrors() == 0 ? tr("нет") : tr("{0} — память сбоит", r.ramErrors()));
         }
-        if (r.diskAvgMBps() != null) row = line(g, row, "ДИСК В СРЕДНЕМ", BenchmarkRunner.fmt(r.diskAvgMBps()) + " MB/s");
-        if (r.minFreqMhz() != null) row = line(g, row, "ЧАСТОТА CPU", BenchmarkTool.points(r.minFreqMhz()) + "–"
+        if (r.diskAvgMBps() != null) row = line(g, row, tr("ДИСК В СРЕДНЕМ"), BenchmarkRunner.fmt(r.diskAvgMBps()) + " MB/s");
+        if (r.minFreqMhz() != null) row = line(g, row, tr("ЧАСТОТА CPU"), BenchmarkTool.points(r.minFreqMhz()) + "–"
                 + BenchmarkTool.points(r.maxFreqMhz()) + " MHz");
-        row = line(g, row, "ТЕМПЕРАТУРА", r.maxTempC() == null ? (ctx.admin()
-                ? "Windows не сообщает: датчик этого процессора недоступен программам без своего драйвера"
-                : "Windows не сообщает без прав администратора") : "до " + Math.round(r.maxTempC()) + " °C");
-        if (r.problem() != null) line(g, row, "ЗАМЕЧАНИЕ", r.problem());
-        Panel panel = new Panel("Итог нагрузки", g);
+        row = line(g, row, tr("ТЕМПЕРАТУРА"), r.maxTempC() == null ? (ctx.admin()
+                ? tr("Windows не сообщает: датчик этого процессора недоступен программам без своего драйвера")
+                : tr("Windows не сообщает без прав администратора")) : tr("до {0} °C", Math.round(r.maxTempC())));
+        if (r.problem() != null) line(g, row, tr("ЗАМЕЧАНИЕ"), r.problem());
+        Panel panel = new Panel(tr("Итог нагрузки"), g);
         if (r.maxTempC() == null && !ctx.admin()) panel.getChildren().add(adminRow());
         resultBox.getChildren().setAll(panel);
     }
 
     /** Temperature needs administrator rights on most PCs; even then some sensors stay hidden. */
     private VBox adminRow() {
-        Button b = new Button("[ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]");
+        Button b = new Button(tr("[ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]"));
         b.setMinWidth(Region.USE_PREF_SIZE);
         b.setOnAction(e -> {
             if (Privileges.relaunchAsAdmin()) {
                 Platform.exit();
             } else {
-                WinxDialog.info(getScene().getWindow(), "Права администратора", "Перезапуск отменён.");
+                WinxDialog.info(getScene().getWindow(), tr("Права администратора"), tr("Перезапуск отменён."));
             }
         });
-        Label note = new Label("С правами администратора OptiCore может прочитать температуру процессора. "
-                + "На части ноутбуков Windows не отдаёт её никому, кроме программ производителя, — тогда она так и останется пустой.");
+        Label note = new Label(tr("С правами администратора OptiCore может прочитать температуру процессора. На части ноутбуков Windows не отдаёт её никому, кроме программ производителя, — тогда она так и останется пустой."));
         note.getStyleClass().addAll("muted", "small");
         note.setWrapText(true);
         return new VBox(6, note, b);
@@ -480,7 +468,7 @@ final class StressPane extends VBox {
         onBusy.accept(on);
         setup.setDisable(on);
         stopButton.setDisable(false);
-        stopButton.setText("[ ОСТАНОВИТЬ ]");
+        stopButton.setText(tr("[ ОСТАНОВИТЬ ]"));
         stopButton.setVisible(on);
         livePanel.setManaged(true);
         livePanel.setVisible(true);

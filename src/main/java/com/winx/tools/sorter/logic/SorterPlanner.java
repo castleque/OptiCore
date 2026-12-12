@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static com.winx.core.L.tr;
+
 /**
  * Builds a {@link SortPlan} for the top level of a folder. Reads only names, attributes
  * and the "downloaded from" mark; never changes anything (SRS FR-S02, FR-S05, FR-S06).
@@ -78,7 +80,7 @@ public final class SorterPlanner {
         skipped.sort(Comparator.comparing(s -> s.path().getFileName().toString().toLowerCase()));
 
         listener.progress(1, "");
-        listener.log(Level.INFO, "Найдено к сортировке: " + items.size() + ", пропущено: " + skipped.size());
+        listener.log(Level.INFO, tr("Найдено к сортировке: {0}, пропущено: {1}", items.size(), skipped.size()));
         return new SortPlan(folder, List.copyOf(items), List.copyOf(skipped));
     }
 

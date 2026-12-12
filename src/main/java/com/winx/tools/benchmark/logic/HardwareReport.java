@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import static com.winx.core.L.tr;
+
 /**
  * What is inside the PC, as Windows reports it without administrator rights: memory modules and
  * slots, physical disks with their type and health, graphics cards, CPU.
@@ -53,7 +55,7 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
             if (bus.equals("USB")) return "USB";
             if (media.equals("HDD")) return "HDD";
             if (media.equals("SSD")) return (bus.equals("NVMe") ? "NVMe " : bus.equals("SATA") ? "SATA " : "") + "SSD";
-            return bus.isEmpty() ? "диск" : bus;
+            return bus.isEmpty() ? tr("диск") : bus;
         }
     }
 

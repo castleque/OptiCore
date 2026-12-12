@@ -14,6 +14,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * What was there before OptiCore changed something that is not a registry switch: the power plan,
  * startup, scheduled tasks, Windows components. Key → original value, kept in changes-backup.json.
@@ -85,7 +87,7 @@ public final class UndoStore {
             Files.writeString(tmp, GSON.toJson(saved), StandardCharsets.UTF_8);
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            throw new UncheckedIOException("Не удалось сохранить прежние значения", e);
+            throw new UncheckedIOException(tr("Не удалось сохранить прежние значения"), e);
         }
     }
 }

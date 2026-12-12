@@ -125,17 +125,6 @@ class MaintenanceTest {
     }
 
     @Test
-    void batteryWear() {
-        Battery b = new Battery(80080, 63140, true, 0);
-        assertEquals(79, b.percent());
-        assertFalse(b.worn());
-        assertEquals("новая держала 80 Wh, сейчас 63 Wh", b.capacity());
-        assertTrue(new Battery(5000, 3400, false, 0).worn());
-        assertEquals("", new Battery(5000, 3400, false, 0).capacity());
-        assertEquals(100, new Battery(5000, 5200, false, 0).percent());
-    }
-
-    @Test
     void timeoutsAreReadInSeconds() {
         assertArrayEquals(new long[]{600, 300}, Power.parseValues("""
                     Минимальная возможная настройка: 0x00000000

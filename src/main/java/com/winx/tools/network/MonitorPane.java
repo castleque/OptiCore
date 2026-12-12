@@ -29,6 +29,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** Monitor tab: a ping a second for minutes, to catch drops and spikes a single test misses. */
 final class MonitorPane extends VBox {
 
@@ -40,8 +42,8 @@ final class MonitorPane extends VBox {
     private final Consumer<Boolean> busyChanged;
     private final Runnable saved;
     private final ComboBox<String> length = new ComboBox<>();
-    private final Button start = new Button("[ НАЧАТЬ МОНИТОРИНГ ]");
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button start = new Button(tr("[ НАЧАТЬ МОНИТОРИНГ ]"));
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Label elapsed = NetUi.label("—", "summary-total");
     private final Label now = NetUi.label("—", "summary-total");
     private final Label median = NetUi.label("—", "summary-total");
@@ -72,7 +74,7 @@ final class MonitorPane extends VBox {
         this.history = history;
         this.busyChanged = busyChanged;
         this.saved = saved;
-        for (int m : MINUTES) length.getItems().add(m == 0 ? "до остановки" : m + " мин");
+        for (int m : MINUTES) length.getItems().add(m == 0 ? tr("до остановки") : tr("{0} мин", m));
         int saved0 = ctx.settings().network.monitorMinutes;
         for (int i = 0; i < MINUTES.length; i++) if (MINUTES[i] == saved0) length.getSelectionModel().select(i);
         start.getStyleClass().add("primary");
@@ -83,24 +85,21 @@ final class MonitorPane extends VBox {
         for (Button b : new Button[]{start, stop}) b.setMinWidth(Region.USE_PREF_SIZE);
         status.managedProperty().bind(status.textProperty().isNotEmpty());
         status.visibleProperty().bind(status.managedProperty());
-        HBox row = new HBox(10, NetUi.label("ДЛИТЕЛЬНОСТЬ", "muted"), length, start, stop);
+        HBox row = new HBox(10, NetUi.label(tr("ДЛИТЕЛЬНОСТЬ"), "muted"), length, start, stop);
         row.setAlignment(Pos.CENTER_LEFT);
 
         GridPane live = new GridPane();
         live.setHgap(14);
         live.setVgap(6);
-        live.addRow(0, NetUi.label("ПРОШЛО", "muted"), elapsed, NetUi.label("ПИНГ СЕЙЧАС", "muted"), now,
-                NetUi.label("ОБЫЧНЫЙ ПИНГ", "muted"), median, NetUi.label("ДО РОУТЕРА", "muted"), router);
-        live.addRow(1, NetUi.label("ПОТЕРИ", "muted"), loss, NetUi.label("СКАЧКИ", "muted"), spikes,
-                NetUi.label("ОБРЫВЫ", "muted"), outages);
+        live.addRow(0, NetUi.label(tr("ПРОШЛО"), "muted"), elapsed, NetUi.label(tr("ПИНГ СЕЙЧАС"), "muted"), now,
+                NetUi.label(tr("ОБЫЧНЫЙ ПИНГ"), "muted"), median, NetUi.label(tr("ДО РОУТЕРА"), "muted"), router);
+        live.addRow(1, NetUi.label(tr("ПОТЕРИ"), "muted"), loss, NetUi.label(tr("СКАЧКИ"), "muted"), spikes,
+                NetUi.label(tr("ОБРЫВЫ"), "muted"), outages);
         graph.reset(60, "ms");
-        Label caption = NetUi.text("Пинг до интернета раз в секунду. Потерянные ответы рисуются пиком до "
-                + ConnectionMonitor.TIMEOUT_MS + " ms. Обрыв — " + ConnectionMonitor.OUTAGE_SECONDS
-                + " и больше секунд подряд без ответа; скачок — пинг вдвое выше обычного и на 80+ ms.", "muted");
-        getChildren().addAll(NetUi.notice("[ i ]  Пингует интернет и роутер раз в секунду, чтобы поймать обрывы и скачки, "
-                + "которые разовый тест не видит. Трафика почти нет — можно работать и играть дальше."),
-                row, new Panel("Сейчас", live, graph, caption), status, result, new Panel("События", events));
-        events.getChildren().add(NetUi.label("Событий пока нет.", "muted"));
+        Label caption = NetUi.text(tr("Пинг до интернета раз в секунду. Потерянные ответы рисуются пиком до {0} ms. Обрыв — {1} и больше секунд подряд без ответа; скачок — пинг вдвое выше обычного и на 80+ ms.", ConnectionMonitor.TIMEOUT_MS, ConnectionMonitor.OUTAGE_SECONDS), "muted");
+        getChildren().addAll(NetUi.notice(tr("[ i ]  Пингует интернет и роутер раз в секунду, чтобы поймать обрывы и скачки, которые разовый тест не видит. Трафика почти нет — можно работать и играть дальше.")),
+                row, new Panel(tr("Сейчас"), live, graph, caption), status, result, new Panel(tr("События"), events));
+        events.getChildren().add(NetUi.label(tr("Событий пока нет."), "muted"));
     }
 
     private void run() {
@@ -111,7 +110,7 @@ final class MonitorPane extends VBox {
         String server = ctx.settings().network.server;
         CompletableFuture<ConnectionMonitor.Result> f;
         try {
-            f = ctx.taskRunner().submit("Мониторинг соединения", false, (listener, token) -> {
+            f = ctx.taskRunner().submit(tr("Мониторинг соединения"), false, (listener, token) -> {
                 String gw = LocalNet.gateway();
                 String conn = ConnectionType.detect();
                 try (CloudflareBackend b = new CloudflareBackend(server)) {
@@ -120,12 +119,12 @@ final class MonitorPane extends VBox {
                 }
             }, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(window(), "Подождите", e.getMessage());
+            WinxDialog.info(window(), tr("Подождите"), e.getMessage());
             return;
         }
         resetLive();
         setBusy(true);
-        status.setText("[ .. ] Мониторинг идёт. Можно переключиться на другую вкладку — он продолжится.");
+        status.setText(tr("[ .. ] Мониторинг идёт. Можно переключиться на другую вкладку — он продолжится."));
         f.whenComplete((r, err) -> Platform.runLater(() -> finish(r, err)));
     }
 
@@ -143,7 +142,7 @@ final class MonitorPane extends VBox {
     private void onSample(ConnectionMonitor.Sample s) {
         sent++;
         elapsed.setText(NetUi.duration(s.sec()));
-        router.setText(s.routerMs() == null ? "нет ответа" : NetUi.ms(s.routerMs()));
+        router.setText(s.routerMs() == null ? tr("нет ответа") : NetUi.ms(s.routerMs()));
         if (s.netMs() == null) {
             lostCount++;
             if (lostRun == 0) {
@@ -152,21 +151,21 @@ final class MonitorPane extends VBox {
             }
             lostRun++;
             if (s.routerMs() != null) routerSilentInRun = false;
-            now.setText("нет ответа");
+            now.setText(tr("нет ответа"));
             points.add(new double[]{s.sec(), ConnectionMonitor.TIMEOUT_MS});
         } else {
             if (lostRun >= ConnectionMonitor.OUTAGE_SECONDS) {
                 outageCount++;
                 double len = s.sec() - lostSince;
-                event("[ XX ]", "обрыв " + Math.round(len) + " с" + (routerSilentInRun
-                        ? " — роутер тоже не отвечал: проблема дома (Wi-Fi или роутер)"
-                        : " — роутер отвечал: проблема у провайдера"), lostSince, "rating-bad");
+                event("[ XX ]", tr("обрыв {0} с{1}", Math.round(len), routerSilentInRun
+                        ? tr(" — роутер тоже не отвечал: проблема дома (Wi-Fi или роутер)")
+                        : tr(" — роутер отвечал: проблема у провайдера")), lostSince, "rating-bad");
             }
             lostRun = 0;
             double usual = tracker.median();
             if (tracker.offer(s.netMs())) {
                 spikeCount++;
-                event("[ !! ]", "скачок пинга до " + NetUi.ms(s.netMs()) + " (обычно " + NetUi.ms(usual) + ")", s.sec(), "secondary");
+                event("[ !! ]", tr("скачок пинга до {0} (обычно {1})", NetUi.ms(s.netMs()), NetUi.ms(usual)), s.sec(), "secondary");
             }
             now.setText(NetUi.ms(s.netMs()));
             points.add(new double[]{s.sec(), s.netMs()});
@@ -189,49 +188,46 @@ final class MonitorPane extends VBox {
         if (err != null) {
             Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
             AppLog.error("Monitor failed", cause);
-            status.setText("[ ERR ] Мониторинг прервался: " + cause.getMessage());
+            status.setText(tr("[ ERR ] Мониторинг прервался: {0}", cause.getMessage()));
             return;
         }
         if (r.sent() == 0) {
-            status.setText("[ -- ] Мониторинг остановлен до первого замера.");
+            status.setText(tr("[ -- ] Мониторинг остановлен до первого замера."));
             return;
         }
         history.addMonitor(r);
         saved.run();
         String verdict = verdict(r);
-        ctx.actionLog().append("network", "Мониторинг " + NetUi.duration(r.durationSec()) + ": " + verdict);
-        status.setText((r.stoppedByUser() ? "[ OK ] Мониторинг остановлен через " : "[ OK ] Мониторинг завершён: ")
+        ctx.actionLog().append("network", tr("Мониторинг {0}: {1}", NetUi.duration(r.durationSec()), verdict));
+        status.setText((r.stoppedByUser() ? tr("[ OK ] Мониторинг остановлен через ") : tr("[ OK ] Мониторинг завершён: "))
                 + NetUi.duration(r.durationSec()) + ".");
-        if (events.getChildren().isEmpty()) events.getChildren().add(NetUi.label("Ни обрывов, ни скачков.", "muted"));
+        if (events.getChildren().isEmpty()) events.getChildren().add(NetUi.label(tr("Ни обрывов, ни скачков."), "muted"));
         GridPane g = new GridPane();
         g.setHgap(14);
         g.setVgap(6);
         int y = 0;
-        g.addRow(y++, NetUi.label("ДЛИТЕЛЬНОСТЬ", "muted"), NetUi.label(NetUi.duration(r.durationSec()) + " · " + r.sent() + " замеров", "summary-total"));
-        g.addRow(y++, NetUi.label("ПИНГ", "muted"), NetUi.label("обычно " + NetUi.ms(r.medianMs()) + " · 95% быстрее "
-                + NetUi.ms(r.p95Ms()) + " · максимум " + NetUi.ms(r.maxMs()), "summary-total"));
-        g.addRow(y++, NetUi.label("ПОТЕРИ", "muted"), NetUi.label(NetUi.pct(Math.round(r.lossPct() * 10) / 10.0)
-                + " (" + r.lost() + " из " + r.sent() + ")", "summary-total"));
-        g.addRow(y++, NetUi.label("СКАЧКИ", "muted"), NetUi.label(String.valueOf(r.spikes()), "summary-total"));
-        g.addRow(y++, NetUi.label("ОБРЫВЫ", "muted"), NetUi.label(r.outages().isEmpty() ? "нет" : r.outages().size()
-                + ", самый долгий " + Math.round(r.longestOutageSec()) + " с", "summary-total"));
+        g.addRow(y++, NetUi.label(tr("ДЛИТЕЛЬНОСТЬ"), "muted"), NetUi.label(tr("{0} · {1} замеров", NetUi.duration(r.durationSec()), r.sent()), "summary-total"));
+        g.addRow(y++, NetUi.label(tr("ПИНГ"), "muted"), NetUi.label(tr("обычно {0} · 95% быстрее {1} · максимум {2}", NetUi.ms(r.medianMs()), NetUi.ms(r.p95Ms()), NetUi.ms(r.maxMs())), "summary-total"));
+        g.addRow(y++, NetUi.label(tr("ПОТЕРИ"), "muted"), NetUi.label(tr("{0} ({1} из {2})", NetUi.pct(Math.round(r.lossPct() * 10) / 10.0), r.lost(), r.sent()), "summary-total"));
+        g.addRow(y++, NetUi.label(tr("СКАЧКИ"), "muted"), NetUi.label(String.valueOf(r.spikes()), "summary-total"));
+        g.addRow(y++, NetUi.label(tr("ОБРЫВЫ"), "muted"), NetUi.label(r.outages().isEmpty() ? tr("нет") : tr("{0}, самый долгий {1} с", r.outages().size(), Math.round(r.longestOutageSec())), "summary-total"));
         if (r.routerLossPct() != null) {
-            g.addRow(y, NetUi.label("ДО РОУТЕРА", "muted"), NetUi.label("потери " + NetUi.pct(Math.round(r.routerLossPct() * 10) / 10.0),
+            g.addRow(y, NetUi.label(tr("ДО РОУТЕРА"), "muted"), NetUi.label(tr("потери {0}", NetUi.pct(Math.round(r.routerLossPct() * 10) / 10.0)),
                     "summary-total"));
         }
-        result.getChildren().setAll(new Panel("Итог", NetUi.label(verdict.toUpperCase(java.util.Locale.ROOT), "metric-big"), g));
+        result.getChildren().setAll(new Panel(tr("Итог"), NetUi.label(verdict.toUpperCase(java.util.Locale.ROOT), "metric-big"), g));
     }
 
     /** One line about the whole run. */
     static String verdict(ConnectionMonitor.Result r) {
         long home = r.outages().stream().filter(ConnectionMonitor.Outage::routerToo).count();
         if (!r.outages().isEmpty()) {
-            return "Обрывов: " + r.outages().size() + (home == r.outages().size() ? " — дома (Wi-Fi или роутер)"
-                    : home == 0 ? " — у провайдера" : ", из них дома " + home);
+            return tr("Обрывов: {0}{1}", r.outages().size(), home == r.outages().size() ? tr(" — дома (Wi-Fi или роутер)")
+                    : home == 0 ? tr(" — у провайдера") : tr(", из них дома {0}", home));
         }
-        if (r.lossPct() >= 2) return "Связь теряет пакеты";
-        if (r.spikes() * 100.0 / Math.max(1, r.sent() - r.lost()) >= 5) return "Пинг часто скачет";
-        return "Соединение стабильное";
+        if (r.lossPct() >= 2) return tr("Связь теряет пакеты");
+        if (r.spikes() * 100.0 / Math.max(1, r.sent() - r.lost()) >= 5) return tr("Пинг часто скачет");
+        return tr("Соединение стабильное");
     }
 
     private void setBusy(boolean b) {

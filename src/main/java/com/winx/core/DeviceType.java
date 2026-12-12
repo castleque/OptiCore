@@ -6,19 +6,21 @@ import com.sun.jna.Structure;
 
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /**
  * Laptop, desktop or something else. Asked from three places, best first:
  * the case type in the BIOS (SMBIOS chassis), the platform role Windows takes from the firmware
  * (the same as {@code Win32_ComputerSystem.PCSystemType}) and, last, whether there is a battery.
  */
 public enum DeviceType {
-    LAPTOP("Ноутбук"),
-    TABLET("Планшет"),
-    DESKTOP("Настольный ПК"),
-    ALL_IN_ONE("Моноблок"),
-    MINI_PC("Мини-ПК"),
-    SERVER("Сервер"),
-    UNKNOWN("Компьютер");
+    LAPTOP(tr("Ноутбук")),
+    TABLET(tr("Планшет")),
+    DESKTOP(tr("Настольный ПК")),
+    ALL_IN_ONE(tr("Моноблок")),
+    MINI_PC(tr("Мини-ПК")),
+    SERVER(tr("Сервер")),
+    UNKNOWN(tr("Компьютер"));
 
     private final String label;
 

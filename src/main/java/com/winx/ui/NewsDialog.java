@@ -14,13 +14,15 @@ import javafx.stage.Window;
 
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** The whole changelog. */
 final class NewsDialog {
 
     private NewsDialog() {}
 
     static void show(Window owner, List<News.Entry> entries) {
-        Stage stage = Dialogs.stage(owner, "Новости");
+        Stage stage = Dialogs.stage(owner, tr("Новости"));
         VBox list = new VBox(18);
         for (News.Entry e : entries) list.getChildren().add(entry(e, Integer.MAX_VALUE));
         ScrollPane scroll = new ScrollPane(list);
@@ -28,7 +30,7 @@ final class NewsDialog {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setPrefHeight(440);
 
-        Button close = new Button("[ ЗАКРЫТЬ ]");
+        Button close = new Button(tr("[ ЗАКРЫТЬ ]"));
         close.getStyleClass().add("primary");
         close.setCancelButton(true);
         close.setDefaultButton(true);
@@ -38,8 +40,8 @@ final class NewsDialog {
         HBox actions = new HBox(spacer, close);
         actions.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox root = new VBox(Dialogs.title("НОВОСТИ OPTICORE"),
-                Dialogs.hint("Все изменения программы, новые сверху."), scroll, actions);
+        VBox root = new VBox(Dialogs.title(tr("НОВОСТИ OPTICORE")),
+                Dialogs.hint(tr("Все изменения программы, новые сверху.")), scroll, actions);
         Dialogs.showAndWait(stage, owner, root, 640);
     }
 
@@ -57,7 +59,7 @@ final class NewsDialog {
         int n = 0;
         for (String item : e.items()) {
             if (n++ == maxItems) {
-                Label more = new Label("… и ещё " + (e.items().size() - maxItems));
+                Label more = new Label(tr("… и ещё {0}", e.items().size() - maxItems));
                 more.getStyleClass().addAll("muted", "small");
                 box.getChildren().add(more);
                 break;

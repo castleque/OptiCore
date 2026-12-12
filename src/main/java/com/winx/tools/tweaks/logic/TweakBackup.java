@@ -16,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * What each tweak found before OptiCore changed it, so «Вернуть как было» puts back exactly that —
  * not some default. Kept in tweaks-backup.json in the data folder; one entry per tweak, written once,
@@ -73,7 +75,7 @@ public final class TweakBackup {
         saved.put(tweakId, new ArrayList<>(values));
         if (!save()) { // without the originals there would be no way back: do not change anything
             saved.remove(tweakId);
-            throw new IllegalStateException("Не удалось сохранить прежние значения, поэтому ничего не изменено");
+            throw new IllegalStateException(tr("Не удалось сохранить прежние значения, поэтому ничего не изменено"));
         }
     }
 

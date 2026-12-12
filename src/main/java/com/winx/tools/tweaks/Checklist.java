@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import static com.winx.core.L.tr;
+
 /**
  * Rows with a tick that shows the wanted state of something (on/off), and one [ ПРИМЕНИТЬ ] that
  * hands over only the rows whose tick differs from how things are now.
@@ -29,7 +31,7 @@ final class Checklist<T> extends VBox {
     private final List<Row<T>> rows = new ArrayList<>();
     private final VBox list = new VBox(10);
     private final Button apply;
-    private final Button reset = Ui.button("ОТМЕНИТЬ ВЫБОР", this::resetTicks);
+    private final Button reset = Ui.button(tr("ОТМЕНИТЬ ВЫБОР"), this::resetTicks);
 
     /**
      * @param applyText text of the apply button

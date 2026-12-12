@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * Which DNS server answers fastest from here. Every server is asked about the same popular sites in
  * turns, so a slow moment of the line hits all of them alike. The first round is mostly
@@ -21,11 +23,11 @@ public final class DnsBench {
     public record Server(String name, String primary, String secondary, String note) {}
 
     public static final List<Server> PUBLIC = List.of(
-            new Server("Cloudflare", "1.1.1.1", "1.0.0.1", "быстрый, не хранит историю"),
+            new Server("Cloudflare", "1.1.1.1", "1.0.0.1", tr("быстрый, не хранит историю")),
             new Server("Google", "8.8.8.8", "8.8.4.4", ""),
-            new Server("Quad9", "9.9.9.9", "149.112.112.112", "блокирует опасные сайты"),
-            new Server("Яндекс", "77.88.8.8", "77.88.8.1", ""),
-            new Server("AdGuard", "94.140.14.14", "94.140.15.15", "блокирует рекламу и трекеры"));
+            new Server("Quad9", "9.9.9.9", "149.112.112.112", tr("блокирует опасные сайты")),
+            new Server(tr("Яндекс"), "77.88.8.8", "77.88.8.1", ""),
+            new Server("AdGuard", "94.140.14.14", "94.140.15.15", tr("блокирует рекламу и трекеры")));
 
     public static final List<String> DOMAINS = List.of("google.com", "youtube.com", "wikipedia.org", "microsoft.com",
             "github.com", "telegram.org", "vk.com", "yandex.ru", "steampowered.com", "discord.com", "amazon.com",
@@ -58,7 +60,7 @@ public final class DnsBench {
                 .filter(s -> s.primary().equals(first) || first.equals(s.secondary())).findFirst().orElse(null);
         String cur = known != null ? known.primary() : first;
         if (cur != null) {
-            servers.put(cur, known != null ? known : new Server(LocalNet.isPrivate(cur) ? "Роутер" : "Провайдер", cur, null, ""));
+            servers.put(cur, known != null ? known : new Server(LocalNet.isPrivate(cur) ? tr("Роутер") : tr("Провайдер"), cur, null, ""));
         }
         for (Server s : PUBLIC) servers.putIfAbsent(s.primary(), s);
 
@@ -111,17 +113,15 @@ public final class DnsBench {
         Row current = sorted.stream().filter(Row::current).findFirst().orElse(null);
         String advice;
         if (best == null) {
-            advice = "Ни один DNS-сервер не отвечает стабильно — похоже, проблема с самим подключением.";
+            advice = tr("Ни один DNS-сервер не отвечает стабильно — похоже, проблема с самим подключением.");
         } else if (current == null) {
-            advice = "Не удалось узнать, какой DNS у вас сейчас. Быстрее всех ответил " + best.server().name() + ".";
+            advice = tr("Не удалось узнать, какой DNS у вас сейчас. Быстрее всех ответил {0}.", best.server().name());
         } else if (current == best) {
-            advice = "Ваш DNS (" + current.server().name() + ") и так самый быстрый — менять ничего не нужно.";
+            advice = tr("Ваш DNS ({0}) и так самый быстрый — менять ничего не нужно.", current.server().name());
         } else if (current.reliable() && current.medianMs() <= best.medianMs() * 1.2 + 5) {
-            advice = "Ваш DNS (" + current.server().name() + ") почти такой же быстрый, как лучший — менять не обязательно.";
+            advice = tr("Ваш DNS ({0}) почти такой же быстрый, как лучший — менять не обязательно.", current.server().name());
         } else {
-            advice = best.server().name() + " отвечает за " + Diagnosis.ms(best.medianMs()) + ", ваш текущий — "
-                    + (current.medianMs() == null ? "не отвечает" : "за " + Diagnosis.ms(current.medianMs()))
-                    + ". Новые сайты будут открываться быстрее; на скорость загрузки DNS не влияет.";
+            advice = tr("{0} отвечает за {1}, ваш текущий — {2}. Новые сайты будут открываться быстрее; на скорость загрузки DNS не влияет.", best.server().name(), Diagnosis.ms(best.medianMs()), current.medianMs() == null ? tr("не отвечает") : tr("за {0}", Diagnosis.ms(current.medianMs())));
         }
         return new Result(List.copyOf(sorted), best, current, advice);
     }

@@ -3,6 +3,8 @@ package com.winx.core;
 import java.awt.Desktop;
 import java.nio.file.Path;
 
+import static com.winx.core.L.tr;
+
 /** The Windows Recycle Bin: its size, emptying it, and sending one file into it. */
 public final class RecycleBinApi {
 
@@ -40,7 +42,7 @@ public final class RecycleBinApi {
     /** Moves one file or folder to the Recycle Bin. False if it could not (busy, no access). */
     public static boolean moveToTrash(Path p) {
         if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.MOVE_TO_TRASH)) {
-            throw new IllegalStateException("Корзина Windows недоступна: файлы не тронуты.");
+            throw new IllegalStateException(tr("Корзина Windows недоступна: файлы не тронуты."));
         }
         return Desktop.getDesktop().moveToTrash(p.toFile());
     }

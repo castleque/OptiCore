@@ -11,15 +11,17 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.winx.core.L.tr;
+
 /** Power plans, the Windows 11 power mode, hibernation and USB sleep — through powercfg and powrprof. */
 public final class Power {
 
     public record Scheme(String guid, String name, boolean active) {}
 
     public enum Mode {
-        EFFICIENCY("961cc777-2547-4f9d-8174-7d86181b8a7a", "Экономия энергии"),
-        BALANCED("00000000-0000-0000-0000-000000000000", "Сбалансированный"),
-        PERFORMANCE("ded574b5-45a0-4f42-8737-46345c09c238", "Макс. производительность");
+        EFFICIENCY("961cc777-2547-4f9d-8174-7d86181b8a7a", tr("Экономия энергии")),
+        BALANCED("00000000-0000-0000-0000-000000000000", tr("Сбалансированный")),
+        PERFORMANCE("ded574b5-45a0-4f42-8737-46345c09c238", tr("Макс. производительность"));
 
         public final String guid;
         public final String label;
@@ -161,8 +163,8 @@ public final class Power {
 
     /** When Windows turns the screen off or goes to sleep. */
     public enum Timeout {
-        SCREEN("Выключать экран", "7516b95f-f776-4464-8c53-06167f40cc99", "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e"),
-        SLEEP("Переходить в сон", "238c9fa8-0aad-41ed-83f4-97be242c8f20", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da");
+        SCREEN(tr("Выключать экран"), "7516b95f-f776-4464-8c53-06167f40cc99", "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e"),
+        SLEEP(tr("Переходить в сон"), "238c9fa8-0aad-41ed-83f4-97be242c8f20", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da");
 
         public final String label;
         final String sub;

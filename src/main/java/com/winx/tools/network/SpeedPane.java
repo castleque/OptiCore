@@ -42,23 +42,25 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
+import static com.winx.core.L.tr;
+
 /** Speed tab of the internet screen (SRS FR-N01…FR-N11). */
 final class SpeedPane extends VBox {
 
     private final AppContext ctx;
     private final NetHistory history;
 
-    private final Button startButton = new Button("[ НАЧАТЬ ТЕСТ ]");
-    private final Button stopButton = new Button("[ ОСТАНОВИТЬ ]");
-    private final Button copyButton = new Button("[ СКОПИРОВАТЬ РЕЗУЛЬТАТ ]");
-    private final Button advancedButton = new Button("[ РАСШИРЕННЫЙ ЗАПУСК ]");
+    private final Button startButton = new Button(tr("[ НАЧАТЬ ТЕСТ ]"));
+    private final Button stopButton = new Button(tr("[ ОСТАНОВИТЬ ]"));
+    private final Button copyButton = new Button(tr("[ СКОПИРОВАТЬ РЕЗУЛЬТАТ ]"));
+    private final Button advancedButton = new Button(tr("[ РАСШИРЕННЫЙ ЗАПУСК ]"));
     private final Label[] phaseLabels = new Label[SpeedTest.Phase.values().length];
     private final HBox phaseBox = new HBox(8);
     /** Game packets waiting to be drawn: at 64–128 Hz the screen is updated ten times a second. */
     private final java.util.concurrent.ConcurrentLinkedQueue<double[]> gamePackets = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private final java.util.concurrent.atomic.AtomicLong lastGameFlush = new java.util.concurrent.atomic.AtomicLong();
     private SpeedTest.Config running = SpeedTest.Config.DEFAULT;
-    private final Label liveCaption = new Label("ГОТОВ К ТЕСТУ");
+    private final Label liveCaption = new Label(tr("ГОТОВ К ТЕСТУ"));
     private final Label liveNumber = new Label("—");
     private final Label liveUnit = new Label("");
     private final LineGraph graph = new LineGraph();
@@ -92,8 +94,7 @@ final class SpeedPane extends VBox {
     // ================================================================== layout
 
     private HBox notice() {
-        Label text = new Label("[ !! ]  Закройте загрузки, торренты и видео — они занижают результат. "
-                + "Тест скачивает и отправляет около 10 секунд, на медленном интернете — несколько десятков МБ.");
+        Label text = new Label(tr("[ !! ]  Закройте загрузки, торренты и видео — они занижают результат. Тест скачивает и отправляет около 10 секунд, на медленном интернете — несколько десятков МБ."));
         text.getStyleClass().add("secondary");
         text.setWrapText(true);
         text.setMinWidth(0);
@@ -112,8 +113,7 @@ final class SpeedPane extends VBox {
                 start(NetworkTool.config(ctx.settings().network.advanced));
             }
         });
-        advancedButton.setTooltip(new Tooltip("Свои настройки: игровой тест с частотой тиков и размером пакетов, "
-                + "Bufferbloat, число замеров, потоков и длительность."));
+        advancedButton.setTooltip(new Tooltip(tr("Свои настройки: игровой тест с частотой тиков и размером пакетов, Bufferbloat, число замеров, потоков и длительность.")));
         advancedButton.setMinWidth(Region.USE_PREF_SIZE);
         stopButton.setOnAction(e -> ctx.taskRunner().cancelCurrent());
         startButton.setMinWidth(Region.USE_PREF_SIZE);
@@ -147,7 +147,7 @@ final class SpeedPane extends VBox {
         HBox.setHgrow(graph, Priority.ALWAYS);
         HBox row = new HBox(16, left, graph);
         row.setAlignment(Pos.CENTER_LEFT);
-        return new Panel("Сейчас", row);
+        return new Panel(tr("Сейчас"), row);
     }
 
     // ================================================================== running
@@ -217,9 +217,9 @@ final class SpeedPane extends VBox {
         };
         CompletableFuture<SpeedTest.Outcome> future;
         try {
-            future = ctx.taskRunner().submit("Проверка интернета", false, job, ProgressListener.NONE);
+            future = ctx.taskRunner().submit(tr("Проверка интернета"), false, job, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(window(), "Подождите", e.getMessage());
+            WinxDialog.info(window(), tr("Подождите"), e.getMessage());
             return;
         }
         busy = true;
@@ -236,21 +236,21 @@ final class SpeedPane extends VBox {
         phase = p;
         showPhase(p, true);
         if (p == SpeedTest.Phase.PING) {
-            liveCaption.setText("ПИНГ");
+            liveCaption.setText(tr("ПИНГ"));
             liveNumber.setText("…");
             liveUnit.setText("ms");
             graph.reset(10, "ms");
         } else if (p == SpeedTest.Phase.GAME) {
             GameTest.Config g = running.game();
-            liveCaption.setText("ИГРА · " + g.tickRate() + " ГЦ · ЗАДЕРЖКА");
+            liveCaption.setText(tr("ИГРА · {0} ГЦ · ЗАДЕРЖКА", g.tickRate()));
             liveNumber.setText("…");
             liveUnit.setText("ms");
             graph.reset(g.durationSec(), "ms");
         } else {
-            liveCaption.setText(p == SpeedTest.Phase.DOWNLOAD ? "ЗАГРУЗКА" : "ОТДАЧА");
+            liveCaption.setText(p == SpeedTest.Phase.DOWNLOAD ? tr("ЗАГРУЗКА") : tr("ОТДАЧА"));
             liveNumber.setText("0.0");
-            liveUnit.setText("Мбит/с");
-            graph.reset(running.throughput().durationMs() / 1000.0, "Мбит/с");
+            liveUnit.setText(tr("Мбит/с"));
+            graph.reset(running.throughput().durationMs() / 1000.0, tr("Мбит/с"));
         }
     }
 
@@ -296,43 +296,41 @@ final class SpeedPane extends VBox {
             saved.run();
             if (r.downMbps() != null || r.upMbps() != null) {
                 boolean d = r.downMbps() != null;
-                liveCaption.setText((d ? "ЗАГРУЗКА" : "ОТДАЧА") + " · ГОТОВО");
+                liveCaption.setText(tr("{0} · ГОТОВО", d ? tr("ЗАГРУЗКА") : tr("ОТДАЧА")));
                 liveNumber.setText(NetworkTool.mbps(d ? r.downMbps() : r.upMbps()));
-                liveUnit.setText("Мбит/с");
-                graph.show(outcome.lastSamples(), running.throughput().durationMs() / 1000.0, "Мбит/с");
+                liveUnit.setText(tr("Мбит/с"));
+                graph.show(outcome.lastSamples(), running.throughput().durationMs() / 1000.0, tr("Мбит/с"));
             } else if (r.game() != null) {
-                liveCaption.setText("ИГРА · ГОТОВО · МЕДИАНА");
+                liveCaption.setText(tr("ИГРА · ГОТОВО · МЕДИАНА"));
                 liveNumber.setText(String.valueOf(Math.round(r.game().medianMs())));
                 liveUnit.setText("ms");
             } else {
-                liveCaption.setText("ПИНГ · ГОТОВО");
+                liveCaption.setText(tr("ПИНГ · ГОТОВО"));
                 liveNumber.setText(String.valueOf(Math.round(r.pingMs())));
                 liveUnit.setText("ms");
             }
-            statusLine.setText("[ OK ] Тест завершён: ↓ " + NetworkTool.mbps(r.downMbps()) + " · ↑ "
-                    + NetworkTool.mbps(r.upMbps()) + " Мбит/с · пинг " + NetworkTool.ms(r.pingMs())
-                    + (r.game() == null ? "" : " · игра: потери " + fmtPct(r.game().lossPct())));
+            statusLine.setText(tr("[ OK ] Тест завершён: ↓ {0} · ↑ {1} Мбит/с · пинг {2}{3}", NetworkTool.mbps(r.downMbps()), NetworkTool.mbps(r.upMbps()), NetworkTool.ms(r.pingMs()), r.game() == null ? "" : tr(" · игра: потери {0}", fmtPct(r.game().lossPct()))));
             return;
         }
         Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
         showPhase(null, false);
-        liveCaption.setText("ГОТОВ К ТЕСТУ");
+        liveCaption.setText(tr("ГОТОВ К ТЕСТУ"));
         liveNumber.setText("—");
         liveUnit.setText("");
         graph.reset(10);
         if (cause instanceof CancellationException) {
-            statusLine.setText("[ -- ] Тест остановлен. Результат не сохранён.");
+            statusLine.setText(tr("[ -- ] Тест остановлен. Результат не сохранён."));
         } else {
             com.winx.core.AppLog.error("Internet test failed", cause);
             statusLine.setText("[ ERR ] " + (cause instanceof IllegalStateException ? cause.getMessage()
-                    : "Сервер теста недоступен. Проверьте подключение."));
+                    : tr("Сервер теста недоступен. Проверьте подключение.")));
         }
     }
 
     private void refreshButtons() {
         startButton.setDisable(busy);
         advancedButton.setDisable(busy);
-        startButton.setText(busy ? "[ ИДЁТ ТЕСТ… ]" : shown == null ? "[ НАЧАТЬ ТЕСТ ]" : "[ ПРОВЕРИТЬ СНОВА ]");
+        startButton.setText(busy ? tr("[ ИДЁТ ТЕСТ… ]") : shown == null ? tr("[ НАЧАТЬ ТЕСТ ]") : tr("[ ПРОВЕРИТЬ СНОВА ]"));
         stopButton.setManaged(busy);
         stopButton.setVisible(busy);
         copyButton.setDisable(busy || shown == null);
@@ -368,13 +366,13 @@ final class SpeedPane extends VBox {
         GridPane metrics = new GridPane();
         metrics.setHgap(14);
         metrics.setVgap(6);
-        metric(metrics, 0, 0, "ЗАГРУЗКА", NetworkTool.mbps(r.downMbps()) + " Мбит/с", true);
-        metric(metrics, 1, 0, "ОТДАЧА", NetworkTool.mbps(r.upMbps()) + " Мбит/с", true);
-        metric(metrics, 0, 1, "ПИНГ", NetworkTool.ms(r.pingMs()), false);
-        metric(metrics, 1, 1, "ДЖИТТЕР", NetworkTool.ms(r.jitterMs()), false);
-        metric(metrics, 2, 1, "ПОТЕРИ", fmtPct(r.lossPct()), false);
+        metric(metrics, 0, 0, tr("ЗАГРУЗКА"), tr("{0} Мбит/с", NetworkTool.mbps(r.downMbps())), true);
+        metric(metrics, 1, 0, tr("ОТДАЧА"), tr("{0} Мбит/с", NetworkTool.mbps(r.upMbps())), true);
+        metric(metrics, 0, 1, tr("ПИНГ"), NetworkTool.ms(r.pingMs()), false);
+        metric(metrics, 1, 1, tr("ДЖИТТЕР"), NetworkTool.ms(r.jitterMs()), false);
+        metric(metrics, 2, 1, tr("ПОТЕРИ"), fmtPct(r.lossPct()), false);
         if (r.loadedPingMs() != null) {
-            metric(metrics, 2, 0, "ПИНГ ПОД НАГРУЗКОЙ", NetworkTool.ms(r.loadedPingMs()), false);
+            metric(metrics, 2, 0, tr("ПИНГ ПОД НАГРУЗКОЙ"), NetworkTool.ms(r.loadedPingMs()), false);
         }
         for (int i = 0; i < 3; i++) {
             ColumnConstraints label = new ColumnConstraints();
@@ -388,17 +386,16 @@ final class SpeedPane extends VBox {
         VBox gameBox = new VBox(6);
         if (r.game() != null) {
             GameTest.Result g = r.game();
-            Label head = new Label("ИГРОВОЙ ТЕСТ · " + g.tickRate() + " ГЦ · "
-                    + (g.randomSize() ? "≈" : "") + g.packetBytes() + " Б · " + g.sent() + " ПАКЕТОВ");
+            Label head = new Label(tr("ИГРОВОЙ ТЕСТ · {0} ГЦ · {1}{2} Б · {3} ПАКЕТОВ", g.tickRate(), g.randomSize() ? "≈" : "", g.packetBytes(), g.sent()));
             head.getStyleClass().add("section-title");
             GridPane gm = new GridPane();
             gm.setHgap(14);
             gm.setVgap(6);
-            metric(gm, 0, 0, "ЗАДЕРЖКА", NetworkTool.ms(g.medianMs()), false);
-            metric(gm, 1, 0, "ДЖИТТЕР", NetworkTool.ms(g.jitterMs()), false);
-            metric(gm, 2, 0, "95% БЫСТРЕЕ", NetworkTool.ms(g.p95Ms()), false);
-            metric(gm, 0, 1, "ПОТЕРЯНО", fmtPct(g.lossPct()) + " (" + g.lost() + ")", false);
-            metric(gm, 1, 1, "ОПОЗДАЛИ", fmtPct(g.latePct()) + " (" + g.late() + ")", false);
+            metric(gm, 0, 0, tr("ЗАДЕРЖКА"), NetworkTool.ms(g.medianMs()), false);
+            metric(gm, 1, 0, tr("ДЖИТТЕР"), NetworkTool.ms(g.jitterMs()), false);
+            metric(gm, 2, 0, tr("95% БЫСТРЕЕ"), NetworkTool.ms(g.p95Ms()), false);
+            metric(gm, 0, 1, tr("ПОТЕРЯНО"), fmtPct(g.lossPct()) + " (" + g.lost() + ")", false);
+            metric(gm, 1, 1, tr("ОПОЗДАЛИ"), fmtPct(g.latePct()) + " (" + g.late() + ")", false);
             gm.getColumnConstraints().addAll(metrics.getColumnConstraints().stream().map(c -> {
                 ColumnConstraints n = new ColumnConstraints();
                 n.setMinWidth(c.getMinWidth());
@@ -419,7 +416,7 @@ final class SpeedPane extends VBox {
         }
         String bloat = r.bufferbloat();
         if (bloat != null) {
-            Label name = new Label("ЗАДЕРЖКА ПРИ ЗАГРУЗКАХ");
+            Label name = new Label(tr("ЗАДЕРЖКА ПРИ ЗАГРУЗКАХ"));
             name.getStyleClass().add("secondary");
             Label grade = new Label("[ " + bloat + " ]");
             grade.getStyleClass().add(bloat.compareTo("C") < 0 ? "rating-good" : "rating-bad");
@@ -430,19 +427,19 @@ final class SpeedPane extends VBox {
 
         Label meta = new Label(NetworkTool.when(r)
                 + (r.connection().isEmpty() ? "" : "  ·  " + r.connection())
-                + "  ·  " + (r.place() != null ? r.place().fullLabel() : "сервер " + r.server().replaceFirst("^https?://", "")));
+                + "  ·  " + (r.place() != null ? r.place().fullLabel() : tr("сервер {0}", r.server().replaceFirst("^https?://", ""))));
         meta.setWrapText(true);
         meta.setMinWidth(0);
         meta.getStyleClass().addAll("muted", "small");
         copyButton.setOnAction(e -> copy());
         copyButton.setMinWidth(Region.USE_PREF_SIZE);
-        copyButton.setTooltip(new Tooltip("Текстовая сводка в буфер обмена — например, чтобы отправить провайдеру."));
+        copyButton.setTooltip(new Tooltip(tr("Текстовая сводка в буфер обмена — например, чтобы отправить провайдеру.")));
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox foot = new HBox(10, meta, gap, copyButton);
         foot.setAlignment(Pos.CENTER_LEFT);
 
-        resultBox.getChildren().add(new Panel("Результат", metrics, gameBox, divider(), ratings, whereBox(r), foot));
+        resultBox.getChildren().add(new Panel(tr("Результат"), metrics, gameBox, divider(), ratings, whereBox(r), foot));
     }
 
     /** One line "where is the problem" from what was measured along with the test. */
@@ -450,20 +447,18 @@ final class SpeedPane extends VBox {
         VBox box = new VBox(4);
         if (r.local() == null && r.place() == null) return box;
         Diagnosis.Verdict v = r.diagnosis();
-        Label head = new Label("ГДЕ ПРОБЛЕМА:  " + v.where().title().toUpperCase(Locale.ROOT));
+        Label head = new Label(tr("ГДЕ ПРОБЛЕМА:  {0}", v.where().title().toUpperCase(Locale.ROOT)));
         head.getStyleClass().add(v.where() == Diagnosis.Where.OK ? "rating-good" : "summary-total");
         box.getChildren().addAll(divider(), head);
         LocalLink l = r.local();
         if (l != null) {
-            String line = (l.wifi() != null ? "Wi-Fi " + l.wifi().signalPct() + "%" + (l.wifi().bandLabel() == null ? "" : ", " + l.wifi().bandLabel()) + "  ·  " : "")
-                    + "роутер " + (l.routerMs() == null ? "не отвечает на пинг" : NetworkTool.ms(l.routerMs()))
-                    + "  ·  интернет " + NetworkTool.ms(r.pingMs());
+            String line = tr("{0}роутер {1}  ·  интернет {2}", l.wifi() != null ? "Wi-Fi " + l.wifi().signalPct() + "%" + (l.wifi().bandLabel() == null ? "" : ", " + l.wifi().bandLabel()) + "  ·  " : "", l.routerMs() == null ? tr("не отвечает на пинг") : NetworkTool.ms(l.routerMs()), NetworkTool.ms(r.pingMs()));
             Label chain = new Label(line);
             chain.getStyleClass().add("secondary");
             box.getChildren().add(chain);
         }
         if (!v.advice().isEmpty()) {
-            Label a = new Label("→ " + v.advice().get(0) + "  Подробнее — на вкладке «Где проблема».");
+            Label a = new Label(tr("→ {0}  Подробнее — на вкладке «Где проблема».", v.advice().get(0)));
             a.getStyleClass().add("muted");
             a.setWrapText(true);
             a.setMinHeight(Region.USE_PREF_SIZE);
@@ -489,9 +484,9 @@ final class SpeedPane extends VBox {
             return l;
         }
         String text = switch (r) {
-            case EXCELLENT -> "[ ОТЛИЧНО ]";
-            case GOOD -> "[ ХОРОШО  ]";
-            case BAD -> "[ ПЛОХО   ]";
+            case EXCELLENT -> tr("[ ОТЛИЧНО ]");
+            case GOOD -> tr("[ ХОРОШО  ]");
+            case BAD -> tr("[ ПЛОХО   ]");
         };
         Label l = new Label(text);
         l.getStyleClass().add(switch (r) {
@@ -511,15 +506,15 @@ final class SpeedPane extends VBox {
         double loss = g != null ? g.lossPct() : r.lossPct();
         double jitter = g != null ? g.jitterMs() : r.jitterMs();
         if (rating == null) {
-            text = "не измерялось в этом запуске";
+            text = tr("не измерялось в этом запуске");
         } else if (rating != QualityRules.Rating.EXCELLENT) {
             text = switch (use) {
-                case GAMES -> (loss > 0 ? "есть потери пакетов"
-                        : r.pingMs() >= 30 ? "пинг " + NetworkTool.ms(r.pingMs()) + ", лучше до 30"
-                        : "пинг скачет на " + NetworkTool.ms(jitter)) + (g != null ? " (по игровому тесту)" : "");
-                case CALLS -> r.upMbps() < 5 ? "мало отдачи для камеры" : r.downMbps() < 10 ? "мало скорости" : "пинг нестабилен";
-                case STREAMING_4K -> "для 4K нужно от 25 Мбит/с, лучше 50";
-                case STREAM_UPLOAD -> "для трансляций нужно от 8 Мбит/с отдачи, лучше 20";
+                case GAMES -> (loss > 0 ? tr("есть потери пакетов")
+                        : r.pingMs() >= 30 ? tr("пинг {0}, лучше до 30", NetworkTool.ms(r.pingMs()))
+                        : tr("пинг скачет на {0}", NetworkTool.ms(jitter))) + (g != null ? tr(" (по игровому тесту)") : "");
+                case CALLS -> r.upMbps() < 5 ? tr("мало отдачи для камеры") : r.downMbps() < 10 ? tr("мало скорости") : tr("пинг нестабилен");
+                case STREAMING_4K -> tr("для 4K нужно от 25 Мбит/с, лучше 50");
+                case STREAM_UPLOAD -> tr("для трансляций нужно от 8 Мбит/с отдачи, лучше 20");
             };
         }
         Label l = new Label(text);
@@ -538,36 +533,35 @@ final class SpeedPane extends VBox {
         ClipboardContent c = new ClipboardContent();
         c.putString(summary(shown));
         Clipboard.getSystemClipboard().setContent(c);
-        statusLine.setText("[ OK ] Результат скопирован в буфер обмена.");
+        statusLine.setText(tr("[ OK ] Результат скопирован в буфер обмена."));
     }
 
     /** Plain-text summary (FR-N11). */
     static String summary(NetResult r) {
-        StringBuilder s = new StringBuilder("OptiCore · проверка интернета · " + NetworkTool.when(r)
-                + (r.connection().isEmpty() ? "" : " · " + r.connection()) + "\n");
-        s.append("Загрузка ").append(NetworkTool.mbps(r.downMbps())).append(" Мбит/с, отдача ")
-                .append(NetworkTool.mbps(r.upMbps())).append(" Мбит/с\n");
-        s.append("Пинг ").append(NetworkTool.ms(r.pingMs())).append(", джиттер ").append(NetworkTool.ms(r.jitterMs()))
-                .append(", потери ").append(fmtPct(r.lossPct()));
-        if (r.loadedPingMs() != null) s.append(", пинг под нагрузкой ").append(NetworkTool.ms(r.loadedPingMs()));
+        StringBuilder s = new StringBuilder(tr("OptiCore · проверка интернета · {0}{1}\n", NetworkTool.when(r), r.connection().isEmpty() ? "" : " · " + r.connection()));
+        s.append(tr("Загрузка ")).append(NetworkTool.mbps(r.downMbps())).append(tr(" Мбит/с, отдача "))
+                .append(NetworkTool.mbps(r.upMbps())).append(tr(" Мбит/с\n"));
+        s.append(tr("Пинг ")).append(NetworkTool.ms(r.pingMs())).append(tr(", джиттер ")).append(NetworkTool.ms(r.jitterMs()))
+                .append(tr(", потери ")).append(fmtPct(r.lossPct()));
+        if (r.loadedPingMs() != null) s.append(tr(", пинг под нагрузкой ")).append(NetworkTool.ms(r.loadedPingMs()));
         s.append('\n');
         if (r.game() != null) {
             GameTest.Result g = r.game();
-            s.append("Игровой тест ").append(g.tickRate()).append(" Гц, ").append(g.packetBytes()).append(" Б: задержка ")
-                    .append(NetworkTool.ms(g.medianMs())).append(", джиттер ").append(NetworkTool.ms(g.jitterMs()))
-                    .append(", потеряно ").append(fmtPct(g.lossPct())).append(", опоздали ").append(fmtPct(g.latePct())).append('\n');
+            s.append(tr("Игровой тест ")).append(g.tickRate()).append(tr(" Гц, ")).append(g.packetBytes()).append(tr(" Б: задержка "))
+                    .append(NetworkTool.ms(g.medianMs())).append(tr(", джиттер ")).append(NetworkTool.ms(g.jitterMs()))
+                    .append(tr(", потеряно ")).append(fmtPct(g.lossPct())).append(tr(", опоздали ")).append(fmtPct(g.latePct())).append('\n');
         }
         for (QualityRules.Use use : QualityRules.Use.values()) {
             QualityRules.Rating rt = r.rate(use);
             if (rt != null) s.append(use.label()).append(": ").append(rt.label().toLowerCase(Locale.ROOT)).append('\n');
         }
-        if (r.place() != null) s.append("Сервер теста: ").append(r.place().fullLabel()).append('\n');
+        if (r.place() != null) s.append(tr("Сервер теста: ")).append(r.place().fullLabel()).append('\n');
         if (r.local() != null) {
             LocalLink l = r.local();
-            if (l.wifi() != null) s.append("Wi-Fi: сигнал ").append(l.wifi().signalPct()).append('%')
+            if (l.wifi() != null) s.append(tr("Wi-Fi: сигнал ")).append(l.wifi().signalPct()).append('%')
                     .append(l.wifi().bandLabel() == null ? "" : ", " + l.wifi().bandLabel()).append('\n');
-            s.append("Пинг до роутера: ").append(l.routerMs() == null ? "не отвечает" : NetworkTool.ms(l.routerMs())).append('\n');
-            s.append("Где проблема: ").append(r.diagnosis().where().title()).append('\n');
+            s.append(tr("Пинг до роутера: ")).append(l.routerMs() == null ? tr("не отвечает") : NetworkTool.ms(l.routerMs())).append('\n');
+            s.append(tr("Где проблема: ")).append(r.diagnosis().where().title()).append('\n');
         }
         return s.toString().strip();
     }

@@ -9,6 +9,8 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /**
  * Schedule for automatic jobs (sorting, cleaning): every day, or one day a week, at a fixed
  * time. Builds the Windows Task Scheduler definition that starts {@code OptiCore.exe --auto-…}.
@@ -27,7 +29,7 @@ public record SortSchedule(DayOfWeek day, LocalTime time) {
      * Short Russian day names, Monday first. Written out because the packaged OptiCore.exe
      * ships a trimmed Java without locale data, where Russian names come out as "SAT".
      */
-    private static final String[] DAYS = {"пн", "вт", "ср", "чт", "пт", "сб", "вс"};
+    private static final String[] DAYS = {tr("пн"), tr("вт"), tr("ср"), tr("чт"), tr("пт"), tr("сб"), tr("вс")};
 
     /** @param day null means every day */
     public SortSchedule {
@@ -58,8 +60,7 @@ public record SortSchedule(DayOfWeek day, LocalTime time) {
 
     /** "пт 11.12 в 18:00". */
     public static String describeRun(LocalDateTime when) {
-        return DAYS[when.getDayOfWeek().getValue() - 1] + " "
-                + when.format(DateTimeFormatter.ofPattern("dd.MM")) + " в " + when.format(HM);
+        return tr("{0} {1} в {2}", DAYS[when.getDayOfWeek().getValue() - 1], when.format(DateTimeFormatter.ofPattern("dd.MM")), when.format(HM));
     }
 
     /**

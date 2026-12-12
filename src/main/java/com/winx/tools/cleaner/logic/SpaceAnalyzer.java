@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.stream.Stream;
 
+import static com.winx.core.L.tr;
+
 /**
  * "What takes up space": walks the user's profile (read only) and finds the biggest
  * folders (top level and inside AppData) and the biggest files. Links and junctions are
@@ -76,7 +78,7 @@ public final class SpaceAnalyzer {
                 }
                 top.add(new Item(p, size));
                 if (top.size() > TOP_FILES) top.poll();
-                if (++seen[0] % 5000 == 0) l.progress(-1, seen[0] + " файлов");
+                if (++seen[0] % 5000 == 0) l.progress(-1, tr("{0} файлов", seen[0]));
                 return FileVisitResult.CONTINUE;
             }
 

@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /** Tool 4: CPU, memory and disk speed in points, plus a stress load on what the user picks (SRS part 7). */
 public final class BenchmarkTool implements Tool {
 
@@ -26,9 +28,9 @@ public final class BenchmarkTool implements Tool {
     }
 
     @Override public String id() { return "benchmark"; }
-    @Override public String title() { return "БЕНЧМАРК"; }
-    @Override public String screenTitle() { return "Бенчмарк"; }
-    @Override public String description() { return "Баллы процессора, памяти и диска — и нагрузка на то, что выберете."; }
+    @Override public String title() { return tr("БЕНЧМАРК"); }
+    @Override public String screenTitle() { return tr("Бенчмарк"); }
+    @Override public String description() { return tr("Баллы процессора, памяти и диска — и нагрузка на то, что выберете."); }
     @Override public boolean requiresAdmin() { return false; }
 
     @Override
@@ -41,15 +43,15 @@ public final class BenchmarkTool implements Tool {
         List<String> lines = new ArrayList<>();
         List<BenchResult> runs = new BenchHistory(ctx.paths().historyFile()).latestRuns(20);
         if (runs.isEmpty()) {
-            lines.add("Производительность процессора, памяти и диска.");
-            lines.add("Ещё не запускался");
+            lines.add(tr("Производительность процессора, памяти и диска."));
+            lines.add(tr("Ещё не запускался"));
         } else {
             BenchResult r = runs.get(0);
             BenchResult prev = previous(runs, 0);
-            lines.add("Общий балл " + points(r.total()) + (prev == null ? "" : "  " + diff(r.total(), prev.total())));
+            lines.add(tr("Общий балл {0}{1}", points(r.total()), prev == null ? "" : "  " + diff(r.total(), prev.total())));
             lines.add(when(r.time()) + " · " + r.mode().toLowerCase(Locale.ROOT));
         }
-        return new OverviewCard(lines, "ЗАПУСТИТЬ");
+        return new OverviewCard(lines, tr("ЗАПУСТИТЬ"));
     }
 
     /** The next older run with the same tests, or null. */

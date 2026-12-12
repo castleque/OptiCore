@@ -18,6 +18,8 @@ import com.winx.tools.cleaner.logic.DiskSpace;
 import java.time.Clock;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * One cleanup with no window, started by the scheduled task ({@code OptiCore.exe --auto-clean}).
  * Cleans the categories ticked on the Cleaner screen, except the Recycle Bin and anything
@@ -49,14 +51,12 @@ public final class AutoClean {
             Cleaner.CleanResult r = cleaner.clean(scan, ProgressListener.NONE, t);
             long after = DiskSpace.system().free();
             new CleanHistory(paths.historyFile()).add(CleanerTool.entry(r, true, before, after));
-            String line = "Автоочистка: освобождено " + Format.bytes(r.freedBytes()) + " · удалено "
-                    + r.deletedFiles() + " · пропущено " + r.skippedFiles();
+            String line = tr("Автоочистка: освобождено {0} · удалено {1} · пропущено {2}", Format.bytes(r.freedBytes()), r.deletedFiles(), r.skippedFiles());
             AppLog.info(line);
             new ActionLog(paths.actionsLog()).append("cleaner", line);
             if (r.freedBytes() >= NOTIFY_FROM) {
-                TrayNotice.show("Освобождено " + Format.bytes(r.freedBytes()),
-                        "Автоочистка OptiCore: удалено " + r.deletedFiles() + " " + CleanerTool.files(r.deletedFiles())
-                                + ". Нажмите, чтобы открыть.", "cleaner");
+                TrayNotice.show(tr("Освобождено {0}", Format.bytes(r.freedBytes())),
+                        tr("Автоочистка OptiCore: удалено {0} {1}. Нажмите, чтобы открыть.", r.deletedFiles(), CleanerTool.files(r.deletedFiles())), "cleaner");
             }
         } catch (Exception e) {
             AppLog.error("Automatic cleaning failed", e);

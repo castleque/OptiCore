@@ -14,6 +14,8 @@ import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.winx.core.L.tr;
+
 /**
  * Windows' own service tools: DISM repairs the store of system files, SFC then repairs the files from it;
  * DISM also removes old versions left by updates. SFC's exit code says little, so its own sentence is read.
@@ -31,7 +33,7 @@ public final class Maintenance {
     static final String REPAIR_FILES = "sfc /scannow";
     /** Without /ResetBase: installed updates can still be uninstalled afterwards. */
     static final String CLEAN_STORE = "dism /online /cleanup-image /startcomponentcleanup";
-    private static final Verdict DECLINED = new Verdict(Mark.DECLINED, "Права администратора не даны — ничего не сделано.");
+    private static final Verdict DECLINED = new Verdict(Mark.DECLINED, tr("Права администратора не даны — ничего не сделано."));
     private static final Pattern PERCENT = Pattern.compile("(\\d{1,3})(?:[.,]\\d+)?\\s?%");
 
     private Maintenance() {}
@@ -44,8 +46,8 @@ public final class Maintenance {
         AdminScript.Result r;
         try {
             try (Watch w = new Watch(() -> {
-                if (Files.exists(files)) step.accept("Шаг 2 из 2: проверяю системные файлы" + percent(files));
-                else if (Files.exists(store)) step.accept("Шаг 1 из 2: проверяю хранилище Windows" + percent(store));
+                if (Files.exists(files)) step.accept(tr("Шаг 2 из 2: проверяю системные файлы{0}", percent(files)));
+                else if (Files.exists(store)) step.accept(tr("Шаг 1 из 2: проверяю хранилище Windows{0}", percent(store)));
             })) {
                 r = admin.runEach(List.of(AdminScript.toFile(REPAIR_STORE, store), AdminScript.toFile(REPAIR_FILES, files)));
             }
@@ -63,13 +65,13 @@ public final class Maintenance {
         AdminScript.Result r;
         try {
             try (Watch w = new Watch(() -> {
-                if (Files.exists(out)) step.accept("Убираю старые файлы обновлений" + percent(out));
+                if (Files.exists(out)) step.accept(tr("Убираю старые файлы обновлений{0}", percent(out)));
             })) {
                 r = admin.runEach(List.of(AdminScript.toFile(CLEAN_STORE, out)));
             }
             if (r.declined()) return DECLINED;
             if (!r.ok(0)) {
-                return new Verdict(Mark.ERROR, "Windows не закончила уборку (" + code(r.codes().get(0)) + "). Перезагрузите компьютер и повторите.");
+                return new Verdict(Mark.ERROR, tr("Windows не закончила уборку ({0}). Перезагрузите компьютер и повторите.", code(r.codes().get(0))));
             }
             return cleaned(freeBytes.getAsLong() - before);
         } finally {
@@ -78,26 +80,23 @@ public final class Maintenance {
     }
 
     static Verdict cleaned(long freed) {
-        return new Verdict(Mark.OK, freed < 50L * 1024 * 1024 ? "Готово. Лишнего почти не было, места не прибавилось."
-                : "Готово. Свободного места стало больше примерно на " + Format.bytes(freed) + ".");
+        return new Verdict(Mark.OK, freed < 50L * 1024 * 1024 ? tr("Готово. Лишнего почти не было, места не прибавилось.")
+                : tr("Готово. Свободного места стало больше примерно на {0}.", Format.bytes(freed)));
     }
 
     static Verdict verdict(boolean storeOk, int storeCode, Sfc sfc) {
         Verdict v = switch (sfc) {
-            case CLEAN -> new Verdict(Mark.OK, "Системные файлы в порядке, повреждений нет.");
-            case REPAIRED -> new Verdict(Mark.OK, "Нашлись повреждённые системные файлы, Windows их восстановила. Перезагрузите компьютер.");
-            case NOT_ALL -> new Verdict(Mark.ERROR, "Часть повреждённых файлов Windows восстановить не смогла. Перезагрузите компьютер и "
-                    + "повторите; если не поможет, нужна переустановка Windows с сохранением файлов.");
-            case STORE_DAMAGED -> new Verdict(Mark.WARN, "Явных повреждений нет, но ручаться Windows не может: повреждено её хранилище "
-                    + "файлов. Перезагрузите компьютер и повторите.");
-            case RESTART_FIRST -> new Verdict(Mark.WARN, "Починка не закончена: Windows ждёт перезагрузки. Перезагрузите компьютер и запустите её ещё раз.");
-            case BUSY -> new Verdict(Mark.WARN, "Windows занята другим обслуживанием, например обновлением. Повторите позже.");
-            case FAILED -> new Verdict(Mark.ERROR, "Windows не смогла проверить системные файлы. Перезагрузите компьютер и повторите.");
-            case UNKNOWN -> new Verdict(Mark.ERROR, "Проверка не закончилась или её ответ не удалось прочитать. Повторите после перезагрузки.");
+            case CLEAN -> new Verdict(Mark.OK, tr("Системные файлы в порядке, повреждений нет."));
+            case REPAIRED -> new Verdict(Mark.OK, tr("Нашлись повреждённые системные файлы, Windows их восстановила. Перезагрузите компьютер."));
+            case NOT_ALL -> new Verdict(Mark.ERROR, tr("Часть повреждённых файлов Windows восстановить не смогла. Перезагрузите компьютер и повторите; если не поможет, нужна переустановка Windows с сохранением файлов."));
+            case STORE_DAMAGED -> new Verdict(Mark.WARN, tr("Явных повреждений нет, но ручаться Windows не может: повреждено её хранилище файлов. Перезагрузите компьютер и повторите."));
+            case RESTART_FIRST -> new Verdict(Mark.WARN, tr("Починка не закончена: Windows ждёт перезагрузки. Перезагрузите компьютер и запустите её ещё раз."));
+            case BUSY -> new Verdict(Mark.WARN, tr("Windows занята другим обслуживанием, например обновлением. Повторите позже."));
+            case FAILED -> new Verdict(Mark.ERROR, tr("Windows не смогла проверить системные файлы. Перезагрузите компьютер и повторите."));
+            case UNKNOWN -> new Verdict(Mark.ERROR, tr("Проверка не закончилась или её ответ не удалось прочитать. Повторите после перезагрузки."));
         };
         if (storeOk) return v;
-        return new Verdict(v.mark() == Mark.OK ? Mark.WARN : v.mark(), v.text() + " Хранилище файлов Windows починить не удалось ("
-                + code(storeCode) + ")" + (sourceMissing(storeCode) ? ": не получилось скачать исправные файлы, проверьте интернет и повторите." : "."));
+        return new Verdict(v.mark() == Mark.OK ? Mark.WARN : v.mark(), tr("{0} Хранилище файлов Windows починить не удалось ({1}){2}", v.text(), code(storeCode), sourceMissing(storeCode) ? tr(": не получилось скачать исправные файлы, проверьте интернет и повторите.") : "."));
     }
 
     /** Sentences of sfc.exe in Russian and English; anything else is "unknown", never "fine". */
@@ -126,7 +125,7 @@ public final class Maintenance {
     }
 
     private static String code(int c) {
-        return c == -1 ? "не закончилось" : c < 0 ? "ошибка 0x" + Integer.toHexString(c).toUpperCase(Locale.ROOT) : "код " + c;
+        return c == -1 ? tr("не закончилось") : c < 0 ? tr("ошибка 0x{0}", Integer.toHexString(c).toUpperCase(Locale.ROOT)) : tr("код {0}", c);
     }
 
     private static String percent(Path file) {

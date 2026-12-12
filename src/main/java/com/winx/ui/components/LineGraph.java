@@ -10,13 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /** A value over time as a plain line on a Canvas: lighter than LineChart (SRS FR-N02). Used by the internet test and the benchmark. */
 public final class LineGraph extends Region {
 
     private final Canvas canvas = new Canvas();
     private final List<double[]> points = new ArrayList<>();
     private double seconds = 10;
-    private String unit = "Мбит/с";
+    private String unit = tr("Мбит/с");
     /** Captions under the ends of the horizontal axis; null = seconds. */
     private String xLeft;
     private String xRight;
@@ -109,8 +111,8 @@ public final class LineGraph extends Region {
         }
         g.setFill(axis);
         String rightText = xRight != null ? xRight
-                : seconds >= 120 ? Math.round(seconds / 60) + " мин" : Math.round(seconds) + " с";
-        g.fillText(xLeft != null ? xLeft : "0 с", left, h - 3);
+                : seconds >= 120 ? tr("{0} мин", Math.round(seconds / 60)) : tr("{0} с", Math.round(seconds));
+        g.fillText(xLeft != null ? xLeft : tr("0 с"), left, h - 3);
         g.fillText(rightText, w - 6 - rightText.length() * 6, h - 3);
         g.fillText(unit, left + 4, top + 10);
         if (points.isEmpty()) return;

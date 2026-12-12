@@ -19,6 +19,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** Tool 1: sorts the Downloads folder into category folders (SRS part 4). */
 public final class SorterTool implements Tool {
 
@@ -31,9 +33,9 @@ public final class SorterTool implements Tool {
     }
 
     @Override public String id() { return "sorter"; }
-    @Override public String title() { return "СОРТИРОВКА"; }
-    @Override public String screenTitle() { return "Сортировка загрузок"; }
-    @Override public String description() { return "Раскладывает «Загрузки» по папкам."; }
+    @Override public String title() { return tr("СОРТИРОВКА"); }
+    @Override public String screenTitle() { return tr("Сортировка загрузок"); }
+    @Override public String description() { return tr("Раскладывает «Загрузки» по папкам."); }
     @Override public boolean requiresAdmin() { return false; }
 
     @Override
@@ -48,20 +50,19 @@ public final class SorterTool implements Tool {
         List<String> lines = new ArrayList<>();
         if (Files.isDirectory(folder)) {
             int n = planner(s).countSortable(folder);
-            lines.add(n == 0 ? "[ OK ] Всё разложено" : "Не разобрано: " + n + " " + files(n));
+            lines.add(n == 0 ? tr("[ OK ] Всё разложено") : tr("Не разобрано: {0} {1}", n, files(n)));
         } else {
-            lines.add("[ !! ] Папка не найдена");
+            lines.add(tr("[ !! ] Папка не найдена"));
         }
         lines.add(SortJournal.latest(ctx.paths().actionsDir())
-                .map(j -> "Последняя: " + WHEN.format(j.createdAtInstant().atZone(ZoneId.systemDefault()))
-                        + " · " + j.moves().size() + " " + files(j.moves().size()) + (j.undone() ? " (отменена)" : ""))
-                .orElse("Ещё не запускалась"));
+                .map(j -> tr("Последняя: {0} · {1} {2}{3}", WHEN.format(j.createdAtInstant().atZone(ZoneId.systemDefault())), j.moves().size(), files(j.moves().size()), j.undone() ? tr(" (отменена)") : ""))
+                .orElse(tr("Ещё не запускалась")));
         if (s.schedule.enabled) {
-            lines.add("Авто: " + com.winx.tools.sorter.logic.SortSchedule.describeRun(
+            lines.add(tr("Авто: {0}", com.winx.tools.sorter.logic.SortSchedule.describeRun(
                     com.winx.tools.sorter.logic.SortSchedule.of(s.schedule.day, s.schedule.time)
-                            .nextRun(java.time.LocalDateTime.now())));
+                            .nextRun(java.time.LocalDateTime.now()))));
         }
-        return new OverviewCard(lines, "ЗАПУСТИТЬ");
+        return new OverviewCard(lines, tr("ЗАПУСТИТЬ"));
     }
 
     /** Folder chosen in settings, or the user's Downloads. */
@@ -87,13 +88,8 @@ public final class SorterTool implements Tool {
         return new SorterPlanner(rules(s), SorterPlanner.DEFAULT_MIN_AGE, clock);
     }
 
-    /** Russian plural: 1 файл, 2 файла, 5 файлов. */
+    /** 1 файл, 2 файла, 5 файлов. */
     static String files(int n) {
-        int mod100 = n % 100;
-        int mod10 = n % 10;
-        if (mod100 >= 11 && mod100 <= 14) return "файлов";
-        if (mod10 == 1) return "файл";
-        if (mod10 >= 2 && mod10 <= 4) return "файла";
-        return "файлов";
+        return com.winx.core.L.plural(n, tr("файл"), tr("файла"), tr("файлов"));
     }
 }

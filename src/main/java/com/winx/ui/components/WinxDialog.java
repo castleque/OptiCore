@@ -16,6 +16,8 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
+import static com.winx.core.L.tr;
+
 /** Modal dialogs in the WINX style (borderless, graphite, monospace). */
 public final class WinxDialog {
 
@@ -33,7 +35,7 @@ public final class WinxDialog {
         boolean[] result = {false};
         Stage stage = newStage(owner);
 
-        Button cancel = new Button("[ ОТМЕНА ]");
+        Button cancel = new Button(tr("[ ОТМЕНА ]"));
         cancel.setCancelButton(true);
         cancel.setOnAction(e -> stage.close());
 

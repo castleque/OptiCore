@@ -8,6 +8,8 @@ import com.winx.tools.sorter.logic.LeftoverFinder;
 import java.nio.file.Files;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** Sends files to the Windows Recycle Bin, so the user can still restore them. */
 final class RecycleBin {
 
@@ -24,16 +26,16 @@ final class RecycleBin {
             LeftoverFinder.FileInfo f = files.get(i);
             l.progress((double) i / files.size(), f.path().getFileName().toString());
             if (!Files.exists(f.path())) {
-                l.log(Level.SKIP, f.path().getFileName() + " — файл исчез");
+                l.log(Level.SKIP, tr("{0} — файл исчез", f.path().getFileName()));
                 continue;
             }
             if (com.winx.core.RecycleBinApi.moveToTrash(f.path())) {
                 moved++;
                 bytes += f.size();
-                l.log(Level.OK, f.path().getFileName() + " → Корзина");
+                l.log(Level.OK, tr("{0} → Корзина", f.path().getFileName()));
             } else {
                 failed++;
-                l.log(Level.ERROR, f.path().getFileName() + " — не удалось (занят другой программой?)");
+                l.log(Level.ERROR, tr("{0} — не удалось (занят другой программой?)", f.path().getFileName()));
             }
         }
         l.progress(1, "");

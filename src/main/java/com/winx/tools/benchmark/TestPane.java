@@ -48,16 +48,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** «Тест»: presets, a tick for every test, options, the run itself and the scores (SRS FR-B02…FR-B09). */
 final class TestPane extends VBox {
 
     enum Preset {
-        FULL("ПОЛНЫЙ", "Все тесты, 3 повтора, медиана. Около 35 секунд."),
-        QUICK("БЫСТРЫЙ", "Все тесты по одному разу, файл 256 MB. Около 10 секунд, точность ниже."),
-        CPU("CPU", "Только процессор: одно ядро и все ядра."),
-        RAM("RAM", "Только память: скорость и задержка."),
-        DISK("ДИСК", "Только диск: запись, чтение, случайные 4K и 4K с очередью 32."),
-        CUSTOM("СВОЙ", "Отмеченные вручную тесты.");
+        FULL(tr("ПОЛНЫЙ"), tr("Все тесты, 3 повтора, медиана. Около 35 секунд.")),
+        QUICK(tr("БЫСТРЫЙ"), tr("Все тесты по одному разу, файл 256 MB. Около 10 секунд, точность ниже.")),
+        CPU("CPU", tr("Только процессор: одно ядро и все ядра.")),
+        RAM("RAM", tr("Только память: скорость и задержка.")),
+        DISK(tr("ДИСК"), tr("Только диск: запись, чтение, случайные 4K и 4K с очередью 32.")),
+        CUSTOM(tr("СВОЙ"), tr("Отмеченные вручную тесты."));
 
         final String label;
         final String about;
@@ -93,7 +95,7 @@ final class TestPane extends VBox {
     private final ComboBox<String> cooldownBox = new ComboBox<>();
     private final Label presetAbout = new Label();
     private final Label estimate = new Label();
-    private final Button runButton = new Button("[ ЗАПУСТИТЬ ТЕСТ ]");
+    private final Button runButton = new Button(tr("[ ЗАПУСТИТЬ ТЕСТ ]"));
     private final TaskProgressPanel progress;
     private final ConsoleView console = new ConsoleView();
     private final Label status = new Label();
@@ -114,7 +116,7 @@ final class TestPane extends VBox {
         this.history = new BenchHistory(ctx.paths().historyFile());
 
         progress = new TaskProgressPanel(() -> ctx.taskRunner().cancelCurrent());
-        progress.setStoppingText("Останавливаю тест…");
+        progress.setStoppingText(tr("Останавливаю тест…"));
         progress.setManaged(false);
         progress.setVisible(false);
         console.setPrefHeight(170);
@@ -140,7 +142,7 @@ final class TestPane extends VBox {
     void setSystem(SystemInfo.Snapshot s) {
         cpuThreads = s.logicalThreads();
         List<String> threads = new ArrayList<>();
-        threads.add("все (" + cpuThreads + ")");
+        threads.add(tr("все ({0})", cpuThreads));
         for (int i = cpuThreads - 1; i >= 1; i--) threads.add(String.valueOf(i));
         threadsBox.getItems().setAll(threads);
         threadsBox.getSelectionModel().select(settings.threads <= 0 || settings.threads >= cpuThreads ? 0
@@ -158,7 +160,7 @@ final class TestPane extends VBox {
     private HBox presetRow() {
         HBox row = new HBox(8);
         row.setAlignment(Pos.CENTER_LEFT);
-        Label caption = new Label("РЕЖИМ");
+        Label caption = new Label(tr("РЕЖИМ"));
         caption.getStyleClass().add("muted");
         caption.setMinWidth(Region.USE_PREF_SIZE);
         row.getChildren().add(caption);
@@ -205,7 +207,7 @@ final class TestPane extends VBox {
         grid.getColumnConstraints().add(c0);
         presetAbout.getStyleClass().addAll("muted", "small");
         presetAbout.setWrapText(true);
-        return new Panel("Что тестировать", grid, presetAbout);
+        return new Panel(tr("Что тестировать"), grid, presetAbout);
     }
 
     private FlowPane optionsRow() {
@@ -213,24 +215,23 @@ final class TestPane extends VBox {
         fileBox.getSelectionModel().select(settings.fileMb == 256 ? 0 : settings.fileMb == 4096 ? 2 : 1);
         repeatsBox.getItems().setAll("1", "3", "5");
         repeatsBox.getSelectionModel().select(String.valueOf(settings.repeats));
-        threadsBox.setTooltip(new Tooltip("Сколько потоков нагружает тест «все ядра». Меньше — чтобы проверить, как CPU работает частично."));
-        diskBox.setTooltip(new Tooltip("Диск для теста. Временный файл удаляется сразу после теста."));
-        fileBox.setTooltip(new Tooltip("Размер тестового файла. Больше — точнее для дисков с большим кэшем, но дольше."));
-        repeatsBox.setTooltip(new Tooltip("Каждый тест повторяется, в зачёт идёт средний (медиана) результат."));
-        cooldownBox.getItems().setAll("нет", "15 с", "30 с", "60 с");
+        threadsBox.setTooltip(new Tooltip(tr("Сколько потоков нагружает тест «все ядра». Меньше — чтобы проверить, как CPU работает частично.")));
+        diskBox.setTooltip(new Tooltip(tr("Диск для теста. Временный файл удаляется сразу после теста.")));
+        fileBox.setTooltip(new Tooltip(tr("Размер тестового файла. Больше — точнее для дисков с большим кэшем, но дольше.")));
+        repeatsBox.setTooltip(new Tooltip(tr("Каждый тест повторяется, в зачёт идёт средний (медиана) результат.")));
+        cooldownBox.getItems().setAll(tr("нет"), tr("15 с"), tr("30 с"), tr("60 с"));
         cooldownBox.getSelectionModel().select(switch (settings.cooldownSec) {
             case 15 -> 1;
             case 30 -> 2;
             case 60 -> 3;
             default -> 0;
         });
-        cooldownBox.setTooltip(new Tooltip("Пауза между тестом одного ядра и всех ядер и после процессора.\n"
-                + "Нагретый процессор снижает частоту — пауза делает результат честнее, особенно на ноутбуке."));
+        cooldownBox.setTooltip(new Tooltip(tr("Пауза между тестом одного ядра и всех ядер и после процессора.\nНагретый процессор снижает частоту — пауза делает результат честнее, особенно на ноутбуке.")));
         for (ComboBox<String> b : List.of(threadsBox, diskBox, fileBox, repeatsBox, cooldownBox)) {
             b.valueProperty().addListener((o, a, v) -> refreshEstimate());
         }
-        FlowPane row = new FlowPane(14, 8, labeled("ПОТОКОВ", threadsBox), labeled("ДИСК", diskBox),
-                labeled("ФАЙЛ", fileBox), labeled("ПОВТОРОВ", repeatsBox), labeled("ОСТЫВАНИЕ", cooldownBox));
+        FlowPane row = new FlowPane(14, 8, labeled(tr("ПОТОКОВ"), threadsBox), labeled(tr("ДИСК"), diskBox),
+                labeled(tr("ФАЙЛ"), fileBox), labeled(tr("ПОВТОРОВ"), repeatsBox), labeled(tr("ОСТЫВАНИЕ"), cooldownBox));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
@@ -281,7 +282,7 @@ final class TestPane extends VBox {
             b.getStyleClass().remove("primary");
             if (p == preset) b.getStyleClass().add("primary");
         });
-        presetAbout.setText("Режим «" + preset.label + "»: " + preset.about);
+        presetAbout.setText(tr("Режим «{0}»: {1}", preset.label, preset.about));
         boolean quick = preset == Preset.QUICK;
         fileBox.setDisable(quick);
         repeatsBox.setDisable(quick);
@@ -338,12 +339,12 @@ final class TestPane extends VBox {
 
     private void refreshEstimate() {
         if (selected().isEmpty()) {
-            estimate.setText("Отметьте хотя бы один тест.");
+            estimate.setText(tr("Отметьте хотя бы один тест."));
             runButton.setDisable(true);
             return;
         }
         runButton.setDisable(busy);
-        estimate.setText("Займёт около " + Math.max(5, Math.round(options().estimateSec() / 5.0) * 5) + " с");
+        estimate.setText(tr("Займёт около {0} с", Math.max(5, Math.round(options().estimateSec() / 5.0) * 5)));
     }
 
     // ================================================================== running
@@ -357,14 +358,14 @@ final class TestPane extends VBox {
         CompletableFuture<BenchResult> future;
         try {
             // pauses the status bar and other background refreshes (SRS FR-B11)
-            future = ctx.taskRunner().submit("Бенчмарк", true, job, fx);
+            future = ctx.taskRunner().submit(tr("Бенчмарк"), true, job, fx);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(getScene().getWindow(), "Подождите", e.getMessage());
+            WinxDialog.info(getScene().getWindow(), tr("Подождите"), e.getMessage());
             return;
         }
         setBusy(true);
         console.getItems().clear();
-        progress.start("Бенчмарк · " + o.mode().toLowerCase(Locale.ROOT), 0);
+        progress.start(tr("Бенчмарк · {0}", o.mode().toLowerCase(Locale.ROOT)), 0);
         status.setText("");
         future.whenComplete((r, error) -> {
             fx.flush();
@@ -379,17 +380,15 @@ final class TestPane extends VBox {
             List<BenchResult> before = history.latestRuns(50);
             history.add(r);
             BenchResult prev = before.stream().filter(r::comparable).findFirst().orElse(null);
-            ctx.actionLog().append("benchmark", "Бенчмарк «" + r.mode() + "»: общий балл " + BenchmarkTool.points(r.total())
-                    + blocksText(r));
+            ctx.actionLog().append("benchmark", tr("Бенчмарк «{0}»: общий балл {1}{2}", r.mode(), BenchmarkTool.points(r.total()), blocksText(r)));
             showResult(r, prev);
-            status.setText("[ OK ] Готово: общий балл " + BenchmarkTool.points(r.total())
-                    + (prev == null ? "" : " (" + BenchmarkTool.diff(r.total(), prev.total()) + " к прошлому такому же тесту)"));
+            status.setText(tr("[ OK ] Готово: общий балл {0}{1}", BenchmarkTool.points(r.total()), prev == null ? "" : tr(" ({0} к прошлому такому же тесту)", BenchmarkTool.diff(r.total(), prev.total()))));
             onSaved.run();
             return;
         }
         Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
         if (cause instanceof CancellationException) {
-            status.setText("[ -- ] Тест остановлен. Результат не сохранён, временный файл удалён.");
+            status.setText(tr("[ -- ] Тест остановлен. Результат не сохранён, временный файл удалён."));
         } else {
             com.winx.core.AppLog.error("Benchmark failed", cause);
             status.setText("[ ERR ] " + cause.getMessage());
@@ -402,8 +401,7 @@ final class TestPane extends VBox {
     private String machineText() {
         SystemInfo.Snapshot s = ctx.systemSnapshot().getNow(null);
         if (s == null) return null;
-        return s.deviceLabel() + "  ·  " + s.cpuName() + "  ·  " + s.physicalCores() + " ядер / " + s.logicalThreads()
-                + " потоков  ·  RAM " + Format.bytes(s.ramTotalBytes());
+        return tr("{0}  ·  {1}  ·  {2} ядер / {3} потоков  ·  RAM {4}", s.deviceLabel(), s.cpuName(), s.physicalCores(), s.logicalThreads(), Format.bytes(s.ramTotalBytes()));
     }
 
     private void setBusy(boolean on) {
@@ -435,12 +433,11 @@ final class TestPane extends VBox {
 
     private void showResult(BenchResult r, BenchResult prev) {
         resultBox.getChildren().clear();
-        Label caption = new Label("ОБЩИЙ БАЛЛ");
+        Label caption = new Label(tr("ОБЩИЙ БАЛЛ"));
         caption.getStyleClass().add("muted");
         Label total = new Label(BenchmarkTool.points(r.total()));
         total.getStyleClass().add("big-number");
-        Label change = new Label(prev == null ? "" : BenchmarkTool.diff(r.total(), prev.total()) + " к прошлому такому же тесту ("
-                + BenchmarkTool.when(prev.time()) + ")");
+        Label change = new Label(prev == null ? "" : tr("{0} к прошлому такому же тесту ({1})", BenchmarkTool.diff(r.total(), prev.total()), BenchmarkTool.when(prev.time())));
         change.getStyleClass().add("secondary");
         HBox head = new HBox(14, caption, total, change);
         head.setAlignment(Pos.BASELINE_LEFT);
@@ -490,7 +487,7 @@ final class TestPane extends VBox {
             n.getStyleClass().add("secondary");
             Label v = new Label(BenchmarkRunner.fmt(t.value()) + " " + t.test().unit());
             v.getStyleClass().add("summary-total");
-            Label s = new Label(BenchmarkTool.points(t.score()) + " баллов");
+            Label s = new Label(tr("{0} баллов", BenchmarkTool.points(t.score())));
             s.getStyleClass().add("muted");
             Label note = new Label(t.note().isEmpty() ? "" : "(" + t.note() + ")");
             note.getStyleClass().addAll("muted", "small");
@@ -508,53 +505,50 @@ final class TestPane extends VBox {
             l.getStyleClass().add("muted");
             skipped.getChildren().add(l);
         }
-        Label meta = new Label(BenchmarkTool.when(r.time()) + "  ·  режим «" + r.mode() + "»  ·  " + r.threads() + " потоков"
-                + (r.tests().stream().anyMatch(t -> t.test().block() == BenchTest.Block.DISK)
-                ? "  ·  диск " + r.disk() + ", файл " + StressPane.mbText((int) r.fileMb()) : "")
-                + "  ·  повторов " + r.repeats());
+        Label meta = new Label(tr("{0}  ·  режим «{1}»  ·  {2} потоков{3}  ·  повторов {4}", BenchmarkTool.when(r.time()), r.mode(), r.threads(), r.tests().stream().anyMatch(t -> t.test().block() == BenchTest.Block.DISK)
+                ? tr("  ·  диск {0}, файл {1}", r.disk(), StressPane.mbText((int) r.fileMb())) : "", r.repeats()));
         meta.getStyleClass().addAll("muted", "small");
         meta.setWrapText(true);
         Label machine = new Label(r.machine() == null || r.machine().isBlank() ? ""
-                : "ВАШ КОМПЬЮТЕР: " + r.machine());
+                : tr("ВАШ КОМПЬЮТЕР: {0}", r.machine()));
         machine.getStyleClass().add("secondary");
         machine.setWrapText(true);
         machine.managedProperty().bind(machine.textProperty().isNotEmpty());
         machine.visibleProperty().bind(machine.managedProperty());
-        Label scale = new Label("Шкала: 1000 баллов — эталонный ПК 2020 года (4 ядра, DDR4, SATA SSD). "
-                + "Это точка отсчёта для сравнения, а не ваш компьютер. Больше — быстрее.");
+        Label scale = new Label(tr("Шкала: 1000 баллов — эталонный ПК 2020 года (4 ядра, DDR4, SATA SSD). Это точка отсчёта для сравнения, а не ваш компьютер. Больше — быстрее."));
         scale.getStyleClass().addAll("muted", "small");
         scale.setWrapText(true);
         Region div = new Region();
         div.getStyleClass().add("divider");
-        resultBox.getChildren().add(new Panel("Результат", head, blocks, div, tests, skipped, machine, scale, meta, exportRow(r)));
+        resultBox.getChildren().add(new Panel(tr("Результат"), head, blocks, div, tests, skipped, machine, scale, meta, exportRow(r)));
     }
 
     // ================================================================== export
 
     private HBox exportRow(BenchResult r) {
-        Button copy = new Button("[ КОПИРОВАТЬ ОТЧЁТ ]");
-        Button save = new Button("[ СОХРАНИТЬ В ФАЙЛ ]");
+        Button copy = new Button(tr("[ КОПИРОВАТЬ ОТЧЁТ ]"));
+        Button save = new Button(tr("[ СОХРАНИТЬ В ФАЙЛ ]"));
         Label done = new Label();
         done.getStyleClass().addAll("muted", "small");
-        copy.setTooltip(new Tooltip("Текст с результатом и сведениями о компьютере — вставить в чат или на форум."));
+        copy.setTooltip(new Tooltip(tr("Текст с результатом и сведениями о компьютере — вставить в чат или на форум.")));
         copy.setOnAction(e -> report(r, text -> {
             javafx.scene.input.ClipboardContent c = new javafx.scene.input.ClipboardContent();
             c.putString(text);
             javafx.scene.input.Clipboard.getSystemClipboard().setContent(c);
-            done.setText("Скопировано в буфер обмена.");
+            done.setText(tr("Скопировано в буфер обмена."));
         }));
         save.setOnAction(e -> report(r, text -> {
             javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
-            fc.setTitle("Сохранить отчёт бенчмарка");
+            fc.setTitle(tr("Сохранить отчёт бенчмарка"));
             fc.setInitialFileName("OptiCore-benchmark-" + r.time().substring(0, 10) + ".txt");
-            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Текст", "*.txt"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(tr("Текст"), "*.txt"));
             java.io.File f = fc.showSaveDialog(getScene().getWindow());
             if (f == null) return;
             try {
                 java.nio.file.Files.writeString(f.toPath(), text.replace("\n", "\r\n"), java.nio.charset.StandardCharsets.UTF_8);
-                done.setText("Сохранено: " + f);
+                done.setText(tr("Сохранено: {0}", f));
             } catch (java.io.IOException ex) {
-                done.setText("[ ERR ] Не удалось сохранить: " + ex.getMessage());
+                done.setText(tr("[ ERR ] Не удалось сохранить: {0}", ex.getMessage()));
             }
         }));
         for (Button b : List.of(copy, save)) b.setMinWidth(Region.USE_PREF_SIZE);
@@ -587,12 +581,12 @@ final class TestPane extends VBox {
         for (BenchResult.TestResult t : r.tests()) {
             if (t.test().block() != b) continue;
             p.add(switch (t.test()) {
-                case CPU_SINGLE -> "одно ядро " + BenchmarkTool.points(t.score());
-                case CPU_MULTI -> "все ядра " + BenchmarkTool.points(t.score());
+                case CPU_SINGLE -> tr("одно ядро {0}", BenchmarkTool.points(t.score()));
+                case CPU_MULTI -> tr("все ядра {0}", BenchmarkTool.points(t.score()));
                 case DISK_RANDOM -> "4K " + BenchmarkRunner.fmt(t.value()) + " IOPS";
                 case DISK_RANDOM_Q32 -> "4K Q32 " + BenchmarkRunner.fmt(t.value()) + " IOPS";
-                case DISK_WRITE -> "запись " + BenchmarkRunner.fmt(t.value()) + " MB/s";
-                case DISK_READ -> "чтение " + BenchmarkRunner.fmt(t.value()) + " MB/s";
+                case DISK_WRITE -> tr("запись {0} MB/s", BenchmarkRunner.fmt(t.value()));
+                case DISK_READ -> tr("чтение {0} MB/s", BenchmarkRunner.fmt(t.value()));
                 default -> BenchmarkRunner.fmt(t.value()) + " " + t.test().unit();
             });
         }
@@ -607,7 +601,7 @@ final class TestPane extends VBox {
 
     private static String blocksText(BenchResult r) {
         StringBuilder s = new StringBuilder();
-        r.blocks().forEach((k, v) -> s.append(" · ").append(k.equals("DISK") ? "ДИСК" : k).append(' ')
+        r.blocks().forEach((k, v) -> s.append(" · ").append(k.equals("DISK") ? tr("ДИСК") : k).append(' ')
                 .append(BenchmarkTool.points(v)));
         return s.toString();
     }

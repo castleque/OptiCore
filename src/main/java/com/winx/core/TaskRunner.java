@@ -9,6 +9,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * Single entry point for long operations (disk, network, benchmarks).
  * <ul>
@@ -33,7 +35,7 @@ public final class TaskRunner implements AutoCloseable {
         private final String runningTask;
 
         public BusyException(String runningTask) {
-            super("Дождитесь завершения: " + runningTask);
+            super(tr("Дождитесь завершения: {0}", runningTask));
             this.runningTask = runningTask;
         }
 

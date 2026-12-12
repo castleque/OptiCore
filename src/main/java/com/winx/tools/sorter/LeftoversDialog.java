@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * Shows duplicates and old installers found in the sorted folder, all ticked; the user
  * unticks what to keep and sends the rest to the Recycle Bin (nothing is erased).
@@ -37,7 +39,7 @@ final class LeftoversDialog {
     /** Returns the files the user chose to send to the Recycle Bin (empty if cancelled). */
     static List<LeftoverFinder.FileInfo> show(Window owner, Path folder, LeftoverFinder.Result result) {
         List<LeftoverFinder.FileInfo> chosen = new ArrayList<>();
-        Stage stage = Dialogs.stage(owner, "Лишние файлы");
+        Stage stage = Dialogs.stage(owner, tr("Лишние файлы"));
         Map<CheckBox, LeftoverFinder.FileInfo> checks = new LinkedHashMap<>();
 
         VBox dupBox = new VBox(4);
@@ -47,7 +49,7 @@ final class LeftoversDialog {
                 if (lines++ >= MAX_LINES) break;
                 CheckBox cb = new CheckBox(rel(folder, f.path()) + "  ·  " + Format.bytes(f.size()));
                 cb.setSelected(true);
-                Label same = new Label("    копия «" + rel(folder, g.keep().path()) + "» — она останется");
+                Label same = new Label(tr("    копия «{0}» — она останется", rel(folder, g.keep().path())));
                 same.getStyleClass().addAll("muted", "small");
                 dupBox.getChildren().addAll(cb, same);
                 checks.put(cb, f);
@@ -58,7 +60,7 @@ final class LeftoversDialog {
         for (LeftoverFinder.FileInfo f : result.oldInstallers()) {
             if (lines++ >= MAX_LINES) break;
             long days = Duration.between(f.modified(), now).toDays();
-            CheckBox cb = new CheckBox(rel(folder, f.path()) + "  ·  " + Format.bytes(f.size()) + "  ·  " + days + " дн.");
+            CheckBox cb = new CheckBox(tr("{0}  ·  {1}  ·  {2} дн.", rel(folder, f.path()), Format.bytes(f.size()), days));
             cb.setSelected(!checks.containsValue(f));
             if (checks.containsValue(f)) cb.setDisable(true); // already listed as a duplicate
             oldBox.getChildren().add(cb);
@@ -69,21 +71,20 @@ final class LeftoversDialog {
         long dupCount = result.duplicates().stream().mapToLong(g -> g.extra().size()).sum();
         long dupBytes = result.duplicates().stream().mapToLong(LeftoverFinder.DuplicateGroup::extraBytes).sum();
         if (dupCount > 0) {
-            body.getChildren().addAll(section("ДУБЛИКАТЫ  ·  " + dupCount + "  ·  " + Format.bytes(dupBytes)),
-                    Dialogs.hint("Точные копии: содержимое совпадает до байта. Один экземпляр всегда остаётся."),
+            body.getChildren().addAll(section(tr("ДУБЛИКАТЫ  ·  {0}  ·  {1}", dupCount, Format.bytes(dupBytes))),
+                    Dialogs.hint(tr("Точные копии: содержимое совпадает до байта. Один экземпляр всегда остаётся.")),
                     dupBox);
         }
         if (!result.oldInstallers().isEmpty()) {
-            body.getChildren().addAll(section("СТАРЫЕ УСТАНОВЩИКИ  ·  " + result.oldInstallers().size()),
-                    Dialogs.hint("Скачаны больше " + LeftoverFinder.INSTALLER_AGE.toDays()
-                            + " дней назад. Если программа уже установлена, установщик не нужен."),
+            body.getChildren().addAll(section(tr("СТАРЫЕ УСТАНОВЩИКИ  ·  {0}", result.oldInstallers().size())),
+                    Dialogs.hint(tr("Скачаны больше {0} дней назад. Если программа уже установлена, установщик не нужен.", LeftoverFinder.INSTALLER_AGE.toDays())),
                     oldBox);
         }
         ScrollPane scroll = new ScrollPane(body);
         scroll.setFitToWidth(true);
         scroll.setPrefViewportHeight(Math.min(420, 60 + lines * 34));
 
-        Button close = new Button("[ ЗАКРЫТЬ ]");
+        Button close = new Button(tr("[ ЗАКРЫТЬ ]"));
         close.setCancelButton(true);
         close.setOnAction(e -> stage.close());
         Button trash = new Button();
@@ -92,7 +93,7 @@ final class LeftoversDialog {
             long n = checks.keySet().stream().filter(c -> c.isSelected() && !c.isDisabled()).count();
             long bytes = checks.entrySet().stream().filter(e -> e.getKey().isSelected() && !e.getKey().isDisabled())
                     .mapToLong(e -> e.getValue().size()).sum();
-            trash.setText(n == 0 ? "[ В КОРЗИНУ ]" : "[ В КОРЗИНУ " + n + " · " + Format.bytes(bytes) + " ]");
+            trash.setText(n == 0 ? tr("[ В КОРЗИНУ ]") : tr("[ В КОРЗИНУ {0} · {1} ]", n, Format.bytes(bytes)));
             trash.setDisable(n == 0);
         };
         checks.keySet().forEach(c -> c.selectedProperty().addListener((o, a, v) -> refresh.run()));
@@ -105,10 +106,10 @@ final class LeftoversDialog {
         });
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox actions = new HBox(8, Dialogs.hint("Из Корзины всё можно восстановить."), spacer, close, trash);
+        HBox actions = new HBox(8, Dialogs.hint(tr("Из Корзины всё можно восстановить.")), spacer, close, trash);
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        VBox root = new VBox(Dialogs.title("ЛИШНИЕ ФАЙЛЫ"), scroll, actions);
+        VBox root = new VBox(Dialogs.title(tr("ЛИШНИЕ ФАЙЛЫ")), scroll, actions);
         Dialogs.showAndWait(stage, owner, root, 680);
         return chosen;
     }

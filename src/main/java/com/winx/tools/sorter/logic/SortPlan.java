@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * Result of a scan: what would be moved where, and what is left alone and why.
  * Nothing on disk has changed yet.
@@ -27,12 +29,12 @@ public record SortPlan(Path folder, List<Item> items, List<Skipped> skipped) {
     public record Skipped(Path path, Reason reason) {}
 
     public enum Reason {
-        PARTIAL("недокачан"),
-        HIDDEN("скрытый или системный"),
-        OFFICE_LOCK("временный файл Office"),
-        TOO_RECENT("изменён меньше минуты назад"),
-        NO_RULE("нет подходящей категории"),
-        LINK("ярлык-ссылка (symlink)");
+        PARTIAL(tr("недокачан")),
+        HIDDEN(tr("скрытый или системный")),
+        OFFICE_LOCK(tr("временный файл Office")),
+        TOO_RECENT(tr("изменён меньше минуты назад")),
+        NO_RULE(tr("нет подходящей категории")),
+        LINK(tr("ярлык-ссылка (symlink)"));
 
         private final String label;
 

@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.winx.core.L.tr;
+
 /**
  * Every kind of junk OptiCore knows (SRS 5.2 plus programs, games, video drivers and
  * developer tools that Windows' own cleanup does not look at). Only the CONTENTS of these
@@ -17,9 +19,9 @@ import java.util.Optional;
 public final class CleanCatalog {
 
     private static final String BROWSER_ABOUT =
-            "Только кэш страниц и картинок. Пароли, вход на сайты, история и закладки не трогаются.";
+            tr("Только кэш страниц и картинок. Пароли, вход на сайты, история и закладки не трогаются.");
     private static final String SHADER_ABOUT =
-            "Готовые шейдеры игр. Пересоберутся сами: первый запуск игры будет чуть дольше.";
+            tr("Готовые шейдеры игр. Пересоберутся сами: первый запуск игры будет чуть дольше.");
 
     // install folders, before ALL: static fields are set in order
     private static final String[] STEAM = {"%PROGRAMFILES(X86)%\\Steam", "%PROGRAMFILES%\\Steam", "%LOCALAPPDATA%\\Steam"};
@@ -41,49 +43,48 @@ public final class CleanCatalog {
         List<CleanCategory> l = new ArrayList<>();
 
         // ---------------------------------------------------------------- system
-        l.add(c("temp-user", Group.SYSTEM, "Временные файлы",
-                "Остатки установок и работы программ. Файлы моложе суток не трогаю — ими могут пользоваться.")
+        l.add(c("temp-user", Group.SYSTEM, tr("Временные файлы"),
+                tr("Остатки установок и работы программ. Файлы моложе суток не трогаю — ими могут пользоваться."))
                 .roots("%TEMP%").aged().build());
-        l.add(c("temp-windows", Group.SYSTEM, "Временные файлы Windows",
-                "То же для самой Windows и служб.")
+        l.add(c("temp-windows", Group.SYSTEM, tr("Временные файлы Windows"),
+                tr("То же для самой Windows и служб."))
                 .roots("%WINDIR%\\Temp").admin().aged().build());
-        l.add(c("thumbnails", Group.SYSTEM, "Кэш миниатюр и значков",
-                "Проводник нарисует картинки заново. Пока он открыт, часть файлов занята — их пропущу.")
+        l.add(c("thumbnails", Group.SYSTEM, tr("Кэш миниатюр и значков"),
+                tr("Проводник нарисует картинки заново. Пока он открыт, часть файлов занята — их пропущу."))
                 .roots("%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer").files("{thumbcache_*,iconcache_*}.db").build());
-        l.add(c("crash-user", Group.SYSTEM, "Отчёты об ошибках программ",
-                "Дампы и отчёты о сбоях. Нужны только разработчикам программ.")
+        l.add(c("crash-user", Group.SYSTEM, tr("Отчёты об ошибках программ"),
+                tr("Дампы и отчёты о сбоях. Нужны только разработчикам программ."))
                 .roots("%LOCALAPPDATA%\\CrashDumps", "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
                         "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue").build());
-        l.add(c("crash-windows", Group.SYSTEM, "Отчёты об ошибках Windows",
-                "Системные отчёты о сбоях, уже отправленные или ненужные.")
+        l.add(c("crash-windows", Group.SYSTEM, tr("Отчёты об ошибках Windows"),
+                tr("Системные отчёты о сбоях, уже отправленные или ненужные."))
                 .roots("%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
                         "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue").admin().build());
-        l.add(c("store-apps", Group.SYSTEM, "Кэш приложений Microsoft Store",
-                "Временные файлы и интернет-кэш приложений из Store (WhatsApp, Netflix, Фото…).")
+        l.add(c("store-apps", Group.SYSTEM, tr("Кэш приложений Microsoft Store"),
+                tr("Временные файлы и интернет-кэш приложений из Store (WhatsApp, Netflix, Фото…)."))
                 .roots("%LOCALAPPDATA%\\Packages\\*\\AC\\INetCache", "%LOCALAPPDATA%\\Packages\\*\\AC\\Temp",
                         "%LOCALAPPDATA%\\Packages\\*\\TempState").aged().deep().beyond().build());
-        l.add(c("directx-shaders", Group.SYSTEM, "Кэш шейдеров DirectX", SHADER_ABOUT)
+        l.add(c("directx-shaders", Group.SYSTEM, tr("Кэш шейдеров DirectX"), SHADER_ABOUT)
                 .roots("%LOCALAPPDATA%\\D3DSCache").deep().build());
-        l.add(c("windows-update", Group.SYSTEM, "Кэш Windows Update",
-                "Скачанные файлы уже установленных обновлений. На время очистки службы обновления "
-                        + "останавливаются и сразу запускаются снова. Свежие файлы не трогаю — вдруг загрузка ещё идёт.")
+        l.add(c("windows-update", Group.SYSTEM, tr("Кэш Windows Update"),
+                tr("Скачанные файлы уже установленных обновлений. На время очистки службы обновления останавливаются и сразу запускаются снова. Свежие файлы не трогаю — вдруг загрузка ещё идёт."))
                 .roots("%WINDIR%\\SoftwareDistribution\\Download").services("wuauserv", "bits")
                 .admin().aged().deep().build());
-        l.add(c("delivery-optimization", Group.SYSTEM, "Кэш оптимизации доставки",
-                "Куски обновлений, которыми Windows делится с другими компьютерами.")
+        l.add(c("delivery-optimization", Group.SYSTEM, tr("Кэш оптимизации доставки"),
+                tr("Куски обновлений, которыми Windows делится с другими компьютерами."))
                 .roots("%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache")
                 .services("dosvc").admin().aged().deep().build());
-        l.add(c("cbs-logs", Group.SYSTEM, "Старые журналы обслуживания Windows",
-                "Архивы журналов установки обновлений (CbsPersist). Текущий журнал не трогаю.")
+        l.add(c("cbs-logs", Group.SYSTEM, tr("Старые журналы обслуживания Windows"),
+                tr("Архивы журналов установки обновлений (CbsPersist). Текущий журнал не трогаю."))
                 .roots("%WINDIR%\\Logs\\CBS").files("CbsPersist_*").admin().aged().deep().beyond().build());
-        l.add(c("recycle-bin", Group.SYSTEM, "Корзина",
-                "Выключено по умолчанию: вдруг там что-то лежит специально. Очищается средствами Windows.")
+        l.add(c("recycle-bin", Group.SYSTEM, tr("Корзина"),
+                tr("Выключено по умолчанию: вдруг там что-то лежит специально. Очищается средствами Windows."))
                 .kind(Kind.RECYCLE_BIN).manual().build());
 
         // ---------------------------------------------------------------- browsers
         chromium(l, "chrome", "Google Chrome", "%LOCALAPPDATA%\\Google\\Chrome", "chrome.exe", Preset.QUICK);
         chromium(l, "edge", "Microsoft Edge", "%LOCALAPPDATA%\\Microsoft\\Edge", "msedge.exe", Preset.QUICK);
-        chromium(l, "yandex", "Яндекс Браузер", "%LOCALAPPDATA%\\Yandex\\YandexBrowser", "browser.exe", Preset.QUICK);
+        chromium(l, "yandex", tr("Яндекс Браузер"), "%LOCALAPPDATA%\\Yandex\\YandexBrowser", "browser.exe", Preset.QUICK);
         chromium(l, "brave", "Brave", "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser", "brave.exe", Preset.QUICK);
         chromium(l, "vivaldi", "Vivaldi", "%LOCALAPPDATA%\\Vivaldi", "vivaldi.exe", Preset.QUICK);
         opera(l, "opera", "Opera", "Opera Stable");
@@ -97,98 +98,98 @@ public final class CleanCatalog {
                 .procs("firefox.exe").beyond().build());
 
         // ---------------------------------------------------------------- programs
-        l.add(c("discord", Group.APPS, "Discord", "Кэш картинок, видео и интерфейса. Сообщения и вход остаются.")
+        l.add(c("discord", Group.APPS, "Discord", tr("Кэш картинок, видео и интерфейса. Сообщения и вход остаются."))
                 .app("Discord", "%APPDATA%\\discord", "%LOCALAPPDATA%\\Discord")
                 .roots(electron("%APPDATA%\\discord")).procs("discord.exe").deep().beyond().build());
         l.add(c("telegram", Group.APPS, "Telegram Desktop",
-                "Кэш фото и видео из чатов. Переписка и вход остаются, медиа скачается заново при открытии.")
+                tr("Кэш фото и видео из чатов. Переписка и вход остаются, медиа скачается заново при открытии."))
                 .app("Telegram Desktop", "%APPDATA%\\Telegram Desktop")
                 .roots("%APPDATA%\\Telegram Desktop\\tdata\\user_data").procs("telegram.exe").deep().beyond().build());
-        l.add(c("teams", Group.APPS, "Microsoft Teams (классический)", "Кэш интерфейса и картинок. Чаты хранятся в облаке.")
-                .app("Microsoft Teams (классический)", "%APPDATA%\\Microsoft\\Teams", "%LOCALAPPDATA%\\Microsoft\\Teams")
+        l.add(c("teams", Group.APPS, tr("Microsoft Teams (классический)"), tr("Кэш интерфейса и картинок. Чаты хранятся в облаке."))
+                .app(tr("Microsoft Teams (классический)"), "%APPDATA%\\Microsoft\\Teams", "%LOCALAPPDATA%\\Microsoft\\Teams")
                 .roots(electron("%APPDATA%\\Microsoft\\Teams")).procs("teams.exe").deep().beyond().build());
-        l.add(c("teams-new", Group.APPS, "Microsoft Teams", "Кэш интерфейса и картинок нового Teams. Чаты хранятся в облаке.")
+        l.add(c("teams-new", Group.APPS, "Microsoft Teams", tr("Кэш интерфейса и картинок нового Teams. Чаты хранятся в облаке."))
                 .app("Microsoft Teams", "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe")
                 .roots(electron("%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\Default"))
                 .procs("ms-teams.exe").deep().beyond().build());
-        l.add(c("spotify", Group.APPS, "Spotify", "Кэш прослушанных треков. Скачанные для офлайна песни не трогаются.")
+        l.add(c("spotify", Group.APPS, "Spotify", tr("Кэш прослушанных треков. Скачанные для офлайна песни не трогаются."))
                 .app("Spotify", "%APPDATA%\\Spotify", "%LOCALAPPDATA%\\Spotify")
                 .roots("%LOCALAPPDATA%\\Spotify\\Data").procs("spotify.exe").deep().beyond().build());
-        l.add(c("adobe-media", Group.APPS, "Adobe: кэш медиа",
-                "Кэш Premiere Pro и After Effects. Пересоздаётся при открытии проекта.")
+        l.add(c("adobe-media", Group.APPS, tr("Adobe: кэш медиа"),
+                tr("Кэш Premiere Pro и After Effects. Пересоздаётся при открытии проекта."))
                 .app("Adobe Premiere Pro / After Effects", "%APPDATA%\\Adobe\\Common", "%PROGRAMFILES%\\Adobe")
                 .roots("%APPDATA%\\Adobe\\Common\\Media Cache Files", "%APPDATA%\\Adobe\\Common\\Media Cache")
                 .procs("adobe premiere pro.exe", "afterfx.exe").deep().beyond().build());
 
         // ---------------------------------------------------------------- games
-        l.add(c("steam-web", Group.GAMES, "Steam: кэш магазина", "Картинки и страницы магазина и сообщества.")
+        l.add(c("steam-web", Group.GAMES, tr("Steam: кэш магазина"), tr("Картинки и страницы магазина и сообщества."))
                 .app("Steam", STEAM)
                 .roots("%LOCALAPPDATA%\\Steam\\htmlcache").procs("steam.exe", "steamwebhelper.exe").deep().beyond().build());
-        l.add(c("steam-logs", Group.GAMES, "Steam: журналы и дампы", "Журналы работы и отчёты о сбоях клиента.")
+        l.add(c("steam-logs", Group.GAMES, tr("Steam: журналы и дампы"), tr("Журналы работы и отчёты о сбоях клиента."))
                 .app("Steam", STEAM)
                 .roots("%PROGRAMFILES(X86)%\\Steam\\logs", "%PROGRAMFILES(X86)%\\Steam\\dumps")
                 .procs("steam.exe").aged().deep().beyond().build());
-        l.add(c("steam-shaders", Group.GAMES, "Steam: кэш шейдеров игр",
-                "Выключено по умолчанию: после очистки игры могут подтормаживать, пока кэш не соберётся снова.")
+        l.add(c("steam-shaders", Group.GAMES, tr("Steam: кэш шейдеров игр"),
+                tr("Выключено по умолчанию: после очистки игры могут подтормаживать, пока кэш не соберётся снова."))
                 .app("Steam", STEAM)
                 .roots("%PROGRAMFILES(X86)%\\Steam\\steamapps\\shadercache").procs("steam.exe").manual().beyond().build());
-        l.add(c("epic", Group.GAMES, "Epic Games Launcher", "Кэш магазина и журналы. Игры не трогаются.")
+        l.add(c("epic", Group.GAMES, "Epic Games Launcher", tr("Кэш магазина и журналы. Игры не трогаются."))
                 .app("Epic Games Launcher", "%LOCALAPPDATA%\\EpicGamesLauncher", "%PROGRAMFILES(X86)%\\Epic Games",
                         "%PROGRAMFILES%\\Epic Games")
                 .roots("%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache*", "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\Logs")
                 .procs("epicgameslauncher.exe").deep().beyond().build());
-        l.add(c("battlenet", Group.GAMES, "Battle.net", "Кэш браузера внутри клиента.")
+        l.add(c("battlenet", Group.GAMES, "Battle.net", tr("Кэш браузера внутри клиента."))
                 .app("Battle.net", "%LOCALAPPDATA%\\Battle.net", "%PROGRAMFILES(X86)%\\Battle.net")
                 .roots("%LOCALAPPDATA%\\Battle.net\\BrowserCaches").procs("battle.net.exe").deep().beyond().build());
 
         // ---------------------------------------------------------------- video card
-        l.add(c("nvidia-shaders", Group.GPU, "NVIDIA: кэш шейдеров", SHADER_ABOUT)
-                .app("драйвер NVIDIA", NVIDIA)
+        l.add(c("nvidia-shaders", Group.GPU, tr("NVIDIA: кэш шейдеров"), SHADER_ABOUT)
+                .app(tr("драйвер NVIDIA"), NVIDIA)
                 .roots("%LOCALAPPDATA%\\NVIDIA\\DXCache", "%LOCALAPPDATA%\\NVIDIA\\GLCache").deep().beyond().build());
-        l.add(c("nvidia-installers", Group.GPU, "NVIDIA: старые установщики драйверов",
-                "Распакованные и скачанные установщики. Драйвер уже стоит — они не нужны.")
-                .app("драйвер NVIDIA", NVIDIA)
+        l.add(c("nvidia-installers", Group.GPU, tr("NVIDIA: старые установщики драйверов"),
+                tr("Распакованные и скачанные установщики. Драйвер уже стоит — они не нужны."))
+                .app(tr("драйвер NVIDIA"), NVIDIA)
                 .roots("%SYSTEMDRIVE%\\NVIDIA", "%PROGRAMDATA%\\NVIDIA Corporation\\Downloader")
                 .admin().aged().deep().beyond().build());
-        l.add(c("amd-shaders", Group.GPU, "AMD: кэш шейдеров", SHADER_ABOUT)
-                .app("драйвер AMD", AMD)
+        l.add(c("amd-shaders", Group.GPU, tr("AMD: кэш шейдеров"), SHADER_ABOUT)
+                .app(tr("драйвер AMD"), AMD)
                 .roots("%LOCALAPPDATA%\\AMD\\DxCache", "%LOCALAPPDATA%\\AMD\\DxcCache", "%LOCALAPPDATA%\\AMD\\VkCache",
                         "%LOCALAPPDATA%\\AMD\\GLCache", "%LOCALAPPDATA%\\AMD\\DX9Cache").deep().beyond().build());
-        l.add(c("amd-installers", Group.GPU, "AMD: старые установщики драйверов",
-                "Распакованные установщики драйверов. Драйвер уже стоит — они не нужны.")
-                .app("драйвер AMD", AMD)
+        l.add(c("amd-installers", Group.GPU, tr("AMD: старые установщики драйверов"),
+                tr("Распакованные установщики драйверов. Драйвер уже стоит — они не нужны."))
+                .app(tr("драйвер AMD"), AMD)
                 .roots("%SYSTEMDRIVE%\\AMD").admin().aged().deep().beyond().build());
-        l.add(c("intel-shaders", Group.GPU, "Intel: кэш шейдеров", SHADER_ABOUT)
-                .app("драйвер видеокарты Intel", "%LOCALAPPDATA%\\Intel", "%PROGRAMFILES%\\Intel\\Intel(R) Graphics Software")
+        l.add(c("intel-shaders", Group.GPU, tr("Intel: кэш шейдеров"), SHADER_ABOUT)
+                .app(tr("драйвер видеокарты Intel"), "%LOCALAPPDATA%\\Intel", "%PROGRAMFILES%\\Intel\\Intel(R) Graphics Software")
                 .roots("%LOCALAPPDATA%\\Intel\\ShaderCache").deep().beyond().build());
 
         // ---------------------------------------------------------------- development
-        l.add(c("vscode", Group.DEV, "Visual Studio Code", "Кэш интерфейса, журналы и скачанные пакеты расширений.")
+        l.add(c("vscode", Group.DEV, "Visual Studio Code", tr("Кэш интерфейса, журналы и скачанные пакеты расширений."))
                 .app("Visual Studio Code", "%APPDATA%\\Code", "%LOCALAPPDATA%\\Programs\\Microsoft VS Code")
                 .roots(electron("%APPDATA%\\Code"), "%APPDATA%\\Code\\CachedData", "%APPDATA%\\Code\\CachedExtensionVSIXs",
                         "%APPDATA%\\Code\\logs").procs("code.exe").deep().beyond().build());
-        l.add(c("npm", Group.DEV, "Кэш npm", "Пакеты Node.js. Скачаются заново при следующей установке.")
+        l.add(c("npm", Group.DEV, tr("Кэш npm"), tr("Пакеты Node.js. Скачаются заново при следующей установке."))
                 .app("Node.js", "%PROGRAMFILES%\\nodejs", "%APPDATA%\\npm", "%LOCALAPPDATA%\\npm-cache")
                 .roots("%LOCALAPPDATA%\\npm-cache").deep().beyond().build());
-        l.add(c("pip", Group.DEV, "Кэш pip", "Пакеты Python. Скачаются заново при следующей установке.")
+        l.add(c("pip", Group.DEV, tr("Кэш pip"), tr("Пакеты Python. Скачаются заново при следующей установке."))
                 .app("Python", "%LOCALAPPDATA%\\Programs\\Python", "%LOCALAPPDATA%\\pip", "%PROGRAMFILES%\\Python*")
                 .roots("%LOCALAPPDATA%\\pip\\cache").deep().beyond().build());
-        l.add(c("yarn", Group.DEV, "Кэш Yarn", "Пакеты Node.js. Скачаются заново при следующей установке.")
+        l.add(c("yarn", Group.DEV, tr("Кэш Yarn"), tr("Пакеты Node.js. Скачаются заново при следующей установке."))
                 .app("Yarn", "%LOCALAPPDATA%\\Yarn")
                 .roots("%LOCALAPPDATA%\\Yarn\\Cache").deep().beyond().build());
-        l.add(c("jetbrains-logs", Group.DEV, "JetBrains: журналы", "Журналы IntelliJ IDEA, PyCharm и других. Проекты не трогаются.")
+        l.add(c("jetbrains-logs", Group.DEV, tr("JetBrains: журналы"), tr("Журналы IntelliJ IDEA, PyCharm и других. Проекты не трогаются."))
                 .app("IntelliJ IDEA / PyCharm (JetBrains)", "%LOCALAPPDATA%\\JetBrains", "%APPDATA%\\JetBrains")
                 .roots("%LOCALAPPDATA%\\JetBrains\\*\\log").aged().deep().beyond().build());
-        l.add(c("gradle", Group.DEV, "Кэш Gradle",
-                "Выключено по умолчанию: всё скачается заново при сборке, это может занять долго.")
+        l.add(c("gradle", Group.DEV, tr("Кэш Gradle"),
+                tr("Выключено по умолчанию: всё скачается заново при сборке, это может занять долго."))
                 .app("Gradle", "%USERPROFILE%\\.gradle")
                 .roots("%USERPROFILE%\\.gradle\\caches").manual().beyond().build());
-        l.add(c("maven", Group.DEV, "Репозиторий Maven (.m2)",
-                "Выключено по умолчанию: библиотеки скачаются заново при сборке, это может занять долго.")
+        l.add(c("maven", Group.DEV, tr("Репозиторий Maven (.m2)"),
+                tr("Выключено по умолчанию: библиотеки скачаются заново при сборке, это может занять долго."))
                 .app("Maven", "%USERPROFILE%\\.m2")
                 .roots("%USERPROFILE%\\.m2\\repository").manual().beyond().build());
-        l.add(c("nuget", Group.DEV, "Кэш NuGet",
-                "Выключено по умолчанию: пакеты .NET скачаются заново при сборке.")
+        l.add(c("nuget", Group.DEV, tr("Кэш NuGet"),
+                tr("Выключено по умолчанию: пакеты .NET скачаются заново при сборке."))
                 .app(".NET / NuGet", "%LOCALAPPDATA%\\NuGet", "%USERPROFILE%\\.nuget")
                 .roots("%LOCALAPPDATA%\\NuGet\\v3-cache", "%USERPROFILE%\\.nuget\\packages").manual().beyond().build());
         return List.copyOf(l);

@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import static com.winx.core.L.tr;
+
 /**
  * Scans junk categories (counting only, nothing is deleted: SRS FR-C02) and cleans the
  * chosen ones. Walks folders without following links or junctions, keeps fresh files
@@ -68,9 +70,9 @@ public final class Cleaner {
 
     /** Readable names for the log. */
     private static final Map<String, String> SERVICE_NAMES = Map.of(
-            "wuauserv", "Центр обновления Windows",
-            "bits", "Фоновая передача (BITS)",
-            "dosvc", "Оптимизация доставки");
+            "wuauserv", tr("Центр обновления Windows"),
+            "bits", tr("Фоновая передача (BITS)"),
+            "dosvc", tr("Оптимизация доставки"));
 
     public record FileEntry(Path path, long size) {}
 
@@ -187,14 +189,14 @@ public final class Cleaner {
 
         for (int i = 0; i < chosen.size(); i++) {
             if (t.isCancelled()) {
-                l.log(Level.WARN, "Остановлено. Уже удалённое не вернуть, остальное не тронуто.");
+                l.log(Level.WARN, tr("Остановлено. Уже удалённое не вернуть, остальное не тронуто."));
                 break;
             }
             CategoryScan s = chosen.get(i);
             CleanCategory c = s.category();
             l.progress((double) i / chosen.size(), c.title());
             if (s.blocked()) {
-                l.log(Level.SKIP, c.title() + " — нужны права администратора");
+                l.log(Level.SKIP, tr("{0} — нужны права администратора", c.title()));
                 continue;
             }
             long freedBefore = total[0];
@@ -204,10 +206,10 @@ public final class Cleaner {
                     long bytes = before == null ? 0 : before.bytes();
                     total[0] += bytes;
                     total[1] += before == null ? 0 : before.items();
-                    l.log(Level.OK, "Корзина очищена · " + Format.bytes(bytes));
+                    l.log(Level.OK, tr("Корзина очищена · {0}", Format.bytes(bytes)));
                 } else {
                     total[2]++;
-                    l.log(Level.ERROR, "Корзину очистить не удалось");
+                    l.log(Level.ERROR, tr("Корзину очистить не удалось"));
                 }
             } else {
                 List<String> stopped = stopServices(c, l);
@@ -219,7 +221,7 @@ public final class Cleaner {
             }
             long freed = total[0] - freedBefore;
             byCategory.put(c.id(), freed);
-            l.log(Level.INFO, c.title() + " · освобождено " + Format.bytes(freed));
+            l.log(Level.INFO, tr("{0} · освобождено {1}", c.title(), Format.bytes(freed)));
         }
         l.progress(1, "");
         return new CleanResult(total[0], total[1], total[2], total[3], byCategory, Duration.between(start, clock.instant()));
@@ -274,9 +276,9 @@ public final class Cleaner {
             if (!services.isRunning(name)) continue;
             if (services.stop(name)) {
                 stopped.add(name);
-                l.log(Level.INFO, "Служба «" + serviceName(name) + "» остановлена на время очистки");
+                l.log(Level.INFO, tr("Служба «{0}» остановлена на время очистки", serviceName(name)));
             } else {
-                l.log(Level.WARN, "Службу «" + serviceName(name) + "» остановить не удалось — занятые файлы пропущу");
+                l.log(Level.WARN, tr("Службу «{0}» остановить не удалось — занятые файлы пропущу", serviceName(name)));
             }
         }
         return stopped;
@@ -285,9 +287,9 @@ public final class Cleaner {
     private void startServices(List<String> stopped, ProgressListener l) {
         for (String name : stopped) {
             if (services.start(name)) {
-                l.log(Level.OK, "Служба «" + serviceName(name) + "» снова запущена");
+                l.log(Level.OK, tr("Служба «{0}» снова запущена", serviceName(name)));
             } else {
-                l.log(Level.ERROR, "Службу «" + serviceName(name) + "» запустить не удалось — Windows запустит её сама при следующей проверке обновлений");
+                l.log(Level.ERROR, tr("Службу «{0}» запустить не удалось — Windows запустит её сама при следующей проверке обновлений", serviceName(name)));
             }
         }
     }

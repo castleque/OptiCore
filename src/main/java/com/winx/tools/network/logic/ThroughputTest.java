@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.winx.core.L.tr;
+
 /**
  * Download or upload speed (SRS FR-N02, FR-N03): several parallel streams for a fixed time.
  * The first seconds (ramp-up) are not counted. Each stream grows its pieces until one takes
@@ -94,7 +96,7 @@ public final class ThroughputTest {
         long end = System.nanoTime();
         long total = bytes.get();
         if (total == 0 && failure.get() != null) {
-            throw new IllegalStateException("Сервер теста недоступен. Проверьте подключение.", failure.get());
+            throw new IllegalStateException(tr("Сервер теста недоступен. Проверьте подключение."), failure.get());
         }
         double result = warmBytes < 0 ? mbps(total, end - start) : mbps(total - warmBytes, end - warmTime);
         return new Result(result, total, samples);

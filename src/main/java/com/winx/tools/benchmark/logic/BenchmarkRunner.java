@@ -16,6 +16,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import static com.winx.core.L.tr;
+
 /** Runs the chosen tests: JVM warm-up, N repeats, median, progress and cancel (SRS FR-B03, FR-B07). */
 public final class BenchmarkRunner {
 
@@ -42,7 +44,7 @@ public final class BenchmarkRunner {
 
         /** One run each, a small file, shorter phases: about 15 seconds. */
         public static Options quick(Set<BenchTest> tests, int threads, String diskRoot) {
-            return new Options("БЫСТРЫЙ", tests, threads, diskRoot, 256 * DiskBench.MB, 1, 1000, 400, 600, 1000);
+            return new Options(tr("БЫСТРЫЙ"), tests, threads, diskRoot, 256 * DiskBench.MB, 1, 1000, 400, 600, 1000);
         }
 
         public Options withCooldown(int sec) {
@@ -105,12 +107,11 @@ public final class BenchmarkRunner {
         List<CpuTask> tasks = List.of(CpuTask.values());
 
         // ---- before the start: other programs busy, power saving
-        step("ПРОВЕРКА ФОНА");
+        step(tr("ПРОВЕРКА ФОНА"));
         double load = FreqWatch.backgroundLoad(1000);
         advance(1);
         if (load >= BUSY_PCT) {
-            String w = "Перед тестом процессор уже был занят на " + Math.round(load) + "% — другие программы занижают результат. "
-                    + "Закройте их и повторите.";
+            String w = tr("Перед тестом процессор уже был занят на {0}% — другие программы занижают результат. Закройте их и повторите.", Math.round(load));
             warnings.add(w);
             l.log(Level.WARN, w);
         }
@@ -125,7 +126,7 @@ public final class BenchmarkRunner {
         boolean multi = o.tests().contains(BenchTest.CPU_MULTI);
         if (single || multi) {
             try (FreqWatch watch = new FreqWatch()) {
-                step("CPU · ПРОГРЕВ");
+                step(tr("CPU · ПРОГРЕВ"));
                 CpuBench.warmUp(tasks, o.warmupMs(), t);
                 advance(o.warmupMs() / 1000.0);
                 if (single) cpu(BenchTest.CPU_SINGLE, 1, tasks, values);
@@ -142,7 +143,7 @@ public final class BenchmarkRunner {
 
         // ---- RAM
         if (o.tests().contains(BenchTest.RAM_BANDWIDTH)) {
-            step("RAM · СКОРОСТЬ");
+            step(tr("RAM · СКОРОСТЬ"));
             for (int r = 0; r < o.repeats(); r++) {
                 values.computeIfAbsent(BenchTest.RAM_BANDWIDTH, k -> new ArrayList<>()).add(RamBench.bandwidth(o.ramMs(), t));
                 advance(o.ramMs() / 1000.0 + (r == 0 ? 0.5 : 0));
@@ -150,7 +151,7 @@ public final class BenchmarkRunner {
             logResult(BenchTest.RAM_BANDWIDTH, values);
         }
         if (o.tests().contains(BenchTest.RAM_LATENCY)) {
-            step("RAM · ЗАДЕРЖКА");
+            step(tr("RAM · ЗАДЕРЖКА"));
             for (int r = 0; r < o.repeats(); r++) {
                 values.computeIfAbsent(BenchTest.RAM_LATENCY, k -> new ArrayList<>()).add(RamBench.latency(o.ramMs(), t));
                 advance(o.ramMs() / 1000.0 + (r == 0 ? 1 : 0));
@@ -176,7 +177,7 @@ public final class BenchmarkRunner {
         Map<String, Double> blocks = new LinkedHashMap<>();
         ScoreCalculator.blocks(scores).forEach((b, s) -> blocks.put(b.name(), (double) Math.round(s)));
         double totalScore = Math.round(ScoreCalculator.total(blocks.values()));
-        l.progress(1, "ГОТОВО");
+        l.progress(1, tr("ГОТОВО"));
         return new BenchResult(Instant.now().toString(), o.mode(), cpuName, o.threads(), o.diskRoot(),
                 o.fileBytes() / DiskBench.MB, o.repeats(), results, blocks, totalScore, skipped, List.copyOf(warnings));
     }
@@ -196,7 +197,7 @@ public final class BenchmarkRunner {
     private void cooldown() throws InterruptedException {
         if (o.cooldownSec() <= 0) return;
         for (int s = o.cooldownSec(); s > 0; s--) {
-            step("ОСТЫВАНИЕ · " + s + " с");
+            step(tr("ОСТЫВАНИЕ · {0} с", s));
             for (int i = 0; i < 10; i++) {
                 t.throwIfCancelled();
                 Thread.sleep(100);
@@ -207,7 +208,7 @@ public final class BenchmarkRunner {
 
     private void cpu(BenchTest test, int threads, List<CpuTask> tasks, Map<BenchTest, List<Double>> values)
             throws InterruptedException {
-        step(test == BenchTest.CPU_SINGLE ? "CPU · SINGLE" : "CPU · MULTI · " + threads + " потоков");
+        step(test == BenchTest.CPU_SINGLE ? "CPU · SINGLE" : tr("CPU · MULTI · {0} потоков", threads));
         Map<CpuTask, List<Double>> rates = new EnumMap<>(CpuTask.class);
         for (int r = 0; r < o.repeats(); r++) {
             for (CpuTask task : tasks) {
@@ -219,7 +220,7 @@ public final class BenchmarkRunner {
             rates.forEach((k, v) -> run.put(k, v.get(v.size() - 1)));
             values.computeIfAbsent(test, k -> new ArrayList<>()).add(ScoreCalculator.cpuPoints(run, test == BenchTest.CPU_MULTI));
         }
-        String prefix = test == BenchTest.CPU_SINGLE ? "1 поток · " : threads + " потоков · ";
+        String prefix = test == BenchTest.CPU_SINGLE ? tr("1 поток · ") : tr("{0} потоков · ", threads);
         rates.forEach((task, v) -> l.log(Level.OK, dots(prefix + task.title()) + " " + fmt(ScoreCalculator.median(v)) + " " + task.unit()));
         logResult(test, values);
     }
@@ -228,31 +229,31 @@ public final class BenchmarkRunner {
             throws IOException, InterruptedException {
         Path dir = DiskBench.folderFor(o.diskRoot());
         if (!DiskBench.enoughSpace(dir, o.fileBytes())) {
-            String why = "мало места на " + o.diskRoot() + ": нужно " + o.fileBytes() / DiskBench.MB + " MB + 1 GB запаса";
-            l.log(Level.SKIP, "Диск пропущен — " + why);
-            skipped.add("ДИСК: " + why);
+            String why = tr("мало места на {0}: нужно {1} MB + 1 GB запаса", o.diskRoot(), o.fileBytes() / DiskBench.MB);
+            l.log(Level.SKIP, tr("Диск пропущен — {0}", why));
+            skipped.add(tr("ДИСК: {0}", why));
             return;
         }
         double gb = o.fileBytes() / (1024.0 * DiskBench.MB);
         try (DiskBench d = new DiskBench(dir, o.fileBytes())) {
-            String note = d.direct() ? "" : "возможно влияние кэша";
-            if (!d.direct()) l.log(Level.WARN, "Диск не разрешает чтение мимо кэша Windows — результат может быть завышен");
+            String note = d.direct() ? "" : tr("возможно влияние кэша");
+            if (!d.direct()) l.log(Level.WARN, tr("Диск не разрешает чтение мимо кэша Windows — результат может быть завышен"));
             for (int r = 0; r < o.repeats(); r++) {
-                step("ДИСК · ЗАПИСЬ " + (r + 1) + "/" + o.repeats());
+                step(tr("ДИСК · ЗАПИСЬ {0}/{1}", r + 1, o.repeats()));
                 double w = d.write(t, f -> {});
                 advance(gb);
                 values.computeIfAbsent(BenchTest.DISK_WRITE, k -> new ArrayList<>()).add(w);
-                step("ДИСК · ЧТЕНИЕ " + (r + 1) + "/" + o.repeats());
+                step(tr("ДИСК · ЧТЕНИЕ {0}/{1}", r + 1, o.repeats()));
                 double rd = d.read(t, f -> {});
                 advance(gb);
                 values.computeIfAbsent(BenchTest.DISK_READ, k -> new ArrayList<>()).add(rd);
                 if (o.tests().contains(BenchTest.DISK_RANDOM)) {
-                    step("ДИСК · СЛУЧАЙНЫЕ 4K " + (r + 1) + "/" + o.repeats());
+                    step(tr("ДИСК · СЛУЧАЙНЫЕ 4K {0}/{1}", r + 1, o.repeats()));
                     values.computeIfAbsent(BenchTest.DISK_RANDOM, k -> new ArrayList<>()).add(d.random(o.randomMs(), t));
                     advance(o.randomMs() / 1000.0);
                 }
                 if (o.tests().contains(BenchTest.DISK_RANDOM_Q32)) {
-                    step("ДИСК · 4K ОЧЕРЕДЬ 32 " + (r + 1) + "/" + o.repeats());
+                    step(tr("ДИСК · 4K ОЧЕРЕДЬ 32 {0}/{1}", r + 1, o.repeats()));
                     values.computeIfAbsent(BenchTest.DISK_RANDOM_Q32, k -> new ArrayList<>()).add(d.randomParallel(o.randomMs(), 32, t));
                     advance(o.randomMs() / 1000.0);
                 }
@@ -266,13 +267,12 @@ public final class BenchmarkRunner {
                 }
             }
         }
-        l.log(Level.INFO, "Временный файл удалён");
+        l.log(Level.INFO, tr("Временный файл удалён"));
     }
 
     private void logResult(BenchTest test, Map<BenchTest, List<Double>> values) {
         double v = ScoreCalculator.median(values.get(test));
-        l.log(Level.OK, dots(test.title()) + " " + fmt(v) + " " + test.unit() + "  →  "
-                + Math.round(ScoreCalculator.score(test, v)) + " баллов");
+        l.log(Level.OK, tr("{0} {1} {2}  →  {3} баллов", dots(test.title()), fmt(v), test.unit(), Math.round(ScoreCalculator.score(test, v))));
     }
 
     private String current = "";

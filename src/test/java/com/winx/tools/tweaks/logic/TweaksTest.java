@@ -146,7 +146,7 @@ class TweaksTest {
                 assertNotNull(v.on(), t.id());
             }
         }
-        for (Section s : List.of(Section.BASIC, Section.SECURITY, Section.CUSTOM, Section.POWER, Section.BACKGROUND)) {
+        for (Section s : List.of(Section.BASIC, Section.PRIVACY, Section.CUSTOM, Section.BACKGROUND)) {
             assertFalse(TweakCatalog.of(s).isEmpty(), s.name());
         }
     }
@@ -255,14 +255,6 @@ class TweaksTest {
     }
 
     @Test
-    void deviceProblemsInPlainWords() {
-        List<Devices.Problem> p = Devices.parseProblems("{\"Name\":\"Ethernet-контроллер\",\"PNPClass\":null,\"ConfigManagerErrorCode\":28}");
-        assertEquals(1, p.size());
-        assertEquals("драйвер не установлен", p.get(0).text());
-        assertEquals("ошибка 99", Devices.explain(99));
-    }
-
-    @Test
     void debloatListIsSafe() {
         Set<String> names = Debloat.parseNames("[{\"Name\":\"Microsoft.BingNews\"},{\"Name\":\"Microsoft.WindowsStore\"},{\"Name\":\"MSTeams\"}]");
         assertEquals(List.of("Новости (Microsoft Start)", "Microsoft Teams"), Debloat.present(names).stream().map(Debloat.App::title).toList());
@@ -274,29 +266,4 @@ class TweaksTest {
         }
     }
 
-    @Test
-    void nvidiaVersionAndGpuChoice() {
-        assertEquals("562.47", Nvidia.driverVersion("32.0.15.6247"));
-        assertEquals("621.47", Nvidia.driverVersion("32.0.16.2147"));
-        assertEquals("x", Nvidia.driverVersion("x"));
-        assertEquals(Nvidia.Pref.HIGH, Nvidia.parsePref("GpuPreference=2;"));
-        assertEquals(Nvidia.Pref.SAVING, Nvidia.parsePref("SwapEffectUpgradeEnable=1;GpuPreference=1;"));
-        assertEquals(Nvidia.Pref.AUTO, Nvidia.parsePref("SwapEffectUpgradeEnable=1;"));
-        Nvidia.setPref(reg, "C:\\Games\\game.exe", Nvidia.Pref.HIGH);
-        reg.set(HKCU, Nvidia.GPU_PREFS, "DirectXUserGlobalSettings", "VRROptimizeEnable=0;");
-        assertEquals(List.of(new Nvidia.AppPref("C:\\Games\\game.exe", Nvidia.Pref.HIGH)), Nvidia.prefs(reg));
-    }
-
-    @Test
-    void securityStatusReadsWithoutChanging() {
-        var o = JsonParser.parseString("{\"av\":true,\"rt\":true,\"age\":0,\"tamper\":false,\"fwOk\":true,\"fw\":\"\"}").getAsJsonObject();
-        reg.set(HKLM, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer", "SmartScreenEnabled", "Off");
-        List<SecurityStatus.Check> c = SecurityStatus.build(o, reg);
-        assertTrue(c.stream().anyMatch(x -> x.title().equals("Защитник Windows") && x.ok()));
-        assertTrue(c.stream().anyMatch(x -> x.title().equals("Защита от подделки") && !x.ok()));
-        assertTrue(c.stream().anyMatch(x -> x.title().equals("SmartScreen") && !x.ok()));
-        assertTrue(c.stream().anyMatch(x -> x.title().startsWith("Контроль учётных записей") && x.ok()));
-        var other = JsonParser.parseString("{\"other\":\"Kaspersky\"}").getAsJsonObject();
-        assertEquals("Kaspersky (сторонний антивирус)", SecurityStatus.build(other, reg).get(0).detail());
-    }
 }

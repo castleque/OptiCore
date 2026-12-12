@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.winx.core.L.tr;
+
 /** «Фоновая активность»: programs that start with Windows. */
 final class StartupPane extends VBox {
 
@@ -24,21 +26,19 @@ final class StartupPane extends VBox {
     StartupPane(TweaksContext tc) {
         super(10);
         this.tc = tc;
-        list = new Checklist<>("ПРИМЕНИТЬ", this::apply);
+        list = new Checklist<>(tr("ПРИМЕНИТЬ"), this::apply);
         restore = Ui.restoreButton(list, e -> tc.undo.original(e.undoKey()), this::apply);
-        getChildren().add(new Panel("Автозапуск программ", note, list, restore, status));
+        getChildren().add(new Panel(tr("Автозапуск программ"), note, list, restore, status));
         reload();
     }
 
     void reload() {
         List<Startup.Entry> entries = Startup.list(tc.reg);
         long on = entries.stream().filter(Startup.Entry::enabled).count();
-        note.setText(entries.isEmpty() ? "Ничего не запускается вместе с Windows." : "Запускается с Windows: " + on + " из " + entries.size()
-                + ". Отметка — программа запускается сама. Выключение — как в Диспетчере задач: программа остаётся, просто не стартует "
-                + "вместе с Windows.");
+        note.setText(entries.isEmpty() ? tr("Ничего не запускается вместе с Windows.") : tr("Запускается с Windows: {0} из {1}. Отметка — программа запускается сама. Выключение — как в Диспетчере задач: программа остаётся, просто не стартует вместе с Windows.", on, entries.size()));
         list.setItems(entries, Startup.Entry::enabled, Startup.Entry::name, e -> {
             HBox tags = new HBox(6, Ui.badge(e.where().toUpperCase(java.util.Locale.ROOT), null));
-            if (e.admin() && !tc.app.admin()) tags.getChildren().add(Ui.badge("ADMIN", "Windows спросит права администратора."));
+            if (e.admin() && !tc.app.admin()) tags.getChildren().add(Ui.badge("ADMIN", tr("Windows спросит права администратора.")));
             Label cmd = Ui.muted(e.command());
             return new VBox(4, tags, cmd);
         });
@@ -47,19 +47,19 @@ final class StartupPane extends VBox {
 
     private void apply(Map<Startup.Entry, Boolean> wanted) {
         if (wanted.isEmpty()) return;
-        if (!WinxDialog.confirm(getScene().getWindow(), "Автозапуск", wanted.entrySet().stream()
-                .map(e -> (e.getValue() ? "+ запускать: " : "− не запускать: ") + e.getKey().name()).collect(Collectors.joining("\n")),
-                "Применить", false)) return;
+        if (!WinxDialog.confirm(getScene().getWindow(), tr("Автозапуск"), wanted.entrySet().stream()
+                .map(e -> (e.getValue() ? tr("+ запускать: ") : tr("− не запускать: ")) + e.getKey().name()).collect(Collectors.joining("\n")),
+                tr("Применить"), false)) return;
         list.setBusy(true);
-        tc.change(this, "Автозапуск", (l, t) -> Startup.set(tc.reg, tc.undo, tc.admin, tc.app.admin(), wanted), (failed, err) -> {
+        tc.change(this, tr("Автозапуск"), (l, t) -> Startup.set(tc.reg, tc.undo, tc.admin, tc.app.admin(), wanted), (failed, err) -> {
             list.setBusy(false);
             if (failed == null) {
-                status.setText("[ ERR ] " + (err == null ? "не удалось" : err.getMessage()));
+                status.setText("[ ERR ] " + (err == null ? tr("не удалось") : err.getMessage()));
             } else {
-                status.setText(failed.isEmpty() ? "[ OK ] Готово. Изменения — при следующем входе в Windows."
-                        : "[ ERR ] Не изменено: " + failed.stream().map(Startup.Entry::name).collect(Collectors.joining(", ")));
-                if (failed.size() < wanted.size()) tc.log("Автозапуск: " + wanted.entrySet().stream().filter(e -> !failed.contains(e.getKey()))
-                        .map(e -> (e.getValue() ? "+" : "−") + e.getKey().name()).collect(Collectors.joining(", ")));
+                status.setText(failed.isEmpty() ? tr("[ OK ] Готово. Изменения — при следующем входе в Windows.")
+                        : tr("[ ERR ] Не изменено: {0}", failed.stream().map(Startup.Entry::name).collect(Collectors.joining(", "))));
+                if (failed.size() < wanted.size()) tc.log(tr("Автозапуск: {0}", wanted.entrySet().stream().filter(e -> !failed.contains(e.getKey()))
+                        .map(e -> (e.getValue() ? "+" : "−") + e.getKey().name()).collect(Collectors.joining(", "))));
             }
             reload();
         });

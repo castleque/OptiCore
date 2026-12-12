@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.winx.core.L.tr;
+
 /**
  * The whole test in order PING → DOWNLOAD → UPLOAD (SRS FR-N01). While downloading, a separate
  * connection keeps pinging: that is the ping under load used for the bufferbloat grade (FR-N10).
@@ -14,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SpeedTest {
 
     public enum Phase {
-        PING("ПИНГ"), GAME("ИГРА"), DOWNLOAD("ЗАГРУЗКА"), UPLOAD("ОТДАЧА");
+        PING(tr("ПИНГ")), GAME(tr("ИГРА")), DOWNLOAD(tr("ЗАГРУЗКА")), UPLOAD(tr("ОТДАЧА"));
 
         private final String label;
 
@@ -76,7 +78,7 @@ public final class SpeedTest {
         l.phase(Phase.PING);
         LatencyTest.Result latency = LatencyTest.run(backend, cfg.pings(), t, l::ping);
         if (latency.failed()) {
-            throw new IllegalStateException("Сервер теста недоступен. Проверьте подключение.");
+            throw new IllegalStateException(tr("Сервер теста недоступен. Проверьте подключение."));
         }
 
         GameTest.Result game = null;

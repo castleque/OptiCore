@@ -18,6 +18,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** Past sorts that can still be undone; the user picks one to put its files back. */
 final class SortHistoryDialog {
 
@@ -29,7 +31,7 @@ final class SortHistoryDialog {
     /** Returns the chosen sort, or null if the dialog was closed. */
     static SortJournal.Entry show(Window owner, List<SortJournal.Entry> entries) {
         SortJournal.Entry[] chosen = {null};
-        Stage stage = Dialogs.stage(owner, "История сортировок");
+        Stage stage = Dialogs.stage(owner, tr("История сортировок"));
 
         ListView<SortJournal.Entry> list = new ListView<>();
         list.getItems().setAll(entries);
@@ -43,10 +45,10 @@ final class SortHistoryDialog {
         });
         list.getSelectionModel().selectFirst();
 
-        Button close = new Button("[ ЗАКРЫТЬ ]");
+        Button close = new Button(tr("[ ЗАКРЫТЬ ]"));
         close.setCancelButton(true);
         close.setOnAction(e -> stage.close());
-        Button undo = new Button("[ ВЕРНУТЬ ФАЙЛЫ ]");
+        Button undo = new Button(tr("[ ВЕРНУТЬ ФАЙЛЫ ]"));
         undo.getStyleClass().add("primary");
         undo.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         undo.setOnAction(e -> {
@@ -61,8 +63,8 @@ final class SortHistoryDialog {
         HBox actions = new HBox(8, spacer, close, undo);
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        VBox root = new VBox(Dialogs.title("ИСТОРИЯ СОРТИРОВОК"),
-                Dialogs.hint("Выберите сортировку: её файлы вернутся туда, где лежали до неё."),
+        VBox root = new VBox(Dialogs.title(tr("ИСТОРИЯ СОРТИРОВОК")),
+                Dialogs.hint(tr("Выберите сортировку: её файлы вернутся туда, где лежали до неё.")),
                 list, actions);
         Dialogs.showAndWait(stage, owner, root, 560);
         return chosen[0];
@@ -72,7 +74,7 @@ final class SortHistoryDialog {
     static String describe(SortJournal j) {
         int n = j.moves().size();
         return WHEN.format(j.createdAtInstant().atZone(ZoneId.systemDefault()))
-                + "  ·  " + (j.auto() ? "авто" : "вручную")
+                + "  ·  " + (j.auto() ? tr("авто") : tr("вручную"))
                 + "  ·  " + n + " " + SorterTool.files(n)
                 + "  ·  " + Path.of(j.folder()).getFileName();
     }

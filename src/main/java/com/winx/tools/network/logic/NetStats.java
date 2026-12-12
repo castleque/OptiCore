@@ -8,11 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import static com.winx.core.L.tr;
+
 /** What the history of tests says: averages, best and worst, by connection and by time of day. */
 public final class NetStats {
 
     public enum DayPart {
-        NIGHT("ночью", 0), MORNING("утром", 6), DAY("днём", 12), EVENING("вечером", 18);
+        NIGHT(tr("ночью"), 0), MORNING(tr("утром"), 6), DAY(tr("днём"), 12), EVENING(tr("вечером"), 18);
 
         private final String label;
         private final int fromHour;
@@ -48,7 +50,7 @@ public final class NetStats {
         Map<DayPart, List<NetResult>> parts = new LinkedHashMap<>();
         for (DayPart p : DayPart.values()) parts.put(p, new ArrayList<>());
         for (NetResult r : results) {
-            conn.computeIfAbsent(r.connection().isEmpty() ? "Неизвестно" : r.connection(), k -> new ArrayList<>()).add(r);
+            conn.computeIfAbsent(r.connection().isEmpty() ? tr("Неизвестно") : r.connection(), k -> new ArrayList<>()).add(r);
             parts.get(DayPart.of(Instant.parse(r.time()).atZone(zone).getHour())).add(r);
         }
         Map<String, Group> byConn = new LinkedHashMap<>();
@@ -75,8 +77,7 @@ public final class NetStats {
         Group cable = conn.get("Ethernet");
         if (wifi != null && cable != null && wifi.count() >= 2 && cable.count() >= 2 && wifi.downMbps() != null
                 && cable.downMbps() != null && cable.downMbps() > wifi.downMbps() * 1.3) {
-            return "По кабелю загрузка в среднем в " + times(cable.downMbps() / wifi.downMbps())
-                    + " выше, чем по Wi-Fi: узкое место — Wi-Fi.";
+            return tr("По кабелю загрузка в среднем в {0} выше, чем по Wi-Fi: узкое место — Wi-Fi.", times(cable.downMbps() / wifi.downMbps()));
         }
         DayPart best = null;
         DayPart worst = null;
@@ -90,8 +91,7 @@ public final class NetStats {
             double b = parts.get(best).downMbps();
             double w = parts.get(worst).downMbps();
             if (w < b * 0.8) {
-                return "Загрузка " + worst.label() + " в среднем на " + Math.round(100 * (1 - w / b)) + "% ниже, чем "
-                        + best.label() + ": похоже, сеть провайдера в это время перегружена.";
+                return tr("Загрузка {0} в среднем на {1}% ниже, чем {2}: похоже, сеть провайдера в это время перегружена.", worst.label(), Math.round(100 * (1 - w / b)), best.label());
             }
         }
         return null;
@@ -104,6 +104,6 @@ public final class NetStats {
     }
 
     private static String times(double x) {
-        return x >= 10 ? Math.round(x) + " раз" : String.format(java.util.Locale.ROOT, "%.1f", x).replace('.', ',') + " раза";
+        return x >= 10 ? tr("{0} раз", Math.round(x)) : tr("{0} раза", String.format(java.util.Locale.ROOT, "%.1f", x).replace('.', com.winx.core.L.decimalPoint()));
     }
 }

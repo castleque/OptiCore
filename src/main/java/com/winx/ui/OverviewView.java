@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** Start screen: logo, a system summary and one card per tool (SRS 2.5). */
 public final class OverviewView extends ScrollPane {
 
@@ -50,7 +52,7 @@ public final class OverviewView extends ScrollPane {
         logo.setMinWidth(Region.USE_PREF_SIZE);
 
         systemLines.getChildren().add(muted("> READING SYSTEM INFO ..."));
-        Panel system = new Panel("Система", systemLines);
+        Panel system = new Panel(tr("Система"), systemLines);
         Panel news = newsPanel(ctx);
         // System and News: two equal columns with the same gap as the tool cards below,
         // so both rows line up; the boxes stretch to the same height.
@@ -64,7 +66,7 @@ public final class OverviewView extends ScrollPane {
         info.add(news, 1, 0);
         VBox top = new VBox(18, logo, info);
 
-        Button free = new Button("[ ОСВОБОДИТЬ МЕСТО ]");
+        Button free = new Button(tr("[ ОСВОБОДИТЬ МЕСТО ]"));
         free.getStyleClass().add("primary");
         free.setMinWidth(Region.USE_PREF_SIZE);
         free.setOnAction(e -> openTool.accept("cleaner"));
@@ -90,8 +92,7 @@ public final class OverviewView extends ScrollPane {
         com.winx.tools.cleaner.logic.DiskSpace d = com.winx.tools.cleaner.logic.DiskSpace.system();
         lowSpace.setManaged(d.low());
         lowSpace.setVisible(d.low());
-        lowSpaceText.setText(String.format(Locale.ROOT, "[ !! ]  Мало места на диске %s: свободно %s из %s (%d%%). "
-                        + "Windows начинает тормозить, когда свободно меньше 10%%.",
+        lowSpaceText.setText(String.format(Locale.ROOT, tr("[ !! ]  Мало места на диске %s: свободно %s из %s (%d%%). Windows начинает тормозить, когда свободно меньше 10%%."),
                 d.drive(), Format.bytes(d.free()), Format.bytes(d.total()), Math.round(d.freeFraction() * 100)));
         // one heading and a two-column grid per group; card numbers follow the sidebar (Ctrl+2…)
         sections.getChildren().clear();
@@ -148,21 +149,19 @@ public final class OverviewView extends ScrollPane {
 
     /** Under System and News: a reminder to make a Windows restore point before changing anything. */
     private HBox recoveryNotice() {
-        Label text = new Label("[ !! ]  Перед очисткой и оптимизацией создайте точку восстановления Windows. "
-                + "Если после изменений что-то пойдёт не так, систему можно будет вернуть к сегодняшнему состоянию.");
+        Label text = new Label(tr("[ !! ]  Перед очисткой и оптимизацией создайте точку восстановления Windows. Если после изменений что-то пойдёт не так, систему можно будет вернуть к сегодняшнему состоянию."));
         text.getStyleClass().add("secondary");
         text.setWrapText(true);
         text.setMinWidth(0);
         text.setMinHeight(Region.USE_PREF_SIZE);
-        Button create = new Button("[ СОЗДАТЬ ТОЧКУ ВОССТАНОВЛЕНИЯ ]");
+        Button create = new Button(tr("[ СОЗДАТЬ ТОЧКУ ВОССТАНОВЛЕНИЯ ]"));
         create.setMinWidth(Region.USE_PREF_SIZE);
         create.setTooltip(new javafx.scene.control.Tooltip(
-                "Откроется окно Windows «Защита системы»: нажмите «Создать…» и введите любое имя.\n"
-                        + "Windows попросит права администратора."));
+                tr("Откроется окно Windows «Защита системы»: нажмите «Создать…» и введите любое имя.\nWindows попросит права администратора.")));
         create.setOnAction(e -> {
             if (!Desktop.openSystemProtection()) {
-                com.winx.ui.components.WinxDialog.info(getScene().getWindow(), "Точка восстановления",
-                        "Окно «Защита системы» не открылось. Его можно найти так: Пуск → «Создание точки восстановления».");
+                com.winx.ui.components.WinxDialog.info(getScene().getWindow(), tr("Точка восстановления"),
+                        tr("Окно «Защита системы» не открылось. Его можно найти так: Пуск → «Создание точки восстановления»."));
             }
         });
         Region gap = new Region();
@@ -178,18 +177,18 @@ public final class OverviewView extends ScrollPane {
         List<News.Entry> all = News.all();
         VBox body = new VBox(8);
         if (all.isEmpty()) {
-            body.getChildren().add(muted("Пока пусто."));
-            return new Panel("Новости", body);
+            body.getChildren().add(muted(tr("Пока пусто.")));
+            return new Panel(tr("Новости"), body);
         }
         News.Entry latest = all.get(0);
         body.getChildren().add(NewsDialog.entry(latest, NEWS_ITEMS));
 
-        Label fresh = new Label("НОВОЕ");
+        Label fresh = new Label(tr("НОВОЕ"));
         fresh.getStyleClass().add("badge");
         boolean unseen = !latest.key().equals(ctx.settings().ui.newsSeen);
         fresh.setVisible(unseen);
         fresh.setManaged(unseen);
-        Button more = new Button("[ ВСЕ ИЗМЕНЕНИЯ · " + all.size() + " ]");
+        Button more = new Button(tr("[ ВСЕ ИЗМЕНЕНИЯ · {0} ]", all.size()));
         more.setMinWidth(Region.USE_PREF_SIZE);
         more.setOnAction(e -> {
             NewsDialog.show(getScene().getWindow(), all);
@@ -204,7 +203,7 @@ public final class OverviewView extends ScrollPane {
         VBox.setVgrow(push, Priority.ALWAYS);
         HBox bottom = new HBox(10, fresh, spacer, more);
         bottom.setAlignment(Pos.CENTER_LEFT);
-        Panel panel = new Panel("Новости", body, push, bottom);
+        Panel panel = new Panel(tr("Новости"), body, push, bottom);
         panel.setSpacing(6);
         return panel;
     }
@@ -214,11 +213,11 @@ public final class OverviewView extends ScrollPane {
                 row("PC  ", s.deviceLabel()),
                 row("OS  ", s.os()),
                 row("CPU ", s.cpuName()),
-                row("    ", s.physicalCores() + " ядер · " + s.logicalThreads() + " потоков"),
+                row("    ", tr("{0} ядер · {1} потоков", s.physicalCores(), s.logicalThreads())),
                 row("RAM ", Format.bytes(s.ramTotalBytes())));
         SystemInfo.Disk d = s.systemDisk();
         if (d != null) {
-            systemLines.getChildren().add(row("DISK", String.format(Locale.ROOT, "%s свободно %s из %s",
+            systemLines.getChildren().add(row("DISK", String.format(Locale.ROOT, tr("%s свободно %s из %s"),
                     d.root(), Format.bytes(d.freeBytes()), Format.bytes(d.totalBytes()))));
         }
     }

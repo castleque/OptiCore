@@ -27,13 +27,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /** «Потоки»: CPU points on 1, 2, 4 … all threads — how well the cores work together. */
 final class ScalingPane extends VBox {
 
     private final AppContext ctx;
     private final Consumer<Boolean> onBusy;
-    private final Button run = new Button("[ ЗАПУСТИТЬ ]");
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button run = new Button(tr("[ ЗАПУСТИТЬ ]"));
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Label status = new Label();
     private final VBox resultBox = new VBox();
     private final List<ScalingTest.Step> live = new ArrayList<>();
@@ -44,8 +46,7 @@ final class ScalingPane extends VBox {
         super(12);
         this.ctx = ctx;
         this.onBusy = onBusy;
-        Label about = new Label("Одни и те же задачи процессора на 1, 2, 4 … всех потоках. Идеально: вдвое больше потоков — вдвое больше баллов. "
-                + "Потоки сверх числа ядер (Hyper-Threading / SMT) дают заметно меньше — это нормально. Около 20 секунд.");
+        Label about = new Label(tr("Одни и те же задачи процессора на 1, 2, 4 … всех потоках. Идеально: вдвое больше потоков — вдвое больше баллов. Потоки сверх числа ядер (Hyper-Threading / SMT) дают заметно меньше — это нормально. Около 20 секунд."));
         about.getStyleClass().addAll("muted", "small");
         about.setWrapText(true);
         run.getStyleClass().add("primary");
@@ -76,31 +77,31 @@ final class ScalingPane extends VBox {
         TaskRunner.Job<ScalingTest.Result> job = (l, t) -> ScalingTest.run(cores, logical, 400, t,
                 (s, f) -> Platform.runLater(() -> {
                     live.add(s);
-                    status.setText("ИДЁТ · " + Math.round(f * 100) + "%  ·  " + s.threads() + " потоков: " + BenchmarkTool.points(s.points()) + " очк.");
+                    status.setText(tr("ИДЁТ · {0}%  ·  {1} потоков: {2} очк.", Math.round(f * 100), s.threads(), BenchmarkTool.points(s.points())));
                     show(live, null);
                 }));
         CompletableFuture<ScalingTest.Result> f;
         try {
-            f = ctx.taskRunner().submit("Потоки", true, job, ProgressListener.NONE);
+            f = ctx.taskRunner().submit(tr("Потоки"), true, job, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(getScene().getWindow(), "Подождите", e.getMessage());
+            WinxDialog.info(getScene().getWindow(), tr("Подождите"), e.getMessage());
             return;
         }
         busy(true);
-        status.setText("ИДЁТ · прогрев…");
+        status.setText(tr("ИДЁТ · прогрев…"));
         resultBox.getChildren().clear();
         f.whenComplete((r, err) -> Platform.runLater(() -> {
             busy(false);
             if (err == null) {
                 new BenchHistory(ctx.paths().historyFile()).add(r);
                 show(r.steps(), r.verdict());
-                status.setText("[ OK ] Готово.");
-                ctx.actionLog().append("benchmark", "Масштабирование по потокам: " + r.verdict());
+                status.setText(tr("[ OK ] Готово."));
+                ctx.actionLog().append("benchmark", tr("Масштабирование по потокам: {0}", r.verdict()));
                 return;
             }
             Throwable c = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
             if (c instanceof CancellationException) {
-                status.setText("[ -- ] Остановлено.");
+                status.setText(tr("[ -- ] Остановлено."));
             } else {
                 AppLog.error("Scaling test failed", c);
                 status.setText("[ ERR ] " + c.getMessage());
@@ -119,7 +120,7 @@ final class ScalingPane extends VBox {
         GridPane g = new GridPane();
         g.setHgap(16);
         g.setVgap(6);
-        String[] heads = {"ПОТОКОВ", "БАЛЛЫ", "", "УСКОРЕНИЕ", "ЭФФЕКТИВНОСТЬ"};
+        String[] heads = {tr("ПОТОКОВ"), tr("БАЛЛЫ"), "", tr("УСКОРЕНИЕ"), tr("ЭФФЕКТИВНОСТЬ")};
         for (int i = 0; i < heads.length; i++) {
             Label h = new Label(heads[i]);
             h.getStyleClass().addAll("muted", "small");
@@ -131,11 +132,11 @@ final class ScalingPane extends VBox {
             SquareBar bar = new SquareBar();
             bar.setProgress(s.points() / max);
             GridPane.setHgrow(bar, Priority.ALWAYS);
-            Label n = new Label(s.threads() + (s.threads() == cores && cores != logical ? " (ядер)" : ""));
+            Label n = new Label(s.threads() + (s.threads() == cores && cores != logical ? tr(" (ядер)") : ""));
             n.getStyleClass().add("secondary");
             Label p = new Label(BenchmarkTool.points(s.points()));
             p.getStyleClass().add("summary-total");
-            Label sp = new Label("×" + String.format(java.util.Locale.ROOT, "%.2f", s.speedup()).replace('.', ','));
+            Label sp = new Label("×" + String.format(java.util.Locale.ROOT, "%.2f", s.speedup()).replace('.', com.winx.core.L.decimalPoint()));
             sp.getStyleClass().add("secondary");
             Label ef = new Label(Math.round(s.efficiency()) + "%");
             ef.getStyleClass().add("muted");
@@ -143,14 +144,14 @@ final class ScalingPane extends VBox {
         }
         ColumnConstraints c = new ColumnConstraints();
         for (int i = 0; i < 5; i++) g.getColumnConstraints().add(i == 2 ? growing() : c);
-        Panel panel = new Panel("Масштабирование по потокам", g);
+        Panel panel = new Panel(tr("Масштабирование по потокам"), g);
         if (verdict != null) {
             Label v = new Label(verdict);
             v.getStyleClass().add("secondary");
             v.setWrapText(true);
             panel.getChildren().add(v);
         }
-        Label note = new Label("Баллы — в масштабе теста «одно ядро»: один поток среднего ПК 2020 года ≈ 1000.");
+        Label note = new Label(tr("Баллы — в масштабе теста «одно ядро»: один поток среднего ПК 2020 года ≈ 1000."));
         note.getStyleClass().addAll("muted", "small");
         panel.getChildren().add(note);
         resultBox.getChildren().setAll(panel);

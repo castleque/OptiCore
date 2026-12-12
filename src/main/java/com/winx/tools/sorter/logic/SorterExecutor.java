@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * Moves the chosen files into their category folders and writes a journal so the
  * operation can be undone (SRS FR-S04, FR-S07…FR-S11). Never overwrites a file.
@@ -85,7 +87,7 @@ public final class SorterExecutor {
         for (int i = 0; i < items.size(); i++) {
             if (token.isCancelled()) {
                 cancelled = true;
-                listener.log(Level.WARN, "Остановлено пользователем. Уже перемещённые файлы можно вернуть.");
+                listener.log(Level.WARN, tr("Остановлено пользователем. Уже перемещённые файлы можно вернуть."));
                 break;
             }
             SortPlan.Item item = items.get(i);
@@ -102,15 +104,15 @@ public final class SorterExecutor {
                 listener.log(Level.OK, item.fileName() + " → " + shown);
             } catch (NoSuchFileException e) {
                 skipped++;
-                listener.log(Level.SKIP, item.fileName() + " — файл исчез");
+                listener.log(Level.SKIP, tr("{0} — файл исчез", item.fileName()));
             } catch (FileAlreadyExistsException e) {
                 // a file appeared with the same name between the check and the move
                 skipped++;
-                listener.log(Level.SKIP, item.fileName() + " — имя занято, файл не тронут");
+                listener.log(Level.SKIP, tr("{0} — имя занято, файл не тронут", item.fileName()));
             } catch (FileSystemException e) {
                 // on Windows a file open in another program fails here
                 skipped++;
-                listener.log(Level.SKIP, item.fileName() + " — занят другой программой или нет доступа");
+                listener.log(Level.SKIP, tr("{0} — занят другой программой или нет доступа", item.fileName()));
             } catch (IOException e) {
                 errors++;
                 listener.log(Level.ERROR, item.fileName() + " — " + e.getMessage());
@@ -123,7 +125,7 @@ public final class SorterExecutor {
         }
         listener.progress(1, "");
         Duration took = Duration.between(start, clock.instant());
-        listener.log(errors > 0 ? Level.WARN : Level.OK, String.format("Перемещено %d (%s) · пропущено %d · ошибок %d",
+        listener.log(errors > 0 ? Level.WARN : Level.OK, String.format(tr("Перемещено %d (%s) · пропущено %d · ошибок %d"),
                 moves.size(), Format.bytes(bytes), skipped, errors));
         return new Result(moves.size(), bytes, skipped, errors, cancelled, took, journal);
     }
@@ -147,7 +149,7 @@ public final class SorterExecutor {
             created.add(p.toString());
         }
         if (!Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)) {
-            throw new IOException("«" + root.relativize(dir) + "» существует, но это не папка");
+            throw new IOException(tr("«{0}» существует, но это не папка", root.relativize(dir)));
         }
     }
 

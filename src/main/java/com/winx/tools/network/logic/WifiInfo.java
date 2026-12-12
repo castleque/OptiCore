@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+import static com.winx.core.L.tr;
+
 /**
  * The Wi-Fi connection as {@code netsh wlan show interfaces} reports it, in Russian or English.
  *
@@ -30,7 +32,7 @@ public record WifiInfo(String ssid, int signalPct, Integer rssi, Double bandGhz,
 
     public String bandLabel() {
         if (bandGhz == null) return null;
-        return (bandGhz == Math.rint(bandGhz) ? String.valueOf(bandGhz.intValue()) : String.valueOf(bandGhz).replace('.', ',')) + " ГГц";
+        return tr("{0} ГГц", bandGhz == Math.rint(bandGhz) ? String.valueOf(bandGhz.intValue()) : String.valueOf(bandGhz).replace('.', com.winx.core.L.decimalPoint()));
     }
 
     /** Null when there is no Wi-Fi, it is not connected, or Windows does not tell. */

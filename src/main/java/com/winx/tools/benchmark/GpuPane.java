@@ -34,6 +34,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * «Графика»: a rough test of the graphics card. More and more lit 3D spheres turn on screen until
  * it can no longer draw 60 frames a second. Runs through DirectX like games do, but JavaFX is not a
@@ -47,8 +49,8 @@ final class GpuPane extends VBox {
 
     private final AppContext ctx;
     private final Consumer<Boolean> onBusy;
-    private final Button run = new Button("[ ЗАПУСТИТЬ ]");
-    private final Button stop = new Button("[ ОСТАНОВИТЬ ]");
+    private final Button run = new Button(tr("[ ЗАПУСТИТЬ ]"));
+    private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Label status = new Label();
     private final Label adapter = new Label();
     private final StackPane stage3d = new StackPane();
@@ -65,9 +67,7 @@ final class GpuPane extends VBox {
         super(12);
         this.ctx = ctx;
         this.onBusy = onBusy;
-        Label about = new Label("Грубая проверка видеокарты: на экране всё больше освещённых 3D-шаров, пока картинка не перестанет "
-                + "успевать 60 кадров в секунду. Результат — сколько шаров (и треугольников) держит видеокарта. "
-                + "Подходит, чтобы сравнивать этот компьютер с самим собой, а не для FPS в играх. До 40 секунд.");
+        Label about = new Label(tr("Грубая проверка видеокарты: на экране всё больше освещённых 3D-шаров, пока картинка не перестанет успевать 60 кадров в секунду. Результат — сколько шаров (и треугольников) держит видеокарта. Подходит, чтобы сравнивать этот компьютер с самим собой, а не для FPS в играх. До 40 секунд."));
         about.getStyleClass().addAll("muted", "small");
         about.setWrapText(true);
         adapter.getStyleClass().add("secondary");
@@ -90,7 +90,7 @@ final class GpuPane extends VBox {
         getChildren().addAll(about, adapter, row, stage3d, resultBox);
         if (!Platform.isSupported(ConditionalFeature.SCENE3D)) {
             run.setDisable(true);
-            status.setText("[ -- ] 3D-графика недоступна: JavaFX работает без видеокарты (программная отрисовка).");
+            status.setText(tr("[ -- ] 3D-графика недоступна: JavaFX работает без видеокарты (программная отрисовка)."));
         }
         List<GpuRamp.Result> saved = new BenchHistory(ctx.paths().historyFile()).gpu();
         if (!saved.isEmpty()) show(saved.get(saved.size() - 1), saved.size() > 1 ? saved.get(saved.size() - 2) : null);
@@ -99,9 +99,7 @@ final class GpuPane extends VBox {
     void opened() {
         if (adapter.getText().isEmpty()) {
             String a = GpuRamp.adapterName();
-            adapter.setText("Рисует: " + (a == null ? "неизвестно" : a)
-                    + ". В ноутбуке с двумя видеокартами Windows сама выбирает, на какой запускать программу; "
-                    + "чтобы проверить отдельную: Параметры → Система → Дисплей → Графика → OptiCore → «Высокая производительность», затем перезапустите OptiCore.");
+            adapter.setText(tr("Рисует: {0}. В ноутбуке с двумя видеокартами Windows сама выбирает, на какой запускать программу; чтобы проверить отдельную: Параметры → Система → Дисплей → Графика → OptiCore → «Высокая производительность», затем перезапустите OptiCore.", a == null ? tr("неизвестно") : a));
         }
     }
 
@@ -117,9 +115,9 @@ final class GpuPane extends VBox {
         };
         CompletableFuture<GpuRamp.Result> f;
         try {
-            f = ctx.taskRunner().submit("Графика", true, job, ProgressListener.NONE);
+            f = ctx.taskRunner().submit(tr("Графика"), true, job, ProgressListener.NONE);
         } catch (TaskRunner.BusyException e) {
-            WinxDialog.info(getScene().getWindow(), "Подождите", e.getMessage());
+            WinxDialog.info(getScene().getWindow(), tr("Подождите"), e.getMessage());
             return;
         }
         busy(true);
@@ -163,7 +161,7 @@ final class GpuPane extends VBox {
                 if (sec * 1000 < GpuRamp.MEASURE_MS) return;
                 double fps = frames / sec;
                 ramp.measured(fps);
-                status.setText("ИДЁТ · шаров " + world.getChildren().size() + " · " + Math.round(fps) + " кадр/с");
+                status.setText(tr("ИДЁТ · шаров {0} · {1} кадр/с", world.getChildren().size(), Math.round(fps)));
                 if (ramp.done()) {
                     finish(ramp.result(Instant.now().toString(), adapterName == null ? "" : adapterName));
                     return;
@@ -180,14 +178,14 @@ final class GpuPane extends VBox {
             stage3d.setManaged(false);
             stage3d.setVisible(false);
             if (err != null || r == null) {
-                status.setText("[ -- ] Остановлено.");
+                status.setText(tr("[ -- ] Остановлено."));
                 return;
             }
             BenchHistory h = new BenchHistory(ctx.paths().historyFile());
             List<GpuRamp.Result> before = h.gpu();
             h.add(r);
-            status.setText("[ OK ] Готово.");
-            ctx.actionLog().append("benchmark", "Графика: " + r.objects() + " шаров при 60 кадр/с");
+            status.setText(tr("[ OK ] Готово."));
+            ctx.actionLog().append("benchmark", tr("Графика: {0} шаров при 60 кадр/с", r.objects()));
             show(r, before.isEmpty() ? null : before.get(before.size() - 1));
         }));
     }
@@ -234,22 +232,20 @@ final class GpuPane extends VBox {
         GridPane g = new GridPane();
         g.setHgap(18);
         g.setVgap(5);
-        Label big = new Label(r.capped() ? "больше " + r.objects() : String.valueOf(r.objects()));
+        Label big = new Label(r.capped() ? tr("больше {0}", r.objects()) : String.valueOf(r.objects()));
         big.getStyleClass().add("summary-total");
-        g.addRow(0, muted("ШАРОВ ПРИ 60 КАДР/С"), big);
-        g.addRow(1, muted("ТРЕУГОЛЬНИКОВ"), sec(String.format(java.util.Locale.ROOT, "%,d", r.triangles()).replace(',', ' ')
-                + (r.capped() ? " — видеокарта быстрее, чем может показать этот тест" : "")));
-        g.addRow(2, muted("ВИДЕОКАРТА"), sec(r.adapter().isEmpty() ? "неизвестно" : r.adapter()));
-        g.addRow(3, muted("КОГДА"), sec(BenchmarkTool.when(r.time())));
+        g.addRow(0, muted(tr("ШАРОВ ПРИ 60 КАДР/С")), big);
+        g.addRow(1, muted(tr("ТРЕУГОЛЬНИКОВ")), sec(String.format(java.util.Locale.ROOT, "%,d", r.triangles()).replace(',', ' ')
+                + (r.capped() ? tr(" — видеокарта быстрее, чем может показать этот тест") : "")));
+        g.addRow(2, muted(tr("ВИДЕОКАРТА")), sec(r.adapter().isEmpty() ? tr("неизвестно") : r.adapter()));
+        g.addRow(3, muted(tr("КОГДА")), sec(BenchmarkTool.when(r.time())));
         if (prev != null && prev.objects() > 0) {
-            g.addRow(4, muted("ПРОШЛЫЙ РАЗ"), sec(prev.objects() + " шаров (" + BenchmarkTool.diff(r.objects(), prev.objects()) + ")"
-                    + (prev.adapter().equals(r.adapter()) ? "" : " — на другой видеокарте")));
+            g.addRow(4, muted(tr("ПРОШЛЫЙ РАЗ")), sec(tr("{0} шаров ({1}){2}", prev.objects(), BenchmarkTool.diff(r.objects(), prev.objects()), prev.adapter().equals(r.adapter()) ? "" : tr(" — на другой видеокарте"))));
         }
-        Label note = new Label("Грубая оценка: не сравнивайте с играми и с чужими результатами. "
-                + "Если число намного меньше обычного — проверьте, на какой видеокарте запущен OptiCore, и не стоит ли экономия энергии.");
+        Label note = new Label(tr("Грубая оценка: не сравнивайте с играми и с чужими результатами. Если число намного меньше обычного — проверьте, на какой видеокарте запущен OptiCore, и не стоит ли экономия энергии."));
         note.getStyleClass().addAll("muted", "small");
         note.setWrapText(true);
-        resultBox.getChildren().setAll(new Panel("Графика", g, note));
+        resultBox.getChildren().setAll(new Panel(tr("Графика"), g, note));
     }
 
     private static Label muted(String s) {

@@ -5,6 +5,8 @@ import com.winx.core.Elevated;
 
 import java.util.concurrent.TimeUnit;
 
+import static com.winx.core.L.tr;
+
 /** Quick repairs: DNS cache, the network stack reset and the DNS server of the adapter. */
 public final class NetFixes {
 
@@ -38,7 +40,7 @@ public final class NetFixes {
             return "netsh interface ipv4 set dnsservers name=" + name + " source=dhcp & ipconfig /flushdns";
         }
         if (!server.primary().matches("[0-9.]+") || (server.secondary() != null && !server.secondary().matches("[0-9.]+"))) {
-            throw new IllegalArgumentException("Неверный адрес DNS");
+            throw new IllegalArgumentException(tr("Неверный адрес DNS"));
         }
         String cmd = "netsh interface ipv4 set dnsservers name=" + name + " source=static address=" + server.primary()
                 + " register=primary validate=no";
@@ -52,7 +54,7 @@ public final class NetFixes {
     /** The adapter name in quotes; names with characters the command line treats specially are refused. */
     static String quoteAlias(String alias) {
         if (alias == null || alias.isBlank() || alias.matches(".*[\"&|<>^%!\\r\\n].*")) {
-            throw new IllegalArgumentException("Не удалось определить сетевой адаптер");
+            throw new IllegalArgumentException(tr("Не удалось определить сетевой адаптер"));
         }
         return "\"" + alias + "\"";
     }

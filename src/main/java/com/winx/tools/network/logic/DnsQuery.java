@@ -10,6 +10,8 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.winx.core.L.tr;
+
 /**
  * One DNS question ("A" record) sent straight to a chosen server over UDP port 53. Windows'
  * own resolver cannot be told which server to ask, so the packet is built here (RFC 1035).
@@ -40,7 +42,7 @@ public final class DnsQuery {
                 if (code >= 0) {
                     // 0 = found, 3 = no such name: both are an answer; 2 = server failure
                     if (code == 0 || code == 3) return took / 1_000_000.0;
-                    throw new IOException("DNS-сервер ответил ошибкой " + code);
+                    throw new IOException(tr("DNS-сервер ответил ошибкой {0}", code));
                 }
                 int left = (int) ((deadline - System.nanoTime()) / 1_000_000);
                 if (left <= 0) throw new SocketTimeoutException();
@@ -61,7 +63,7 @@ public final class DnsQuery {
         for (int i = 0; i < 6; i++) out.write(0);
         for (String label : name.split("\\.")) {
             byte[] b = label.getBytes(StandardCharsets.US_ASCII);
-            if (b.length == 0 || b.length > 63) throw new IllegalArgumentException("Неверное имя: " + name);
+            if (b.length == 0 || b.length > 63) throw new IllegalArgumentException(tr("Неверное имя: {0}", name));
             out.write(b.length);
             out.write(b, 0, b.length);
         }

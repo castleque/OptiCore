@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.LongAdder;
 
+import static com.winx.core.L.tr;
+
 /**
  * Sustained load on what the user picked — CPU, memory, disk, alone or together — for a set time or
  * until stopped. Shows how speed holds over time (a drop means overheating and throttling) and
@@ -95,7 +97,7 @@ public final class StressTest {
                         CpuTask task = tasks.get(k);
                         if (workers[k].op() != expected[task.ordinal()]) {
                             cpuErrors.increment();
-                            l.log("[ ERR ] " + task.title() + ": неверный результат вычисления");
+                            l.log(tr("[ ERR ] {0}: неверный результат вычисления", task.title()));
                         }
                         cpuMilliUnits.add(Math.round(task.rate(1, 1_000_000_000L)
                                 / BenchmarkReference.CPU_TASK_SINGLE.get(task) * 1_000_000));
@@ -114,9 +116,9 @@ public final class StressTest {
                 try {
                     for (long mb = 0; mb < cfg.ramMb() && !stop.get(); mb += 32) chunks.add(new long[chunkLongs]);
                 } catch (OutOfMemoryError e) {
-                    problem.compareAndSet(null, "занято только " + chunks.size() * 32 + " MB памяти из " + cfg.ramMb());
+                    problem.compareAndSet(null, tr("занято только {0} MB памяти из {1}", chunks.size() * 32, cfg.ramMb()));
                 }
-                l.log("[ OK ] Занято памяти: " + chunks.size() * 32 + " MB");
+                l.log(tr("[ OK ] Занято памяти: {0} MB", chunks.size() * 32));
                 long pass = 0;
                 while (!stop.get()) {
                     long seed = 0x9E3779B97F4A7C15L * ++pass;
@@ -127,7 +129,7 @@ public final class StressTest {
                         for (int i = 0; i < c.length; i++) if (c[i] != (seed ^ i)) bad++;
                         if (bad > 0) {
                             ramErrors.add(bad);
-                            l.log("[ ERR ] Память: " + bad + " значений прочитано не так, как записано");
+                            l.log(tr("[ ERR ] Память: {0} значений прочитано не так, как записано", bad));
                         }
                         ramBytes.addAndGet(2L * c.length * 8);
                     }
@@ -142,8 +144,8 @@ public final class StressTest {
             threads.add(start("stress-disk", () -> {
                 Path dir = DiskBench.folderFor(cfg.diskRoot());
                 if (!DiskBench.enoughSpace(dir, cfg.diskFileBytes())) {
-                    problem.compareAndSet(null, "мало места на " + cfg.diskRoot() + " для нагрузки диска");
-                    l.log("[ -- ] Диск пропущен: мало места");
+                    problem.compareAndSet(null, tr("мало места на {0} для нагрузки диска", cfg.diskRoot()));
+                    l.log(tr("[ -- ] Диск пропущен: мало места"));
                     return;
                 }
                 try (DiskBench d = new DiskBench(dir, cfg.diskFileBytes())) {
@@ -163,8 +165,8 @@ public final class StressTest {
                 } catch (java.util.concurrent.CancellationException ignored) {
                     // stopped
                 } catch (IOException e) {
-                    problem.compareAndSet(null, "ошибка диска: " + e.getMessage());
-                    l.log("[ ERR ] Диск: " + e.getMessage());
+                    problem.compareAndSet(null, tr("ошибка диска: {0}", e.getMessage()));
+                    l.log(tr("[ ERR ] Диск: {0}", e.getMessage()));
                 }
             }));
         }
@@ -208,8 +210,8 @@ public final class StressTest {
                 }
                 if (cfg.durationSec() > 0 && sec >= cfg.durationSec()) break;
                 if (cfg.stopOnError() && cpuErrors.sum() + ramErrors.sum() > 0) {
-                    problem.compareAndSet(null, "остановлено на первой ошибке: компьютер работает нестабильно");
-                    l.log("[ !! ] Найдена ошибка — нагрузка остановлена автоматически");
+                    problem.compareAndSet(null, tr("остановлено на первой ошибке: компьютер работает нестабильно"));
+                    l.log(tr("[ !! ] Найдена ошибка — нагрузка остановлена автоматически"));
                     break;
                 }
                 if (threads.stream().noneMatch(Thread::isAlive)) break; // everything failed
@@ -254,18 +256,14 @@ public final class StressTest {
     public static String describe(Config cfg) {
         List<String> p = new ArrayList<>();
         if (cpu(cfg)) p.add("CPU · " + cfg.cpuThreads() + " " + threadsWord(cfg.cpuThreads()) + " · "
-                + (cfg.cpuTask() == null ? "все задачи" : cfg.cpuTask().title()));
+                + (cfg.cpuTask() == null ? tr("все задачи") : cfg.cpuTask().title()));
         if (cfg.ram()) p.add("RAM " + cfg.ramMb() + " MB");
-        if (cfg.disk()) p.add("ДИСК " + cfg.diskRoot() + (cfg.diskWrite() ? " (запись и чтение)" : " (чтение)"));
+        if (cfg.disk()) p.add(tr("ДИСК {0}{1}", cfg.diskRoot(), cfg.diskWrite() ? tr(" (запись и чтение)") : tr(" (чтение)")));
         return String.join(" + ", p);
     }
 
     static String threadsWord(int n) {
-        int m10 = n % 10, m100 = n % 100;
-        if (m100 >= 11 && m100 <= 14) return "потоков";
-        if (m10 == 1) return "поток";
-        if (m10 >= 2 && m10 <= 4) return "потока";
-        return "потоков";
+        return com.winx.core.L.plural(n, tr("поток"), tr("потока"), tr("потоков"));
     }
 
     private static boolean cpu(Config cfg) {

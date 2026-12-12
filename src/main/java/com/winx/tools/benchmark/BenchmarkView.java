@@ -19,17 +19,19 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import static com.winx.core.L.tr;
+
 /** Benchmark screen: system facts, warnings and three tabs — test, stress load, comparison. */
 final class BenchmarkView extends VBox {
 
-    private final Label system = new Label("Читаю сведения о системе…");
+    private final Label system = new Label(tr("Читаю сведения о системе…"));
     private final HBox battery = new HBox();
-    private final ToggleButton testTab = new ToggleButton("[ ТЕСТ ]");
-    private final ToggleButton stressTab = new ToggleButton("[ НАГРУЗКА ]");
-    private final ToggleButton compareTab = new ToggleButton("[ СРАВНЕНИЕ ]");
-    private final ToggleButton hardwareTab = new ToggleButton("[ ЖЕЛЕЗО ]");
-    private final ToggleButton scalingTab = new ToggleButton("[ ПОТОКИ ]");
-    private final ToggleButton gpuTab = new ToggleButton("[ ГРАФИКА ]");
+    private final ToggleButton testTab = new ToggleButton(tr("[ ТЕСТ ]"));
+    private final ToggleButton stressTab = new ToggleButton(tr("[ НАГРУЗКА ]"));
+    private final ToggleButton compareTab = new ToggleButton(tr("[ СРАВНЕНИЕ ]"));
+    private final ToggleButton hardwareTab = new ToggleButton(tr("[ ЖЕЛЕЗО ]"));
+    private final ToggleButton scalingTab = new ToggleButton(tr("[ ПОТОКИ ]"));
+    private final ToggleButton gpuTab = new ToggleButton(tr("[ ГРАФИКА ]"));
     private final HBox powerRow = new HBox();
     private final TestPane test;
     private final StressPane stress;
@@ -55,7 +57,7 @@ final class BenchmarkView extends VBox {
         system.setMinHeight(Region.USE_PREF_SIZE);
 
         battery.getStyleClass().add("notice-row");
-        Label bat = new Label("[ !! ]  Ноутбук работает от батареи — результат обычно ниже. Подключите зарядку для честного замера.");
+        Label bat = new Label(tr("[ !! ]  Ноутбук работает от батареи — результат обычно ниже. Подключите зарядку для честного замера."));
         bat.setWrapText(true);
         bat.setMinWidth(0);
         bat.setMinHeight(Region.USE_PREF_SIZE);
@@ -63,7 +65,7 @@ final class BenchmarkView extends VBox {
         battery.setManaged(false);
         battery.setVisible(false);
 
-        Label warn = new Label("[ !! ]  Закройте тяжёлые программы: они занижают результат. Во время теста компьютер может шуметь и греться.");
+        Label warn = new Label(tr("[ !! ]  Закройте тяжёлые программы: они занижают результат. Во время теста компьютер может шуметь и греться."));
         warn.getStyleClass().add("secondary");
         warn.setWrapText(true);
         warn.setMinWidth(0);
@@ -111,8 +113,7 @@ final class BenchmarkView extends VBox {
 
     private void showSystem(SystemInfo.Snapshot s) {
         if (s == null) return;
-        system.setText(s.deviceLabel() + "  ·  " + s.cpuName() + "  ·  " + s.physicalCores() + " ядер / " + s.logicalThreads() + " потоков  ·  RAM "
-                + Format.bytes(s.ramTotalBytes()) + "  ·  Java " + Runtime.version().feature());
+        system.setText(tr("{0}  ·  {1}  ·  {2} ядер / {3} потоков  ·  RAM {4}  ·  Java {5}", s.deviceLabel(), s.cpuName(), s.physicalCores(), s.logicalThreads(), Format.bytes(s.ramTotalBytes()), Runtime.version().feature()));
         test.setSystem(s);
         stress.setSystem(s);
         scaling.setSystem(s.physicalCores(), s.logicalThreads());

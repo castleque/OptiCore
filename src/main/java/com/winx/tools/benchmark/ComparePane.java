@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /** «Сравнение»: past runs and the change to the previous run with the same tests (SRS FR-B10). */
 final class ComparePane extends VBox {
 
@@ -24,8 +26,8 @@ final class ComparePane extends VBox {
     private final BenchHistory history;
     private final GridPane runs = new GridPane();
     private final GridPane stress = new GridPane();
-    private final Label runsEmpty = new Label("Тестов пока не было.");
-    private final Label stressEmpty = new Label("Нагрузку пока не запускали.");
+    private final Label runsEmpty = new Label(tr("Тестов пока не было."));
+    private final Label stressEmpty = new Label(tr("Нагрузку пока не запускали."));
 
     ComparePane(AppContext ctx) {
         super(14);
@@ -36,12 +38,11 @@ final class ComparePane extends VBox {
         }
         runsEmpty.getStyleClass().add("muted");
         stressEmpty.getStyleClass().add("muted");
-        Label hint = new Label("Δ — изменение общего балла к предыдущему запуску с теми же тестами: "
-                + "удобно сравнивать до и после чистки, обновления драйверов или апгрейда.");
+        Label hint = new Label(tr("Δ — изменение общего балла к предыдущему запуску с теми же тестами: удобно сравнивать до и после чистки, обновления драйверов или апгрейда."));
         hint.getStyleClass().addAll("muted", "small");
         hint.setWrapText(true);
-        getChildren().addAll(new Panel("Тесты · последние " + ROWS, hint, runsEmpty, runs),
-                new Panel("Нагрузка · последние 5", stressEmpty, stress));
+        getChildren().addAll(new Panel(tr("Тесты · последние {0}", ROWS), hint, runsEmpty, runs),
+                new Panel(tr("Нагрузка · последние 5"), stressEmpty, stress));
     }
 
     void refresh() {
@@ -49,7 +50,7 @@ final class ComparePane extends VBox {
         runs.getChildren().clear();
         show(runsEmpty, runs, all.isEmpty());
         if (!all.isEmpty()) {
-            header(runs, "КОГДА", "РЕЖИМ", "ОБЩИЙ", "Δ", "CPU", "RAM", "ДИСК");
+            header(runs, tr("КОГДА"), tr("РЕЖИМ"), tr("ОБЩИЙ"), "Δ", "CPU", "RAM", tr("ДИСК"));
             for (int i = 0; i < Math.min(ROWS, all.size()); i++) {
                 BenchResult r = all.get(i);
                 BenchResult prev = BenchmarkTool.previous(all, i);
@@ -63,7 +64,7 @@ final class ComparePane extends VBox {
         stress.getChildren().clear();
         show(stressEmpty, stress, st.isEmpty());
         if (!st.isEmpty()) {
-            header(stress, "КОГДА", "ДЛИТ.", "CPU", "НАЧАЛО → КОНЕЦ", "ОШИБКИ", "ЧТО");
+            header(stress, tr("КОГДА"), tr("ДЛИТ."), "CPU", tr("НАЧАЛО → КОНЕЦ"), tr("ОШИБКИ"), tr("ЧТО"));
             for (int i = 0; i < Math.min(5, st.size()); i++) {
                 StressTest.Result r = st.get(i);
                 Double drop = r.cpuDropPct();

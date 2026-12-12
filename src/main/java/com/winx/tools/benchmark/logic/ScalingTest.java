@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.BiConsumer;
 
+import static com.winx.core.L.tr;
+
 /**
  * The same CPU jobs on 1, 2, 4 … all threads: how much each extra thread adds. Past the number of
  * physical cores the extra threads are Hyper-Threading / SMT and add much less; a curve that flattens
@@ -60,20 +62,19 @@ public final class ScalingTest {
 
     /** What the curve says, in plain words. */
     public static String verdict(List<Step> steps, int cores) {
-        if (steps.size() < 2) return "Один поток — сравнивать не с чем.";
+        if (steps.size() < 2) return tr("Один поток — сравнивать не с чем.");
         Step last = steps.get(steps.size() - 1);
         Step atCores = steps.stream().filter(s -> s.threads() == cores).findFirst().orElse(null);
-        StringBuilder b = new StringBuilder("Все " + last.threads() + " потоков вместе быстрее одного в "
-                + String.format(java.util.Locale.ROOT, "%.1f", last.speedup()).replace('.', ',') + " раза.");
+        StringBuilder b = new StringBuilder(tr("Все {0} потоков вместе быстрее одного в {1} раза.", last.threads(), String.format(java.util.Locale.ROOT, "%.1f", last.speedup()).replace('.', com.winx.core.L.decimalPoint())));
         if (atCores != null && atCores != last) {
             double smt = (last.points() - atCores.points()) / atCores.points() * 100;
-            b.append(" До ").append(cores).append(" потоков (по числу ядер) эффективность ").append(Math.round(atCores.efficiency()))
-                    .append("%; дополнительные потоки Hyper-Threading/SMT дают ещё ").append(Math.round(smt)).append("% — это нормально.");
+            b.append(tr(" До ")).append(cores).append(tr(" потоков (по числу ядер) эффективность ")).append(Math.round(atCores.efficiency()))
+                    .append(tr("%; дополнительные потоки Hyper-Threading/SMT дают ещё ")).append(Math.round(smt)).append(tr("% — это нормально."));
             if (atCores.efficiency() < 60) {
-                b.append(" Ядра работают вместе заметно хуже ожидаемого: похоже, процессор упирается в охлаждение или лимит мощности.");
+                b.append(tr(" Ядра работают вместе заметно хуже ожидаемого: похоже, процессор упирается в охлаждение или лимит мощности."));
             }
         } else if (last.efficiency() < 50) {
-            b.append(" Прирост от потоков небольшой: похоже, процессор упирается в охлаждение или лимит мощности.");
+            b.append(tr(" Прирост от потоков небольшой: похоже, процессор упирается в охлаждение или лимит мощности."));
         }
         return b.toString();
     }

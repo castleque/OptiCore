@@ -12,6 +12,8 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
 
+import static com.winx.core.L.tr;
+
 /**
  * Puts files back where a sort operation took them from (SRS FR-S10). Files the user
  * has since deleted or renamed are skipped; category folders the operation created are
@@ -24,7 +26,7 @@ public final class SortUndo {
     public Result undo(Path journalFile, ProgressListener listener, CancellationToken token) throws IOException {
         SortJournal journal = SortJournal.load(journalFile);
         if (journal.undone()) {
-            throw new IOException("Эта сортировка уже отменена");
+            throw new IOException(tr("Эта сортировка уже отменена"));
         }
         List<SortJournal.Move> moves = journal.moves();
         int restored = 0;
@@ -35,18 +37,18 @@ public final class SortUndo {
         for (int i = moves.size() - 1; i >= 0; i--) {
             if (token.isCancelled()) {
                 cancelled = true;
-                listener.log(Level.WARN, "Остановлено пользователем.");
+                listener.log(Level.WARN, tr("Остановлено пользователем."));
                 break;
             }
             SortJournal.Move m = moves.get(i);
             listener.progress((double) (moves.size() - 1 - i) / moves.size(),
-                    Path.of(m.from()).getFileName() + "  ←  обратно");
+                    tr("{0}  ←  обратно", Path.of(m.from()).getFileName()));
             Path now = Path.of(m.to());
             Path original = Path.of(m.from());
             String name = original.getFileName().toString();
             if (!Files.exists(now, LinkOption.NOFOLLOW_LINKS)) {
                 skipped++;
-                listener.log(Level.SKIP, name + " — файл удалён или переименован");
+                listener.log(Level.SKIP, tr("{0} — файл удалён или переименован", name));
                 continue;
             }
             try {
@@ -56,7 +58,7 @@ public final class SortUndo {
                 listener.log(Level.OK, name + " ← " + now.getParent().getFileName());
             } catch (FileSystemException e) {
                 skipped++;
-                listener.log(Level.SKIP, name + " — занят другой программой или нет доступа");
+                listener.log(Level.SKIP, tr("{0} — занят другой программой или нет доступа", name));
             } catch (IOException e) {
                 errors++;
                 listener.log(Level.ERROR, name + " — " + e.getMessage());
@@ -71,16 +73,16 @@ public final class SortUndo {
                 try {
                     if (Files.deleteIfExists(dir)) removedDirs++;
                 } catch (DirectoryNotEmptyException e) {
-                    listener.log(Level.SKIP, "Папка «" + dir.getFileName() + "» не пуста — оставлена");
+                    listener.log(Level.SKIP, tr("Папка «{0}» не пуста — оставлена", dir.getFileName()));
                 } catch (IOException e) {
-                    listener.log(Level.SKIP, "Папку «" + dir.getFileName() + "» не удалось удалить");
+                    listener.log(Level.SKIP, tr("Папку «{0}» не удалось удалить", dir.getFileName()));
                 }
             }
             journal.markUndone().save(journalFile);
         }
         listener.progress(1, "");
         listener.log(errors > 0 ? Level.WARN : Level.OK,
-                "Возвращено " + restored + " · пропущено " + skipped + " · ошибок " + errors);
+                tr("Возвращено {0} · пропущено {1} · ошибок {2}", restored, skipped, errors));
         return new Result(restored, skipped, errors, removedDirs, cancelled);
     }
 }

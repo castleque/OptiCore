@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
+import static com.winx.core.L.tr;
+
 /**
  * Registers and removes Windows scheduled tasks (automatic sorting, automatic cleaning)
  * through {@code schtasks.exe}. Tasks belong to the current user and need no admin rights.
@@ -67,17 +69,17 @@ public final class TaskScheduler {
             byte[] out = p.getInputStream().readAllBytes();
             if (!p.waitFor(TIMEOUT_SEC, TimeUnit.SECONDS)) {
                 p.destroyForcibly();
-                return "Планировщик Windows не ответил.";
+                return tr("Планировщик Windows не ответил.");
             }
             if (p.exitValue() == 0) return null;
             String text = new String(out, Win32.consoleCharset()).trim();
             if (!"/Query".equals(args[0])) AppLog.warn("schtasks " + String.join(" ", args) + ": " + text);
-            return text.isEmpty() ? "schtasks: код " + p.exitValue() : text;
+            return text.isEmpty() ? tr("schtasks: код {0}", p.exitValue()) : text;
         } catch (IOException e) {
             return e.getMessage();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return "Прервано.";
+            return tr("Прервано.");
         }
     }
 }

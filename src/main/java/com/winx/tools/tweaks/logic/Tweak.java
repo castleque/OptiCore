@@ -4,6 +4,8 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.winx.core.L.tr;
+
 /**
  * One switch in «Оптимизации» that changes registry values. "On" means the change OptiCore offers
  * (e.g. "показывать расширения файлов"), "off" the way it was.
@@ -16,9 +18,9 @@ public record Tweak(String id, Section section, String title, String about, List
 
     /** What it takes for the change to show. */
     public enum Effect {
-        REBOOT("после перезагрузки"),
-        RELOGIN("после выхода из Windows и входа"),
-        EXPLORER("после перезапуска Проводника");
+        REBOOT(tr("после перезагрузки")),
+        RELOGIN(tr("после выхода из Windows и входа")),
+        EXPLORER(tr("после перезапуска Проводника"));
 
         private final String label;
 

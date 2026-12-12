@@ -17,6 +17,8 @@ import javafx.stage.Window;
 
 import java.nio.file.Path;
 
+import static com.winx.core.L.tr;
+
 /** The biggest files of one category (SRS FR-C12) and where the category lives. */
 final class CategoryFilesDialog {
 
@@ -35,18 +37,18 @@ final class CategoryFilesDialog {
                 setText(empty || f == null ? null : String.format("%10s   %s", Format.bytes(f.size()), shortPath(s, f.path())));
             }
         });
-        list.setPlaceholder(Dialogs.hint("Файлов нет."));
+        list.setPlaceholder(Dialogs.hint(tr("Файлов нет.")));
 
-        Button show = new Button("[ ПОКАЗАТЬ В ПРОВОДНИКЕ ]");
+        Button show = new Button(tr("[ ПОКАЗАТЬ В ПРОВОДНИКЕ ]"));
         show.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         show.setOnAction(e -> Desktop.showFile(list.getSelectionModel().getSelectedItem().path()));
         list.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2 && list.getSelectionModel().getSelectedItem() != null) show.fire();
         });
-        Button folder = new Button("[ ОТКРЫТЬ ПАПКУ ]");
+        Button folder = new Button(tr("[ ОТКРЫТЬ ПАПКУ ]"));
         folder.setDisable(s.roots().isEmpty());
         folder.setOnAction(e -> Desktop.openFolder(s.roots().get(0)));
-        Button close = new Button("[ ЗАКРЫТЬ ]");
+        Button close = new Button(tr("[ ЗАКРЫТЬ ]"));
         close.setCancelButton(true);
         close.getStyleClass().add("primary");
         close.setOnAction(e -> stage.close());
@@ -55,13 +57,13 @@ final class CategoryFilesDialog {
         HBox actions = new HBox(8, show, folder, spacer, close);
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        String where = s.roots().isEmpty() ? "" : "\nПапки: " + String.join(";  ", s.roots().stream().map(Path::toString).toList());
+        String where = s.roots().isEmpty() ? "" : tr("\nПапки: {0}", String.join(";  ", s.roots().stream().map(Path::toString).toList()));
         String title = s.files() > s.biggest().size()
-                ? "Самые большие " + s.biggest().size() + " из " + s.files() + " " + CleanerTool.files(s.files())
+                ? tr("Самые большие {0} из {1} {2}", s.biggest().size(), s.files(), CleanerTool.files(s.files()))
                 : s.files() + " " + CleanerTool.files(s.files());
         VBox root = new VBox(Dialogs.title(s.category().title().toUpperCase()),
                 Dialogs.hint(s.category().about() + where),
-                Dialogs.hint(title + " · " + Format.bytes(s.bytes()) + ". Удалится только содержимое этих папок."),
+                Dialogs.hint(tr("{0} · {1}. Удалится только содержимое этих папок.", title, Format.bytes(s.bytes()))),
                 list, actions);
         Dialogs.showAndWait(stage, owner, root, 760);
     }

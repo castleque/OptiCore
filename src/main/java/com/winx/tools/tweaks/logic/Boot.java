@@ -5,6 +5,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * What the Windows boot screen shows. Kept in the boot store (BCD), which only an administrator may even read,
  * so every change reads the result back in the same elevated script.
@@ -13,8 +15,8 @@ import java.util.Map;
 public final class Boot {
 
     public enum Item {
-        LOGO("Выключить логотип Windows при загрузке", "Экран загрузки остаётся без логотипа Windows или производителя компьютера.", "16000067"),
-        ANIMATION("Выключить анимацию при загрузке", "Без крутящихся точек на экране загрузки.", "16000069");
+        LOGO(tr("Выключить логотип Windows при загрузке"), tr("Экран загрузки остаётся без логотипа Windows или производителя компьютера."), "16000067"),
+        ANIMATION(tr("Выключить анимацию при загрузке"), tr("Без крутящихся точек на экране загрузки."), "16000069");
 
         private final String title;
         private final String about;

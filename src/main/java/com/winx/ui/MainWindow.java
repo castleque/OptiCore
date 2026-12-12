@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.winx.core.L.tr;
+
 /**
  * The main window: sidebar on the left, the current screen in the middle, the status
  * bar at the bottom, plus optional overlays (boot sequence, scanlines).
@@ -61,7 +63,7 @@ public final class MainWindow {
         this.tools = tools;
 
         List<Sidebar.Entry> main = new ArrayList<>();
-        main.add(new Sidebar.Entry(OVERVIEW, "ОБЗОР", "Ctrl+1"));
+        main.add(new Sidebar.Entry(OVERVIEW, tr("ОБЗОР"), "Ctrl+1"));
         int key = 2;
         for (com.winx.tools.ToolSection section : com.winx.tools.ToolSection.values()) {
             List<Tool> inSection = tools.in(section);
@@ -74,8 +76,8 @@ public final class MainWindow {
             }
         }
         List<Sidebar.Entry> secondary = List.of(
-                new Sidebar.Entry(LOG, "ЖУРНАЛ", null),
-                new Sidebar.Entry(SETTINGS, "НАСТРОЙКИ", null));
+                new Sidebar.Entry(LOG, tr("ЖУРНАЛ"), null),
+                new Sidebar.Entry(SETTINGS, tr("НАСТРОЙКИ"), null));
         sidebar = new Sidebar(main, secondary, VERSION, this::show);
 
         statusBar = new StatusBar(ctx.systemInfo(), ctx.admin(), ctx.settings().ui.statusBarRefreshSec);
@@ -212,9 +214,9 @@ public final class MainWindow {
 
     private void confirmCancel() {
         ctx.taskRunner().current().ifPresent(task -> {
-            boolean yes = WinxDialog.confirm(stage, "Отменить задачу",
-                    "Остановить «" + task.name() + "»? Уже выполненные действия останутся в журнале.",
-                    "Остановить", false);
+            boolean yes = WinxDialog.confirm(stage, tr("Отменить задачу"),
+                    tr("Остановить «{0}»? Уже выполненные действия останутся в журнале.", task.name()),
+                    tr("Остановить"), false);
             if (yes) ctx.taskRunner().cancelCurrent();
         });
     }

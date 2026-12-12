@@ -1,10 +1,12 @@
 package com.winx.tools.network.logic;
 
+import static com.winx.core.L.tr;
+
 /** Turns numbers into plain ratings per use (SRS FR-N06). All thresholds live here. */
 public final class QualityRules {
 
     public enum Rating {
-        EXCELLENT("ОТЛИЧНО"), GOOD("ХОРОШО"), BAD("ПЛОХО");
+        EXCELLENT(tr("ОТЛИЧНО")), GOOD(tr("ХОРОШО")), BAD(tr("ПЛОХО"));
 
         private final String label;
 
@@ -18,7 +20,7 @@ public final class QualityRules {
     }
 
     public enum Use {
-        GAMES("Игры онлайн"), CALLS("Видеозвонки"), STREAMING_4K("Стриминг 4K"), STREAM_UPLOAD("Стрим (отдача)");
+        GAMES(tr("Игры онлайн")), CALLS(tr("Видеозвонки")), STREAMING_4K(tr("Стриминг 4K")), STREAM_UPLOAD(tr("Стрим (отдача)"));
 
         private final String label;
 
@@ -60,11 +62,11 @@ public final class QualityRules {
     /** One line per grade for the result screen. */
     public static String bufferbloatText(String grade) {
         return switch (grade) {
-            case "A" -> "под нагрузкой пинг почти не растёт";
-            case "B" -> "под нагрузкой пинг немного растёт";
-            case "C" -> "загрузки заметно мешают играм и звонкам";
-            case "D" -> "во время загрузок игры и звонки тормозят";
-            default -> "загрузки сильно перегружают канал";
+            case "A" -> tr("под нагрузкой пинг почти не растёт");
+            case "B" -> tr("под нагрузкой пинг немного растёт");
+            case "C" -> tr("загрузки заметно мешают играм и звонкам");
+            case "D" -> tr("во время загрузок игры и звонки тормозят");
+            default -> tr("загрузки сильно перегружают канал");
         };
     }
 }

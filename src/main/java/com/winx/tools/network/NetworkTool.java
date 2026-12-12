@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static com.winx.core.L.tr;
+
 /** Tool 3: internet speed and quality, in plain words (SRS part 6). */
 public final class NetworkTool implements Tool {
 
@@ -27,9 +29,9 @@ public final class NetworkTool implements Tool {
     }
 
     @Override public String id() { return "network"; }
-    @Override public String title() { return "ИНТЕРНЕТ"; }
-    @Override public String screenTitle() { return "Проверка интернета"; }
-    @Override public String description() { return "Скорость, пинг и стабильность подключения — и подойдёт ли он для игр, звонков и 4K."; }
+    @Override public String title() { return tr("ИНТЕРНЕТ"); }
+    @Override public String screenTitle() { return tr("Проверка интернета"); }
+    @Override public String description() { return tr("Скорость, пинг и стабильность подключения — и подойдёт ли он для игр, звонков и 4K."); }
     @Override public boolean requiresAdmin() { return false; }
 
     @Override
@@ -41,15 +43,14 @@ public final class NetworkTool implements Tool {
     public OverviewCard overviewCard() {
         List<String> lines = new ArrayList<>();
         new NetHistory(ctx.paths().historyFile()).latest().ifPresentOrElse(r -> {
-            lines.add("↓ " + mbps(r.downMbps()) + " · ↑ " + mbps(r.upMbps()) + " Мбит/с · пинг " + ms(r.pingMs()));
+            lines.add(tr("↓ {0} · ↑ {1} Мбит/с · пинг {2}", mbps(r.downMbps()), mbps(r.upMbps()), ms(r.pingMs())));
             QualityRules.Rating k4 = r.rate(QualityRules.Use.STREAMING_4K);
-            lines.add(when(r) + " · игры " + r.rate(QualityRules.Use.GAMES).label().toLowerCase(Locale.ROOT)
-                    + (k4 == null ? "" : ", 4K " + k4.label().toLowerCase(Locale.ROOT)));
+            lines.add(tr("{0} · игры {1}{2}", when(r), r.rate(QualityRules.Use.GAMES).label().toLowerCase(Locale.ROOT), k4 == null ? "" : ", 4K " + k4.label().toLowerCase(Locale.ROOT)));
         }, () -> {
-            lines.add("Скорость, пинг и стабильность подключения.");
-            lines.add("Ещё не проверялся");
+            lines.add(tr("Скорость, пинг и стабильность подключения."));
+            lines.add(tr("Ещё не проверялся"));
         });
-        return new OverviewCard(lines, "НАЧАТЬ ТЕСТ");
+        return new OverviewCard(lines, tr("НАЧАТЬ ТЕСТ"));
     }
 
     static String when(NetResult r) {

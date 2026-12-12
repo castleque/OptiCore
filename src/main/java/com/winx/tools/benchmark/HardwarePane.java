@@ -20,11 +20,13 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import static com.winx.core.L.tr;
+
 /** «Железо»: what is installed, as Windows reports it, and plain advice on what to upgrade. */
 final class HardwarePane extends VBox {
 
     private final AppContext ctx;
-    private final Button refresh = new Button("[ ОБНОВИТЬ ]");
+    private final Button refresh = new Button(tr("[ ОБНОВИТЬ ]"));
     private final Label status = new Label();
     private final VBox content = new VBox(12);
     private boolean loaded;
@@ -48,7 +50,7 @@ final class HardwarePane extends VBox {
     private void load() {
         loaded = true;
         refresh.setDisable(true);
-        status.setText("Читаю сведения о памяти, дисках и питании…");
+        status.setText(tr("Читаю сведения о памяти, дисках и питании…"));
         CompletableFuture.supplyAsync(() -> {
             HardwareReport hw = HardwareReport.read();
             PowerInfo power = PowerInfo.read();
@@ -59,10 +61,10 @@ final class HardwarePane extends VBox {
             refresh.setDisable(false);
             if (err != null) {
                 AppLog.error("Hardware info failed", err);
-                status.setText("[ ERR ] Не удалось прочитать сведения: " + err.getMessage());
+                status.setText(tr("[ ERR ] Не удалось прочитать сведения: {0}", err.getMessage()));
                 return;
             }
-            status.setText("Сведения от Windows; права администратора не нужны.");
+            status.setText(tr("Сведения от Windows; права администратора не нужны."));
             @SuppressWarnings("unchecked")
             List<UpgradeAdvisor.Advice> advice = (List<UpgradeAdvisor.Advice>) r[2];
             show((HardwareReport) r[0], (PowerInfo) r[1], advice);
@@ -84,34 +86,31 @@ final class HardwarePane extends VBox {
         g.setHgap(18);
         g.setVgap(5);
         int row = 0;
-        row = line(g, row, "ТИП", com.winx.core.DeviceType.describe(hw.device(), "", hw.model()));
-        row = line(g, row, "ПРОЦЕССОР", hw.cpu() + " · " + hw.cores() + " ядер / " + hw.threads() + " потоков");
-        row = line(g, row, "ПАМЯТЬ", UpgradeAdvisor.size(hw.ramTotalBytes()) + ", занято " + Math.round(hw.ramUsedPct()) + "%"
-                + (hw.modules().isEmpty() ? "" : " · планок " + hw.modules().size()
-                + (hw.slots() > 0 ? " из " + hw.slots() + " слотов (по данным BIOS)" : "")
-                + (hw.singleChannel() ? " · одноканальный режим" : "")));
+        row = line(g, row, tr("ТИП"), com.winx.core.DeviceType.describe(hw.device(), "", hw.model()));
+        row = line(g, row, tr("ПРОЦЕССОР"), tr("{0} · {1} ядер / {2} потоков", hw.cpu(), hw.cores(), hw.threads()));
+        row = line(g, row, tr("ПАМЯТЬ"), tr("{0}, занято {1}%{2}", UpgradeAdvisor.size(hw.ramTotalBytes()), Math.round(hw.ramUsedPct()), hw.modules().isEmpty() ? "" : tr(" · планок {0}{1}{2}", hw.modules().size(), hw.slots() > 0 ? tr(" из {0} слотов (по данным BIOS)", hw.slots()) : "", hw.singleChannel() ? tr(" · одноканальный режим") : "")));
         for (HardwareReport.Module m : hw.modules()) {
             String speed = m.configuredMhz() > 0 && m.configuredMhz() != m.speedMhz()
-                    ? m.configuredMhz() + " MHz (планка умеет " + m.speedMhz() + ")" : m.speedMhz() > 0 ? m.speedMhz() + " MHz" : "";
+                    ? tr("{0} MHz (планка умеет {1})", m.configuredMhz(), m.speedMhz()) : m.speedMhz() > 0 ? m.speedMhz() + " MHz" : "";
             row = line(g, row, "  " + m.slot(), String.join(" · ", List.of(UpgradeAdvisor.size(m.bytes()), m.type(), speed, m.maker())
                     .stream().filter(s -> !s.isBlank()).toList()));
         }
         for (HardwareReport.Disk d : hw.disks()) {
-            row = line(g, row, d.system() ? "ДИСК (СИСТЕМНЫЙ)" : "ДИСК", d.name() + " · " + d.kind() + " · " + UpgradeAdvisor.size(d.bytes())
-                    + (d.health().isEmpty() ? "" : " · состояние: " + health(d.health())));
+            row = line(g, row, d.system() ? tr("ДИСК (СИСТЕМНЫЙ)") : tr("ДИСК"), d.name() + " · " + d.kind() + " · " + UpgradeAdvisor.size(d.bytes())
+                    + (d.health().isEmpty() ? "" : tr(" · состояние: {0}", health(d.health()))));
         }
-        if (hw.systemDiskFreePct() >= 0) row = line(g, row, "СВОБОДНО НА СИСТЕМНОМ", Math.round(hw.systemDiskFreePct()) + "%");
-        for (String gpu : hw.gpus()) row = line(g, row, "ВИДЕОКАРТА", gpu);
-        line(g, row, "ПИТАНИЕ", power.label());
+        if (hw.systemDiskFreePct() >= 0) row = line(g, row, tr("СВОБОДНО НА СИСТЕМНОМ"), Math.round(hw.systemDiskFreePct()) + "%");
+        for (String gpu : hw.gpus()) row = line(g, row, tr("ВИДЕОКАРТА"), gpu);
+        line(g, row, tr("ПИТАНИЕ"), power.label());
 
-        content.getChildren().setAll(new Panel("Что улучшить", adv), new Panel("Что установлено", g));
+        content.getChildren().setAll(new Panel(tr("Что улучшить"), adv), new Panel(tr("Что установлено"), g));
     }
 
     static String health(String h) {
         return switch (h) {
-            case "Healthy" -> "исправен";
-            case "Warning" -> "предупреждение";
-            case "Unhealthy" -> "неисправен";
+            case "Healthy" -> tr("исправен");
+            case "Warning" -> tr("предупреждение");
+            case "Unhealthy" -> tr("неисправен");
             default -> h;
         };
     }
