@@ -6,10 +6,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
@@ -88,6 +90,7 @@ public final class WinxDialog {
 
         Scene scene = new Scene(com.winx.ui.UiScale.wrapDialog(root));
         Theme.apply(scene);
+        fitToScreen(stage, root, m);
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) stage.close();
         });
@@ -100,5 +103,24 @@ public final class WinxDialog {
                 stage.setY(owner.getY() + (owner.getHeight() - stage.getHeight()) / 3);
             }
         });
+    }
+
+    /** A text too long for the screen scrolls, so the buttons stay in sight. */
+    private static void fitToScreen(Stage stage, VBox root, Label message) {
+        root.applyCss();
+        double width = root.getPrefWidth();
+        Window owner = stage.getOwner();
+        Screen screen = owner == null ? Screen.getPrimary() : Screen.getScreensForRectangle(owner.getX(), owner.getY(),
+                Math.max(1, owner.getWidth()), Math.max(1, owner.getHeight())).stream().findFirst().orElse(Screen.getPrimary());
+        double max = screen.getVisualBounds().getHeight() * 0.9 / com.winx.ui.UiScale.appliedProperty().get();
+        double extra = root.prefHeight(width) - max;
+        if (extra <= 0) return;
+        double text = message.prefHeight(width - root.snappedLeftInset() - root.snappedRightInset());
+        ScrollPane scroll = new ScrollPane();
+        root.getChildren().set(root.getChildren().indexOf(message), scroll);
+        scroll.setContent(message);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setPrefViewportHeight(Math.max(60, text - extra));
     }
 }

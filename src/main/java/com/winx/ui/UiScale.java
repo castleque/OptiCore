@@ -2,6 +2,7 @@ package com.winx.ui;
 
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.geometry.Orientation;
 import javafx.scene.Parent;
 import javafx.scene.layout.Region;
 import javafx.scene.transform.Scale;
@@ -124,6 +125,12 @@ public final class UiScale {
             APPLIED.addListener((o, a, z) -> requestLayout());
         }
 
+        /** Text wraps, so the height depends on the width: without this the window is sized for unwrapped lines. */
+        @Override
+        public Orientation getContentBias() {
+            return Orientation.HORIZONTAL;
+        }
+
         @Override
         protected void layoutChildren() {
             double z = APPLIED.get();
@@ -150,7 +157,8 @@ public final class UiScale {
 
         @Override
         protected double computeMinHeight(double width) {
-            return content.minHeight(-1) * APPLIED.get();
+            double z = APPLIED.get();
+            return content.minHeight(width < 0 ? -1 : width / z) * z;
         }
     }
 }

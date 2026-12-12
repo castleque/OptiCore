@@ -1,0 +1,32 @@
+package com.winx.ui;
+
+import javafx.geometry.Orientation;
+import javafx.scene.layout.Region;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class UiScaleTest {
+
+    @AfterEach
+    void reset() {
+        UiScale.appliedProperty().set(1);
+    }
+
+    /** Like a wrapping text: the narrower, the higher. Sized for an endless line, a dialog lost its buttons (7.4). */
+    @Test
+    void dialogHeightFollowsItsWidth() {
+        Region text = new Region() {
+            @Override public Orientation getContentBias() { return Orientation.HORIZONTAL; }
+            @Override protected double computePrefWidth(double h) { return 400; }
+            @Override protected double computePrefHeight(double w) { return w < 0 ? 10 : 40_000 / w; }
+        };
+        Region dialog = UiScale.wrapDialog(text);
+        assertEquals(Orientation.HORIZONTAL, dialog.getContentBias(), "otherwise the window asks for the height without a width");
+        assertEquals(100, dialog.prefHeight(400), 0.5);
+        UiScale.appliedProperty().set(2);
+        assertEquals(800, dialog.prefWidth(-1), 0.5);
+        assertEquals(200, dialog.prefHeight(800), 0.5);
+    }
+}
