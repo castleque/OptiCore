@@ -117,12 +117,27 @@ public final class MainActivity extends Activity implements Core.Screen {
         if (i == null) return;
         List<Uri> uris = new ArrayList<>();
         if (Intent.ACTION_SEND.equals(i.getAction())) {
-            uris.add(i.getParcelableExtra(Intent.EXTRA_STREAM));
+            Uri file = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (file == null && text != null) say(text.toString(), true);
+            uris.add(file);
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(i.getAction())) {
             List<Uri> many = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (many != null) uris.addAll(many);
         }
         send(uris);
+    }
+
+    private void say(String text, boolean shared) {
+        int told;
+        if (text.trim().isEmpty()) told = R.string.text_empty;
+        else switch (core.hub.say(text, shared, true)) {
+            case SENT: told = R.string.text_sent; break;
+            case OLD_VERSION: told = R.string.text_old; break;
+            case TOO_LONG: told = R.string.text_long; break;
+            default: told = R.string.text_waits;
+        }
+        Toast.makeText(this, told, Toast.LENGTH_LONG).show();
     }
 
     private void send(List<Uri> uris) {
@@ -194,8 +209,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         LinearLayout top = column();
         top.setPadding(dp(18), dp(22), dp(18), dp(10));
 
-        TextView title = text("OPTICORE", 30, R.color.text);
-        top.addView(title);
+        add(top, new BrandView(this), 0);
 
         LinearLayout panel = column();
         panel.setBackground(box(R.color.panel));
@@ -212,6 +226,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         add(top, panel, 16);
 
         add(top, button(R.string.send, true, v -> pick()), 12);
+        add(top, button(R.string.copied, false, v -> say(core.copied(), false)), 8);
         add(top, button(R.string.received, false, v -> {
             try {
                 startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));

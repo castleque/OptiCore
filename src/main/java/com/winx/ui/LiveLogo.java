@@ -26,52 +26,12 @@ import java.util.Random;
  */
 public final class LiveLogo extends Canvas {
 
-    /** Traced from the reference: X = square. Centre of the asterisk is row 18, column 19. */
-    private static final String[] GRID = {
-            ".................XXXX..................",
-            ".................XXXXX....XX...........",
-            ".................XXXXX....XXXX.........",
-            ".................XXXXX...XXXXXX........",
-            ".................XXXXX...XXXXXX........",
-            ".................XXXXX..XXXXXX.........",
-            ".................XXXXX..XXXXXX.........",
-            "....X............XXXXX.XXXXXX..........",
-            "...XXXX..........XXXXXXXXXXXX..........",
-            "...XXXXXX........XXXXXXXXXXX...........",
-            "..XXXXXXXX.......XXXXXXXXXX............",
-            "..XXXXXXXXXX.....XXXXXXXXXX............",
-            "...XXXXXXXXXXX...XXXXXXXXX.............",
-            ".....XXXXXXXXXXX.XXXXXXXXX.............",
-            ".......XXXXXXXXXXXXXXXXXX..............",
-            ".........XXXXXXXXXXXXXXX...............",
-            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-            "...............XXXXXXXXXXXXXX..........",
-            "..............XXXXXXXXXXXXXXXXX........",
-            "..............XXXXXXXXXXXXXXXXXXX......",
-            ".............XXXXXXXXX..XXXXXXXXXXX....",
-            ".............XXXXXXXXX....XXXXXXXXXX...",
-            "............XXXXXXXXXX.....XXXXXXXXXX..",
-            "............XXXXXXXXXX.......XXXXXXXX..",
-            "...........XXXXXXXXXXX.........XXXXX...",
-            "..........XXXXXX.XXXXX...........XXX...",
-            "..........XXXXXX.XXXXX............X....",
-            ".........XXXXXX..XXXXX.................",
-            ".........XXXXXX..XXXXX.................",
-            "........XXXXXX...XXXXX.................",
-            "........XXXXXX...XXXXX.................",
-            "..........XXX....XXXXX.................",
-            ".................XXXXX.................",
-            ".................XXXXX.................",
-    };
+    private static final String[] GRID = LogoShape.ASTERISK;
     private static final int ROWS = GRID.length;
     private static final int COLS = GRID[0].length();
-    private static final int CENTER_ROW = 18;
-    private static final int CENTER_COL = 19;
-    private static final int STAR_ROW = 21;
+    private static final int CENTER_ROW = LogoShape.CENTER_ROW;
+    private static final int CENTER_COL = LogoShape.CENTER_COL;
+    private static final int STAR_ROW = LogoShape.STAR_ROW;
 
     private static final int FPS = 10;
     private static final int GLITCH_TICKS = 46;

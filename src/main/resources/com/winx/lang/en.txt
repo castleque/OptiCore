@@ -2601,6 +2601,8 @@
   Files from the phone
 = Получено файлов: {0}
   Files received: {0}
+= Текст с телефона скопирован
+  Text from the phone is copied
 = [ ОТКЛЮЧИТЬ ]
   [ DISCONNECT ]
 = Откройте OptiCore на телефоне. Подойдёт одна сеть Wi-Fi или точка доступа самого телефона, даже без интернета. Компьютер найдёт телефон сам.
@@ -2633,10 +2635,16 @@
   Stay connected to the phone when the window is closed
 = [ ПРИЛОЖЕНИЕ ДЛЯ ANDROID ]
   [ ANDROID APP ]
+= Скопированный текст сразу на телефоне
+  Copied text goes to the phone at once
+= Открывать ссылки с телефона в браузере
+  Open links from the phone in the browser
 = Ищу телефон…
   Looking for the phone…
 = [ OK ] Соединено: {0}
   [ OK ] Connected: {0}
+= Скопировано с телефона: {0}
+  Copied from the phone: {0}
 = Осталось: {0}
   Left: {0}
 = Осталось: {0} · {1}/с · {2}

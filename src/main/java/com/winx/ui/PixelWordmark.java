@@ -11,18 +11,7 @@ import javafx.scene.paint.Color;
  */
 public final class PixelWordmark extends Canvas {
 
-    /** Letters on a unit grid, 7 rows high, '#' = filled. */
-    private static final String[] O = {"######", "##..##", "##..##", "##..##", "##..##", "##..##", "######"};
-    private static final String[][] LETTERS = {
-            O,
-            {"######", "##..##", "##..##", "######", "##....", "##....", "##...."},             // P
-            {"######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."},             // T
-            {"##", "##", "##", "##", "##", "##", "##"},                                       // I
-            {"######", "##....", "##....", "##....", "##....", "##....", "######"},             // C
-            O,
-            {"######", "##..##", "##..##", "#####.", "##.##.", "##..##", "##..##"},             // R
-            {"######", "##....", "##....", "#####.", "##....", "##....", "######"},             // E
-    };
+    private static final String[][] LETTERS = LogoShape.LETTERS;
     private static final double LETTER_GAP = 1.0;  // in units
     private static final double SLANT = 0.24;       // horizontal shift per pixel of height
     private static final double LETTER_HEIGHT = 0.86; // of the canvas height

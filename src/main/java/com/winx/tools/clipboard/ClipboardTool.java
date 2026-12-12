@@ -87,7 +87,7 @@ public final class ClipboardTool implements ResidentTool {
         Background.set(id(), s.enabled);
         if (s.enabled) {
             open();
-            NativeLoop.shared().clipboard(() -> work.schedule(this::take, 60, TimeUnit.MILLISECONDS));
+            NativeLoop.shared().clipboard(id(), () -> work.schedule(this::take, 60, TimeUnit.MILLISECONDS));
             NativeLoop.shared().hotkey(HOTKEY_ID, Hotkey.parse(s.key), this::pressed)
                     .thenAccept(ok -> Platform.runLater(() -> keyTaken.set(!ok)));
             if (!cleaning) {
@@ -95,7 +95,7 @@ public final class ClipboardTool implements ResidentTool {
                 work.scheduleWithFixedDelay(this::forgetOld, 1, 6 * 60, TimeUnit.MINUTES);
             }
         } else if (NativeLoop.started()) {
-            NativeLoop.shared().clipboard(null);
+            NativeLoop.shared().clipboard(id(), null);
             NativeLoop.shared().hotkey(HOTKEY_ID, null, null);
             keyTaken.set(false);
         }
@@ -126,6 +126,11 @@ public final class ClipboardTool implements ResidentTool {
         } catch (RuntimeException | Error e) {
             AppLog.error("Clipboard is not read", e);
         }
+    }
+
+    /** A text OptiCore itself put into the clipboard: from the phone. */
+    public void keep(String text) {
+        if (ctx.settings().clipboard.enabled) change(h -> h.addText(text));
     }
 
     private void forgetOld() {

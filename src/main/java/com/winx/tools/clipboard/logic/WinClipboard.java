@@ -66,6 +66,14 @@ public final class WinClipboard {
 
     private WinClipboard() {}
 
+    /** Only a text: a picture is not even read. @return null as in {@link #read()} */
+    public static String readText() throws InterruptedException {
+        U u = U.INSTANCE;
+        if (!u.IsClipboardFormatAvailable(CF_UNICODETEXT) || u.IsClipboardFormatAvailable(CF_HDROP)) return null;
+        Content c = read();
+        return c == null ? null : c.text();
+    }
+
     /**
      * Waits a little when another program holds the clipboard.
      *

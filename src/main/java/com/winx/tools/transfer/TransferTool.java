@@ -4,9 +4,11 @@ import com.winx.AppContext;
 import com.winx.core.AppLog;
 import com.winx.core.AppPaths;
 import com.winx.core.Background;
+import com.winx.core.NativeLoop;
 import com.winx.core.Settings;
 import com.winx.tools.OverviewCard;
 import com.winx.tools.ResidentTool;
+import com.winx.tools.clipboard.logic.WinClipboard;
 import com.winx.tools.transfer.logic.DeviceStore;
 import com.winx.tools.transfer.logic.FileSource;
 import com.winx.tools.transfer.logic.FolderSink;
@@ -15,10 +17,13 @@ import com.winx.tools.transfer.proto.Finder;
 import com.winx.tools.transfer.proto.Hub;
 import com.winx.tools.transfer.proto.RefusedException;
 import com.winx.tools.transfer.proto.Transfer;
+import com.winx.ui.Desktop;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.scene.Node;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,6 +41,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import static com.winx.core.L.tr;
 
@@ -67,6 +73,10 @@ public final class TransferTool implements ResidentTool {
     /** The phone does not know us any more. */
     private volatile String forgotten;
     private volatile CodeDialog dialog;
+    private volatile String lastText;
+    private volatile String said;
+    private volatile long saidAt;
+    private Consumer<String> keeper = t -> { };
     private Hub hub;
     private Finder finder;
 
@@ -96,6 +106,49 @@ public final class TransferTool implements ResidentTool {
     @Override
     public void begin() {
         if (ctx.settings().transfer.enabled) apply();
+        applyClipboard();
+    }
+
+    /** @param keeper gets texts from the phone: the history of the clipboard */
+    public void onText(Consumer<String> keeper) {
+        this.keeper = keeper;
+    }
+
+    /** Makes the saved switch of the shared clipboard work. */
+    void applyClipboard() {
+        if (ctx.settings().transfer.clipboard) {
+            start();
+            NativeLoop.shared().clipboard(id(), () -> work.schedule(this::copied, 120, TimeUnit.MILLISECONDS));
+        } else if (NativeLoop.started()) {
+            NativeLoop.shared().clipboard(id(), null);
+        }
+    }
+
+    private void copied() {
+        if (!ctx.settings().transfer.clipboard || hub.peer() == null) return;
+        try {
+            String t = WinClipboard.readText();
+            // programs often tell about one copy several times
+            if (t == null || t.isEmpty() || t.equals(said) && System.currentTimeMillis() - saidAt < 2000) return;
+            Hub.Said s = hub.say(t.replace("\r\n", "\n"), false, false);
+            said = t;
+            saidAt = System.currentTimeMillis();
+            if (s != Hub.Said.SENT) AppLog.warn("Copied text is not on the phone: " + s);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (RuntimeException | Error e) {
+            AppLog.error("Clipboard is not read", e);
+        }
+    }
+
+    /** The beginning of the last text from the phone; null = there was none. */
+    String lastText() {
+        return lastText;
+    }
+
+    /** Only a lone web address: anything else Windows could start as a program. */
+    static boolean isLink(String text) {
+        return text.length() <= 4000 && text.matches("(?i)https?://[\\p{L}\\p{N}\\[][^\\s\"<>]*");
     }
 
     /** Makes the saved switch work: to stay in touch with the phone without the window. */
@@ -185,7 +238,7 @@ public final class TransferTool implements ResidentTool {
     }
 
     /** Pairs or connects. @param result on the FX thread: null when everything is fine, otherwise what to tell */
-    void connect(Phone p, java.util.function.Consumer<String> result) {
+    void connect(Phone p, Consumer<String> result) {
         left = null;
         work.execute(() -> {
             String problem = null;
@@ -277,6 +330,22 @@ public final class TransferTool implements ResidentTool {
         @Override
         public void received(Transfer t) {
             fresh.incrementAndGet();
+        }
+
+        @Override
+        public void text(String text, boolean shared) {
+            String line = text.strip().replaceAll("\\s+", " ");
+            lastText = line.length() > 60 ? line.substring(0, 60) + "…" : line;
+            boolean open = shared && ctx.settings().transfer.openLinks && isLink(text.strip());
+            Platform.runLater(() -> {
+                ClipboardContent c = new ClipboardContent();
+                c.putString(text);
+                Clipboard.getSystemClipboard().setContent(c);
+                keeper.accept(text);
+                if (open) Desktop.openLink(text.strip());
+                else Background.notice(tr("Текст с телефона скопирован"), lastText);
+            });
+            TransferTool.this.changed();
         }
 
         @Override

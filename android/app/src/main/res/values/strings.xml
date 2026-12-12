@@ -7,6 +7,12 @@
     <string name="address">Address of this phone: %1$s</string>
     <string name="no_address">No local network. Turn on Wi-Fi or the hotspot.</string>
     <string name="send">SEND FILES</string>
+    <string name="copied">SEND THE COPIED TEXT</string>
+    <string name="text_empty">There is no copied text</string>
+    <string name="text_sent">The text is on the computer</string>
+    <string name="text_waits">The text will be sent when the computer is connected</string>
+    <string name="text_old">Update OptiCore on the computer: this version does not receive texts</string>
+    <string name="text_long">The text is too long: send it as a file</string>
     <string name="received">RECEIVED FILES</string>
     <string name="clear">CLEAR THE LIST</string>
     <string name="stay">Stay connected when the app is closed</string>
@@ -27,7 +33,7 @@
     <string name="state_not_saved">not saved: check free space</string>
     <string name="cancel_ask">Cancel the transfer of this file?</string>
     <string name="yes">Yes</string>
-    <string name="files_empty">Files you send and receive appear here. You can also use “Share” in the gallery or any other app.</string>
+    <string name="files_empty">Files you send and receive appear here. You can also use “Share” in the gallery, browser or any other app.</string>
     <string name="cannot_open">There is no app that opens this file</string>
     <string name="channel">Connection to the computer</string>
     <string name="channel_files">Received files</string>

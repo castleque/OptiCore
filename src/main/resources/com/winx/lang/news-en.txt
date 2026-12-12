@@ -1,4 +1,11 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.4 | 13.12.2026 | Shared clipboard with the phone
+- Transfer: copy a text on the computer and paste it on the phone at once. Turn on "Copied text goes to the phone at once"
+- The Android app has a new button "Send the copied text": the text gets into the clipboard of the computer, and into the history if it is on
+- A link shared from the browser of the phone to OptiCore opens on the computer at once
+- Passwords from password managers are not sent to the phone. Version 11.4 is needed both on the computer and on the phone
+- The live logo and the OptiCore name are now in the Android app too
+
 ## 11.3 | 13.12.2026 | Menu near the clock in the style of the program
 - The menu of the OptiCore icon near the clock now looks like the rest of the program. Arrows, Enter and Esc work in it
 - The right-click menu in text fields has the same style too

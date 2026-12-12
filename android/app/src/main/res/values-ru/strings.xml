@@ -6,6 +6,12 @@
     <string name="address">Адрес этого телефона: %1$s</string>
     <string name="no_address">Нет локальной сети. Включите Wi-Fi или точку доступа.</string>
     <string name="send">ОТПРАВИТЬ ФАЙЛЫ</string>
+    <string name="copied">ОТПРАВИТЬ СКОПИРОВАННОЕ</string>
+    <string name="text_empty">Нет скопированного текста</string>
+    <string name="text_sent">Текст уже на компьютере</string>
+    <string name="text_waits">Текст уйдёт, когда компьютер подключится</string>
+    <string name="text_old">Обновите OptiCore на компьютере: эта версия не принимает текст</string>
+    <string name="text_long">Текст слишком длинный: отправьте его файлом</string>
     <string name="received">ПОЛУЧЕННЫЕ ФАЙЛЫ</string>
     <string name="clear">ОЧИСТИТЬ СПИСОК</string>
     <string name="stay">Оставаться на связи, когда приложение закрыто</string>
@@ -26,7 +32,7 @@
     <string name="state_not_saved">не сохранился: проверьте место</string>
     <string name="cancel_ask">Отменить передачу этого файла?</string>
     <string name="yes">Да</string>
-    <string name="files_empty">Здесь появятся отправленные и полученные файлы. Отправлять можно и через «Поделиться» в галерее или другом приложении.</string>
+    <string name="files_empty">Здесь появятся отправленные и полученные файлы. Можно отправлять и кнопкой «Поделиться» в галерее, браузере и других приложениях.</string>
     <string name="cannot_open">Нет приложения, которое открывает такой файл</string>
     <string name="channel">Связь с компьютером</string>
     <string name="channel_files">Полученные файлы</string>

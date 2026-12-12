@@ -49,6 +49,7 @@ final class TransferView extends VBox {
     private final Label state = new Label();
     private final VBox phones = new VBox(6);
     private final Label problem = new Label();
+    private final Label text = new Label();
     private final ListView<Transfer> list = new ListView<>();
     private final Label total = new Label();
     private final Button disconnect = new Button(tr("[ ОТКЛЮЧИТЬ ]"));
@@ -69,6 +70,8 @@ final class TransferView extends VBox {
         state.setMaxWidth(Double.MAX_VALUE);
         HBox top = new HBox(12, state, disconnect);
         top.setAlignment(Pos.CENTER_LEFT);
+        text.getStyleClass().add("muted");
+        text.managedProperty().bind(text.textProperty().isNotEmpty());
         problem.getStyleClass().add("bright");
         problem.setWrapText(true);
         problem.managedProperty().bind(problem.textProperty().isNotEmpty());
@@ -88,7 +91,7 @@ final class TransferView extends VBox {
         byHand.setAlignment(Pos.CENTER_LEFT);
         byHand.managedProperty().bind(byHand.visibleProperty());
         how.managedProperty().bind(how.visibleProperty());
-        Panel phone = new Panel(tr("Телефон"), top, how, phones, byHand, problem);
+        Panel phone = new Panel(tr("Телефон"), top, text, how, phones, byHand, problem);
         phone.setMinHeight(USE_PREF_SIZE);
 
         // files
@@ -148,7 +151,20 @@ final class TransferView extends VBox {
         });
         Button app = new Button(tr("[ ПРИЛОЖЕНИЕ ДЛЯ ANDROID ]"));
         app.setOnAction(e -> Desktop.openLink(APP_PAGE));
-        FlowPane bottom = new FlowPane(22, 8, on, start, app);
+        CheckBox copy = new CheckBox(tr("Скопированный текст сразу на телефоне"));
+        copy.setSelected(s.clipboard);
+        copy.selectedProperty().addListener((o, a, v) -> {
+            s.clipboard = v;
+            ctx.saveSettings();
+            tool.applyClipboard();
+        });
+        CheckBox links = new CheckBox(tr("Открывать ссылки с телефона в браузере"));
+        links.setSelected(s.openLinks);
+        links.selectedProperty().addListener((o, a, v) -> {
+            s.openLinks = v;
+            ctx.saveSettings();
+        });
+        FlowPane bottom = new FlowPane(22, 8, copy, links, on, start, app);
         bottom.setAlignment(Pos.CENTER_LEFT);
         bottom.setMinHeight(Region.USE_PREF_SIZE);
 
@@ -179,6 +195,7 @@ final class TransferView extends VBox {
         Device peer = tool.hub().peer();
         state.setText(peer == null ? tr("Ищу телефон…") : tr("[ OK ] Соединено: {0}", peer.name()));
         disconnect.setVisible(peer != null);
+        text.setText(tool.lastText() == null ? "" : tr("Скопировано с телефона: {0}", tool.lastText()));
         how.setVisible(peer == null);
         byHand.setVisible(peer == null);
         if (peer != null) problem.setText("");

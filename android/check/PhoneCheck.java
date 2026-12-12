@@ -22,6 +22,9 @@ public class PhoneCheck implements Hub.Store, Hub.Events {
     @Override public void save(List<Device> d) {}
     @Override public void changed() {}
     @Override public void received(Transfer t) { System.out.println("received " + t.path + " " + t.size()); }
+    private static final List<String> texts = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override public void text(String text, boolean shared) { texts.add(text); System.out.println((shared ? "shared: " : "copied: ") + text); }
     @Override public void confirmed(boolean paired) { System.out.println("paired: " + paired); }
 
     @Override
@@ -72,6 +75,14 @@ public class PhoneCheck implements Hub.Store, Hub.Events {
 
         until("file from the phone", 120, () -> hub.transfers().stream().anyMatch(t -> t.incoming && t.state() == Transfer.State.DONE));
         Files.writeString(work.resolve("back"), "");
+
+        until("link from the phone", 60, () -> texts.contains("https://example.com/?a=b"));
+        Files.writeString(work.resolve("link"), "");
+        for (int i = 0; i < 60 && !Files.exists(work.resolve("home")); i++) Thread.sleep(1000);
+        System.out.println(hub.say("Скопировано на ПК 123", false, false)); // the app is not in front now
+        Thread.sleep(2000);
+        Files.writeString(work.resolve("copied"), "");
+        until("the clipboard of the phone came back", 60, () -> texts.contains("Скопировано на ПК 123"));
         Thread.sleep(8000); // pictures of the connected phone
         System.exit(0);
     }

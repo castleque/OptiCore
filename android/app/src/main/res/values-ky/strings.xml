@@ -6,6 +6,12 @@
     <string name="address">Бул телефондун дареги: %1$s</string>
     <string name="no_address">Жергиликтүү тармак жок. Wi-Fi же байланыш чекитин күйгүзүңүз.</string>
     <string name="send">ФАЙЛДАРДЫ ЖӨНӨТҮҮ</string>
+    <string name="copied">КӨЧҮРҮЛГӨНДҮ ЖӨНӨТҮҮ</string>
+    <string name="text_empty">Көчүрүлгөн текст жок</string>
+    <string name="text_sent">Текст компьютерде</string>
+    <string name="text_waits">Компьютер туташканда текст жөнөтүлөт</string>
+    <string name="text_old">Компьютердеги OptiCore программасын жаңыртыңыз: бул версия текстти кабыл албайт</string>
+    <string name="text_long">Текст өтө узун: аны файл кылып жөнөтүңүз</string>
     <string name="received">АЛЫНГАН ФАЙЛДАР</string>
     <string name="clear">ТИЗМЕНИ ТАЗАЛОО</string>
     <string name="stay">Колдонмо жабык болсо да байланышта калуу</string>
@@ -26,7 +32,7 @@
     <string name="state_not_saved">сакталган жок: бош орунду текшериңиз</string>
     <string name="cancel_ask">Бул файлды өткөрүү жокко чыгарылсынбы?</string>
     <string name="yes">Ооба</string>
-    <string name="files_empty">Жөнөтүлгөн жана алынган файлдар ушул жерде көрүнөт. Галереядан же башка колдонмодон «Бөлүшүү» аркылуу да жөнөтсө болот.</string>
+    <string name="files_empty">Жөнөтүлгөн жана алынган файлдар ушул жерде көрүнөт. Галереядагы, браузердеги жана башка колдонмолордогу «Бөлүшүү» баскычы менен да жөнөтсө болот.</string>
     <string name="cannot_open">Мындай файлды ачуучу колдонмо жок</string>
     <string name="channel">Компьютер менен байланыш</string>
     <string name="channel_files">Алынган файлдар</string>

@@ -99,6 +99,9 @@ public final class App extends Application {
             createContext();
         }
 
+        com.winx.tools.clipboard.ClipboardTool clipboard = new com.winx.tools.clipboard.ClipboardTool(ctx);
+        com.winx.tools.transfer.TransferTool transfer = new com.winx.tools.transfer.TransferTool(ctx);
+        transfer.onText(clipboard::keep);
         ToolRegistry tools = new ToolRegistry()
                 // Оптимизация
                 .register(new com.winx.tools.cleaner.CleanerTool(ctx))
@@ -106,8 +109,8 @@ public final class App extends Application {
                 // Инструменты
                 .register(new SorterTool(ctx))
                 .register(new com.winx.tools.preview.PreviewTool(ctx))
-                .register(new com.winx.tools.clipboard.ClipboardTool(ctx))
-                .register(new com.winx.tools.transfer.TransferTool(ctx))
+                .register(clipboard)
+                .register(transfer)
                 .register(new com.winx.tools.network.NetworkTool(ctx))
                 .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
 

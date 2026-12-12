@@ -38,6 +38,7 @@ class TransferTest {
         final Path folder;
         final List<Device> kept = new CopyOnWriteArrayList<>();
         final BlockingQueue<String> codes = new LinkedBlockingQueue<>();
+        final BlockingQueue<String> texts = new LinkedBlockingQueue<>();
         boolean says = true;
         Hub hub;
 
@@ -51,6 +52,7 @@ class TransferTest {
         @Override public void changed() {}
         @Override public void received(Transfer t) {}
         @Override public void confirmed(boolean paired) {}
+        @Override public void text(String text, boolean shared) { texts.add((shared ? "shared " : "copied ") + text); }
 
         @Override
         public CompletableFuture<Boolean> confirm(String name, String code) {
@@ -136,6 +138,33 @@ class TransferTest {
         assertTrue(phone.kept.isEmpty());
         assertNull(pc.hub.peer());
         assertNull(phone.hub.peer());
+    }
+
+    @Test
+    void textsGoBothWaysAndWaitForTheConnection() throws Exception {
+        assertEquals(Hub.Said.NOT_CONNECTED, pc.hub.say("старое", false, false));
+        assertEquals(Hub.Said.WAITS, phone.hub.say("https://example.com/?q=ё", true, true));
+        pair();
+        assertEquals("shared https://example.com/?q=ё", pc.texts.poll(5, TimeUnit.SECONDS));
+        assertEquals(Hub.Said.SENT, pc.hub.say("Привет\n\uD83D\uDE00", false, false));
+        assertEquals("copied Привет\n\uD83D\uDE00", phone.texts.poll(5, TimeUnit.SECONDS));
+        String longest = "я".repeat(Link.MAX_TEXT / 2);
+        assertEquals(Hub.Said.SENT, phone.hub.say(longest, false, true));
+        assertEquals("copied " + longest, pc.texts.poll(5, TimeUnit.SECONDS));
+        assertEquals(Hub.Said.TOO_LONG, phone.hub.say(longest + "я", false, true));
+        assertTrue(pc.texts.isEmpty() && phone.texts.isEmpty());
+        assertNotNull(pc.hub.peer());
+    }
+
+    @Test
+    void textsDoNotSpoilFilesOnTheWay() throws Exception {
+        pair();
+        Path big = file("big.bin", 30_000_000, 3);
+        pc.hub.send(FileSource.of(List.of(big)));
+        for (int i = 0; i < 50; i++) pc.hub.say("text " + i, false, false);
+        for (int i = 0; i < 50; i++) assertEquals("copied text " + i, phone.texts.poll(5, TimeUnit.SECONDS));
+        until("file is sent", () -> allDone(pc.hub));
+        same(big, phone.folder.resolve("big.bin"));
     }
 
     @Test

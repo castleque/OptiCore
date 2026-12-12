@@ -30,6 +30,10 @@ public final class Settings {
         public String id;
         /** Folder for received files; null = OptiCore inside Downloads. */
         public String folder;
+        /** What is copied here appears in the clipboard of the phone. */
+        public boolean clipboard = false;
+        /** A link shared from the phone opens in the browser. */
+        public boolean openLinks = true;
     }
 
     /** History of the clipboard. */

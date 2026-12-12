@@ -16,12 +16,26 @@ mkdir -p "$W/classes"
 javac -encoding UTF-8 -d "$W/classes" src/main/java/com/winx/tools/transfer/proto/*.java \
   src/main/java/com/winx/tools/transfer/logic/FileSource.java src/main/java/com/winx/tools/transfer/logic/FolderSink.java android/check/PhoneCheck.java
 
+adb shell settings put global animator_duration_scale 1 # the logo stands still without it
+adb shell wm size 720x1600 # a usual phone
+adb shell wm density 320
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS || true
 adb shell am start -W -n $APP/.MainActivity
 sleep 4
 python3 android/check/tap.py see "Waiting for the computer"
 picture 1-waiting
+sleep 3
+picture 1-later
+python3 - "$W" <<'PY'
+import sys
+from PIL import Image, ImageChops
+a, b = (Image.open(f'{sys.argv[1]}/1-{n}.png').convert('L') for n in ('waiting', 'later'))
+logo = (36, 80, 160, 220)
+moved = sum(1 for p in ImageChops.difference(a.crop(logo), b.crop(logo)).getdata() if p > 40)
+print('logo: pixels changed', moved)
+sys.exit(moved < 10) # a picture that stands still gives 0
+PY
 adb forward tcp:48620 tcp:48620
 adb emu redir add udp:48620:48620
 
@@ -57,7 +71,22 @@ for i in $(seq 60); do [ -f "$W/back" ] && break; kill -0 $PC || break; sleep 1;
 picture 4-sent
 cat "$W/pc.txt"
 cmp "$W/photo.bin" "$W/from-phone/photo.bin"
+
+# texts: "Share" of a link, then the clipboard there and back
+adb shell "am start -n $APP/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://example.com/?a=b'"
+for i in $(seq 60); do [ -f "$W/link" ] && break; kill -0 $PC; sleep 1; done
+adb shell input keyevent HOME
+sleep 3
+touch "$W/home"
+for i in $(seq 60); do [ -f "$W/copied" ] && break; kill -0 $PC; sleep 1; done
+picture 7-home
+adb shell am start -W -n $APP/.MainActivity
+sleep 2
+python3 android/check/tap.py tap "SEND THE COPIED TEXT"
+sleep 1
+picture 8-copied
 wait $PC
+cat "$W/pc.txt"
 
 # turned off in the notification: nobody answers any more
 adb shell am force-stop $APP

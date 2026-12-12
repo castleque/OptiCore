@@ -1,5 +1,7 @@
 package com.castleque.opticore;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -7,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 
 import com.winx.tools.transfer.proto.Device;
 import com.winx.tools.transfer.proto.Hub;
@@ -36,6 +39,7 @@ final class Core implements Hub.Store, Hub.Events {
     private static Core instance;
 
     private final SharedPreferences memory;
+    private final ClipboardManager clipboard;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AtomicBoolean telling = new AtomicBoolean();
     final Hub hub;
@@ -50,6 +54,7 @@ final class Core implements Hub.Store, Hub.Events {
     }
 
     private Core(Context c) {
+        clipboard = c.getSystemService(ClipboardManager.class);
         memory = c.getSharedPreferences("transfer", Context.MODE_PRIVATE);
         String id = memory.getString("id", null);
         if (id == null) {
@@ -134,6 +139,26 @@ final class Core implements Hub.Store, Hub.Events {
     @Override
     public void received(Transfer t) {
         if (screen == null) fresh++;
+    }
+
+    /** Copied on the computer. Android lets an app write into the clipboard without its screen, only not read. */
+    @Override
+    public void text(String text, boolean shared) {
+        main.post(() -> {
+            try {
+                clipboard.setPrimaryClip(ClipData.newPlainText("OptiCore", text));
+            } catch (RuntimeException e) {
+                Log.w("OptiCore", "The clipboard does not take the text", e);
+            }
+        });
+    }
+
+    /** What is in the clipboard now; empty when there is no text. Works only while our screen is in front. */
+    String copied() {
+        ClipData d = clipboard.getPrimaryClip();
+        if (d == null || d.getItemCount() == 0) return "";
+        CharSequence s = d.getItemAt(0).getText();
+        return s == null ? "" : s.toString();
     }
 
     @Override

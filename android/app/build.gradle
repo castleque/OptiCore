@@ -9,10 +9,10 @@ version.find()
 def major = version.group(1) as int
 def minor = version.group(2) as int
 
-// the connection is the same code on the computer and on the phone
+// the connection and the logo are the same code on the computer and on the phone
 def shared = layout.buildDirectory.dir('generated/shared')
 def copyShared = tasks.register('copyShared', Sync) {
-    from('../../src/main/java') { include 'com/winx/tools/transfer/proto/**' }
+    from('../../src/main/java') { include 'com/winx/tools/transfer/proto/**', 'com/winx/ui/LogoShape.java' }
     into shared
 }
 def copyFont = tasks.register('copyFont', Sync) {

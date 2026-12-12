@@ -62,7 +62,7 @@ public final class NativeLoop implements AutoCloseable {
     private final WinUser.WindowProc proc = this::message; // kept here: Windows calls it
     private Hotkey watched;
     private Runnable onWatched;
-    private Runnable onClipboard;
+    private final Map<String, Runnable> onClipboard = new HashMap<>();
     private boolean held;
     private long lastOther;
 
@@ -118,9 +118,7 @@ public final class NativeLoop implements AutoCloseable {
                     Runnable r = hotkeys.get(wp.intValue());
                     if (r != null) r.run();
                 }
-                case WM_CLIPBOARDUPDATE -> {
-                    if (onClipboard != null) onClipboard.run();
-                }
+                case WM_CLIPBOARDUPDATE -> onClipboard.values().forEach(Runnable::run);
                 default -> { }
             }
         } catch (RuntimeException | Error e) {
@@ -200,12 +198,15 @@ public final class NativeLoop implements AutoCloseable {
         return done;
     }
 
-    /** Called after every change of the clipboard; null = stop. */
-    public void clipboard(Runnable action) {
+    /** Called after every change of the clipboard; null = stop. Each tool has its own place. */
+    public void clipboard(String tool, Runnable action) {
         run(() -> {
-            if (action != null && onClipboard == null) User32X.INSTANCE.AddClipboardFormatListener(hwnd());
-            if (action == null && onClipboard != null) User32X.INSTANCE.RemoveClipboardFormatListener(hwnd());
-            onClipboard = action;
+            boolean was = !onClipboard.isEmpty();
+            if (action == null) onClipboard.remove(tool);
+            else onClipboard.put(tool, action);
+            boolean now = !onClipboard.isEmpty();
+            if (now && !was) User32X.INSTANCE.AddClipboardFormatListener(hwnd());
+            if (was && !now) User32X.INSTANCE.RemoveClipboardFormatListener(hwnd());
         });
     }
 

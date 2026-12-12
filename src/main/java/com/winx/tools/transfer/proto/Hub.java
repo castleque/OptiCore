@@ -5,6 +5,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,16 @@ public final class Hub implements Closeable {
     private static final int ANSWER = 10_000;
     private static final int PERSON = 120_000;
     private static final int LIST = 200;
+    private static final int TEXTS = 20;
+    /** Ends the greeting of a side that understands texts. */
+    private static final int WITH_TEXTS = 1;
+
+    /** @param shared the person sent exactly this; otherwise it is what they copied */
+    record Text(String text, boolean shared) {}
+
+    public enum Said { SENT, WAITS, NOT_CONNECTED, OLD_VERSION, TOO_LONG }
+
+    private record Greeting(String id, String name, boolean texts) {}
 
     public interface Store {
         List<Device> load();
@@ -39,6 +50,9 @@ public final class Hub implements Closeable {
 
         /** A file is completely received. */
         void received(Transfer t);
+
+        /** A text has come. @param shared sent by "Share", otherwise copied */
+        default void text(String text, boolean shared) {}
 
         /**
          * Are these digits the same on both screens?
@@ -59,6 +73,7 @@ public final class Hub implements Closeable {
     private final List<Device> devices = new ArrayList<>();
     private final List<Transfer> transfers = new ArrayList<>(); // the newest is the first
     private final List<Transfer> pending = new ArrayList<>();
+    private final List<Text> unsaid = new ArrayList<>();
     private Link link;
     private boolean pairing;
     private boolean closed;
@@ -130,6 +145,20 @@ public final class Hub implements Closeable {
         }
         if (l != null) l.send(list);
         events.changed();
+    }
+
+    /** @param wait without a connection the text waits for it, as files do */
+    public Said say(String text, boolean shared, boolean wait) {
+        if (text.getBytes(StandardCharsets.UTF_8).length > Link.MAX_TEXT) return Said.TOO_LONG;
+        Text t = new Text(text, shared);
+        synchronized (this) {
+            if (link != null && !link.texts) return Said.OLD_VERSION;
+            if (link != null && link.say(t)) return Said.SENT;
+            if (!wait) return Said.NOT_CONNECTED;
+            unsaid.add(t);
+            if (unsaid.size() > TEXTS) unsaid.remove(0);
+            return Said.WAITS;
+        }
     }
 
     public void cancel(Transfer t) {
@@ -260,21 +289,21 @@ public final class Hub implements Closeable {
         c.send(Link.HELLO, Crypto.bytes(o -> {
             o.write(Handshake.unhex(id));
             o.writeUTF(name);
+            o.writeByte(WITH_TEXTS);
         }));
     }
 
-    /** @return identifier and name of the other side */
-    private static String[] other(Channel c) throws IOException {
+    private static Greeting other(Channel c) throws IOException {
         if (c.receive() != Link.HELLO) throw new IOException("no greeting");
         DataInputStream in = c.body();
-        return new String[]{Handshake.hex(Handshake.exactly(in, 16)), clean(in.readUTF())};
+        return new Greeting(Handshake.hex(Handshake.exactly(in, 16)), clean(in.readUTF()), in.read() >= WITH_TEXTS);
     }
 
     private boolean meet(Handshake.Result r, String host) throws IOException {
         Channel c = r.channel();
         hello(c);
-        String[] who = other(c);
-        CompletableFuture<Boolean> answer = events.confirm(who[1], r.code());
+        Greeting who = other(c);
+        CompletableFuture<Boolean> answer = events.confirm(who.name(), r.code());
         if (answer == null) {
             c.send(Link.CONFIRM, new byte[]{0});
             return false;
@@ -294,9 +323,9 @@ public final class Hub implements Closeable {
             if (c.receive() != Link.CONFIRM || c.length() != 1 || c.buffer()[1] != 1) return false;
             if (!answer.get(PERSON, TimeUnit.MILLISECONDS)) return false;
             told.get(ANSWER, TimeUnit.MILLISECONDS); // nothing may overtake our "yes"
-            Device d = new Device(who[0], who[1], r.secret(), host);
+            Device d = new Device(who.id(), who.name(), r.secret(), host);
             remember(d);
-            open(c, d);
+            open(c, d, who.texts());
             ok = true;
             return true;
         } catch (IOException e) {
@@ -312,16 +341,16 @@ public final class Hub implements Closeable {
 
     private boolean again(Handshake.Result r, Device d, String host) throws IOException {
         hello(r.channel());
-        String[] who = other(r.channel());
-        if (!who[0].equals(d.id())) throw new IOException("other device");
-        Device now = d.at(who[1], host);
+        Greeting who = other(r.channel());
+        if (!who.id().equals(d.id())) throw new IOException("other device");
+        Device now = d.at(who.name(), host);
         if (!now.name().equals(d.name()) || !now.address().equals(d.address())) remember(now);
-        open(r.channel(), now);
+        open(r.channel(), now, who.texts());
         return true;
     }
 
-    private void open(Channel c, Device d) throws IOException {
-        Link fresh = new Link(c, d, sink, new FromLink());
+    private void open(Channel c, Device d, boolean texts) throws IOException {
+        Link fresh = new Link(c, d, texts, sink, new FromLink());
         Link old;
         List<Transfer> waiting;
         synchronized (this) {
@@ -330,6 +359,10 @@ public final class Hub implements Closeable {
             link = fresh;
             waiting = new ArrayList<>(pending);
             pending.clear();
+            if (texts) {
+                unsaid.forEach(fresh::say);
+                unsaid.clear();
+            }
         }
         fresh.start();
         if (old != null) old.close();
@@ -352,6 +385,11 @@ public final class Hub implements Closeable {
         public void changed(Transfer t) {
             if (t.incoming && t.state == Transfer.State.DONE) events.received(t);
             events.changed();
+        }
+
+        @Override
+        public void text(String text, boolean shared) {
+            events.text(text, shared);
         }
 
         @Override

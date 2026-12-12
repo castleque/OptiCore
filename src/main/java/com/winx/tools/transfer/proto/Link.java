@@ -4,6 +4,7 @@ import java.io.Closeable;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -25,6 +26,10 @@ final class Link implements Closeable {
     private static final int SAVED = 6;
     private static final int ABORT = 7;
     private static final int PING = 8;
+    private static final int TEXT = 9;
+
+    /** The longest text in bytes: one message. */
+    static final int MAX_TEXT = Channel.CHUNK;
 
     private static final int PING_EVERY = 4000;
     private static final int SILENCE = 20_000;
@@ -34,6 +39,8 @@ final class Link implements Closeable {
 
         void changed(Transfer t);
 
+        void text(String text, boolean shared);
+
         /** @param unsent files the other side has not confirmed */
         void closed(Link link, List<Transfer> unsent);
     }
@@ -41,6 +48,8 @@ final class Link implements Closeable {
     private record Message(int type, byte[] body) {}
 
     final Device peer;
+    /** The other side understands texts; version 11.3 and older would hang up. */
+    final boolean texts;
     private final Channel channel;
     private final Sink sink;
     private final Events events;
@@ -56,9 +65,10 @@ final class Link implements Closeable {
     private Transfer current;
     private Sink.Target target;
 
-    Link(Channel channel, Device peer, Sink sink, Events events) {
+    Link(Channel channel, Device peer, boolean texts, Sink sink, Events events) {
         this.channel = channel;
         this.peer = peer;
+        this.texts = texts;
         this.sink = sink;
         this.events = events;
     }
@@ -98,6 +108,20 @@ final class Link implements Closeable {
             }
         }
         events.closed(this, new ArrayList<>(list));
+    }
+
+    /** Overtakes the files: goes between their parts. @return false when the connection is over */
+    boolean say(Hub.Text t) {
+        byte[] b = t.text().getBytes(StandardCharsets.UTF_8);
+        synchronized (lock) {
+            if (closed) return false;
+            answers.add(new Message(TEXT, Crypto.bytes(o -> {
+                o.writeByte(t.shared() ? 1 : 0);
+                o.write(b);
+            })));
+            lock.notifyAll();
+            return true;
+        }
     }
 
     void cancel(Transfer t) {
@@ -243,6 +267,10 @@ final class Link implements Closeable {
         if (type == PING) return;
         if (type == DATA) {
             data();
+            return;
+        }
+        if (type == TEXT) {
+            if (channel.length() > 1) events.text(new String(channel.buffer(), 2, channel.length() - 1, StandardCharsets.UTF_8), channel.buffer()[1] == 1);
             return;
         }
         DataInputStream in = channel.body();
