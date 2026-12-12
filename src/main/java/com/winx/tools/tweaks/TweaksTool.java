@@ -4,31 +4,61 @@ import com.winx.AppContext;
 import com.winx.tools.OverviewCard;
 import com.winx.tools.Tool;
 import com.winx.tools.ToolSection;
+import com.winx.tools.tweaks.logic.Section;
 import com.winx.tools.tweaks.logic.TweakBackup;
 import com.winx.tools.tweaks.logic.TweakCatalog;
 import javafx.scene.Node;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
 
-/** Tool 5: Windows settings in 11 sections — games, privacy, look, power, preinstalled apps, startup, tasks… */
+/**
+ * One section of Windows optimization (Базовое, Безопасность, … Устаревшее) as its own sidebar entry
+ * under «ОПТИМИЗАЦИЯ». All of them share one {@link TweaksContext}, made when the first one opens.
+ * Only «Базовое» has an Overview card, which stands for all of them.
+ */
 public final class TweaksTool implements Tool {
 
     private final AppContext ctx;
+    private final Section section;
+    private final Supplier<TweaksContext> shared;
 
-    public TweaksTool(AppContext ctx) {
+    private TweaksTool(AppContext ctx, Section section, Supplier<TweaksContext> shared) {
         this.ctx = ctx;
+        this.section = section;
+        this.shared = shared;
     }
 
-    @Override public String id() { return "tweaks"; }
-    @Override public String title() { return "ОПТИМИЗАЦИИ"; }
-    @Override public String screenTitle() { return "Оптимизации Windows"; }
-    @Override public String description() { return "Настройки Windows для игр, приватности и скорости — с возвратом как было."; }
+    /** The 11 sections in sidebar order. */
+    public static List<Tool> all(AppContext ctx) {
+        TweaksContext[] one = new TweaksContext[1];
+        Supplier<TweaksContext> shared = () -> {
+            if (one[0] == null) one[0] = new TweaksContext(ctx);
+            return one[0];
+        };
+        List<Tool> out = new ArrayList<>();
+        for (Section s : Section.values()) out.add(new TweaksTool(ctx, s, shared));
+        return out;
+    }
+
+    /** "tweaks" for the first section (so --open=tweaks keeps working), "tweaks-security" and so on. */
+    @Override public String id() {
+        return section == Section.BASIC ? "tweaks" : "tweaks-" + section.name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override public String title() { return section.label().toUpperCase(Locale.ROOT); }
+    @Override public String screenTitle() { return section.label(); }
+    @Override public String description() { return section.about(); }
     @Override public ToolSection section() { return ToolSection.OPTIMIZATION; }
     @Override public boolean requiresAdmin() { return false; }
+    @Override public boolean primary() { return section == Section.BASIC; }
+    @Override public String cardTitle() { return "ОПТИМИЗАЦИЯ WINDOWS"; }
 
     @Override
     public Node createView() {
-        return new TweaksView(ctx);
+        return new SectionView(shared.get(), section);
     }
 
     @Override

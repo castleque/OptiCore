@@ -97,14 +97,14 @@ public final class OverviewView extends ScrollPane {
         // one heading and a two-column grid per group; card numbers follow the sidebar (Ctrl+2…)
         sections.getChildren().clear();
         for (com.winx.tools.ToolSection section : com.winx.tools.ToolSection.values()) {
-            List<Tool> inSection = tools.stream().filter(t -> t.section() == section).toList();
+            List<Tool> inSection = tools.stream().filter(t -> t.section() == section && t.primary()).toList();
             if (inSection.isEmpty()) continue;
             Label title = new Label(section.title());
             title.getStyleClass().add("section-title");
             GridPane grid = twoColumns();
             for (int i = 0; i < inSection.size(); i++) {
                 Tool t = inSection.get(i);
-                grid.add(card(t, tools.indexOf(t)), i % 2, i / 2);
+                grid.add(card(t, tools.stream().filter(Tool::primary).toList().indexOf(t)), i % 2, i / 2);
             }
             sections.getChildren().add(new VBox(12, title, grid));
         }
@@ -117,7 +117,7 @@ public final class OverviewView extends ScrollPane {
 
         Button action = new Button("[ " + data.actionLabel() + " ]");
         action.setOnAction(e -> openTool.accept(tool.id()));
-        Label key = muted("CTRL+" + (index + 2));
+        Label key = muted(index + 2 <= 5 ? "CTRL+" + (index + 2) : "");
         key.getStyleClass().add("small");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -125,7 +125,7 @@ public final class OverviewView extends ScrollPane {
         bottom.setAlignment(Pos.CENTER_LEFT);
         VBox.setMargin(bottom, new javafx.geometry.Insets(6, 0, 0, 0));
 
-        Panel card = new Panel(tool.title(), lines, bottom);
+        Panel card = new Panel(tool.cardTitle(), lines, bottom);
         card.getStyleClass().add("card");
         card.setMinHeight(132);
         card.setMaxWidth(Double.MAX_VALUE);

@@ -6,7 +6,7 @@
 
     <groupId>com.winx</groupId>
     <artifactId>winx</artifactId>
-    <version>6.0</version>
+    <version>6.1</version>
     <name>OptiCore</name>
     <description>Windows maintenance toolkit</description>
 

@@ -68,8 +68,9 @@ public final class MainWindow {
             if (inSection.isEmpty()) continue;
             main.add(Sidebar.Entry.section(section.title()));
             for (Tool t : inSection) {
-                main.add(new Sidebar.Entry(t.id(), t.title(), key <= DIGITS.length ? "Ctrl+" + key : null));
-                key++;
+                boolean hasKey = t.primary() && key <= DIGITS.length;
+                main.add(new Sidebar.Entry(t.id(), t.title(), hasKey ? "Ctrl+" + key : null));
+                if (t.primary()) key++;
             }
         }
         List<Sidebar.Entry> secondary = List.of(
@@ -182,7 +183,7 @@ public final class MainWindow {
     private void installShortcuts(Scene scene) {
         List<String> order = new ArrayList<>();
         order.add(OVERVIEW);
-        tools.all().forEach(t -> order.add(t.id()));
+        tools.all().stream().filter(Tool::primary).forEach(t -> order.add(t.id()));
         for (int i = 0; i < Math.min(order.size(), DIGITS.length); i++) {
             String id = order.get(i);
             scene.getAccelerators().put(new KeyCodeCombination(DIGITS[i], KeyCombination.SHORTCUT_DOWN), () -> sidebar.select(id));

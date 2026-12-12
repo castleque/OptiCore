@@ -27,6 +27,19 @@ public interface Tool {
         return ToolSection.TOOLS;
     }
 
+    /**
+     * Main tools get a card on the Overview and a Ctrl+N key. The sections of «Оптимизация» other
+     * than the first are sidebar entries only, so the Overview stays short.
+     */
+    default boolean primary() {
+        return true;
+    }
+
+    /** Title of the Overview card; the sidebar title by default. */
+    default String cardTitle() {
+        return title();
+    }
+
     /** True if the whole tool needs administrator rights. */
     boolean requiresAdmin();
 

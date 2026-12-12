@@ -77,7 +77,7 @@ public final class App extends Application {
         ToolRegistry tools = new ToolRegistry()
                 // Оптимизация
                 .register(new com.winx.tools.cleaner.CleanerTool(ctx))
-                .register(new com.winx.tools.tweaks.TweaksTool(ctx))
+                .register(com.winx.tools.tweaks.TweaksTool.all(ctx))
                 // Инструменты
                 .register(new SorterTool(ctx))
                 .register(new com.winx.tools.network.NetworkTool(ctx))

@@ -10,6 +10,11 @@ public final class ToolRegistry {
 
     private final List<Tool> tools = new ArrayList<>();
 
+    public ToolRegistry register(java.util.List<? extends Tool> list) {
+        list.forEach(this::register);
+        return this;
+    }
+
     public ToolRegistry register(Tool tool) {
         if (find(tool.id()).isPresent()) {
             throw new IllegalArgumentException("Duplicate tool id: " + tool.id());
