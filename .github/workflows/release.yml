@@ -79,5 +79,5 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" `
-            --title "OptiCore $v: ${{ steps.version.outputs.title }}" `
+            --title "OptiCore ${v}: ${{ steps.version.outputs.title }}" `
             --notes-file notes.md --latest --target $env:GITHUB_SHA
