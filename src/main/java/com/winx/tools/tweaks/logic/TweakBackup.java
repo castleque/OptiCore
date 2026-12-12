@@ -71,22 +71,27 @@ public final class TweakBackup {
     public synchronized void remember(String tweakId, List<Saved> values) {
         if (saved.containsKey(tweakId)) return;
         saved.put(tweakId, new ArrayList<>(values));
-        save();
+        if (!save()) { // without the originals there would be no way back: do not change anything
+            saved.remove(tweakId);
+            throw new IllegalStateException("Не удалось сохранить прежние значения, поэтому ничего не изменено");
+        }
     }
 
     public synchronized void forget(String tweakId) {
         if (saved.remove(tweakId) != null) save();
     }
 
-    private void save() {
-        if (file == null) return;
+    private boolean save() {
+        if (file == null) return true;
         try {
             Files.createDirectories(file.getParent());
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
             Files.writeString(tmp, GSON.toJson(saved), StandardCharsets.UTF_8);
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            return true;
         } catch (IOException e) {
             AppLog.error("Cannot save tweaks-backup.json", e);
+            return false;
         }
     }
 }

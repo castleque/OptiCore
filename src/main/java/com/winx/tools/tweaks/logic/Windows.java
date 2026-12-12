@@ -15,13 +15,20 @@ public final class Windows {
         }
     }
 
+    /** {@link #restorePointCommand()}: Windows kept the points it has, usually because one was made within a day. */
+    public static final int RESTORE_POINT_SKIPPED = 3;
+
     /**
-     * Creates a restore point. Windows makes one only when System Protection is on for the system
+     * Creates a restore point and checks that there is a new one: exit code 0 = created,
+     * {@link #RESTORE_POINT_SKIPPED} = not created but older ones exist, 1 = failed. Windows makes one only when System Protection is on for the system
      * drive, and by default no more than one a day.
      */
     public static String restorePointCommand() {
-        return "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'OptiCore: перед оптимизацией' "
-                + "-RestorePointType MODIFY_SETTINGS\"";
+        String newest = "(Get-ComputerRestorePoint | Measure-Object SequenceNumber -Maximum).Maximum";
+        return "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$ErrorActionPreference='Stop'; try { "
+                + "$a=[long]" + newest + "; Checkpoint-Computer -Description 'OptiCore' -RestorePointType MODIFY_SETTINGS "
+                + "-WarningAction SilentlyContinue; $b=[long]" + newest + "; "
+                + "if ($b -gt $a) { exit 0 } elseif ($b -gt 0) { exit " + RESTORE_POINT_SKIPPED + " } else { exit 1 } } catch { exit 1 }\"";
     }
 
     public static String restartExplorerCommand() {

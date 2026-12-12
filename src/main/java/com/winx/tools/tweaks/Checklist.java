@@ -81,6 +81,16 @@ final class Checklist<T> extends VBox {
         return m;
     }
 
+    /** Rows that OptiCore changed: item → the state it had before. {@code original} gives "true"/"false" or null. */
+    Map<T, Boolean> originals(Function<T, String> original) {
+        Map<T, Boolean> m = new LinkedHashMap<>();
+        for (Row<T> r : rows) {
+            String was = original.apply(r.item());
+            if (was != null && Boolean.parseBoolean(was) != r.now()) m.put(r.item(), Boolean.parseBoolean(was));
+        }
+        return m;
+    }
+
     boolean isEmpty() {
         return rows.isEmpty();
     }

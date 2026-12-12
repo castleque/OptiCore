@@ -72,7 +72,7 @@ final class TweakListPane extends VBox {
                 case EXPLORER -> "ПРОВОДНИК";
             }, "Изменение заработает " + e.label() + "."));
         }
-        if (tc.engine.canRevert(t)) tags.getChildren().add(Ui.badge("ИЗМЕНЕНО OPTICORE", "Можно вернуть, как было: снимите отметку и примените."));
+        if (tc.engine.canRevert(t)) tags.getChildren().add(Ui.badge("ИЗМЕНЕНО OPTICORE", "Прежние значения сохранены: их вернёт кнопка «Вернуть всё как было»."));
         Label about = Ui.muted(t.about());
         String where = t.values().stream().map(v -> v.path()).collect(Collectors.joining("\n"));
         about.setTooltip(new javafx.scene.control.Tooltip(where));

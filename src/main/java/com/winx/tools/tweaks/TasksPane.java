@@ -1,9 +1,9 @@
 package com.winx.tools.tweaks;
 
 import com.winx.tools.tweaks.logic.Tasks;
-import com.winx.tools.tweaks.logic.TweakEngine;
 import com.winx.ui.components.Panel;
 import com.winx.ui.components.WinxDialog;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
@@ -19,17 +19,20 @@ final class TasksPane extends VBox {
     private final Checklist<Tasks.Task> telemetry;
     private final Checklist<Tasks.Task> others;
     private final Label status = Ui.status();
+    private final Button restore = Ui.button("ВЕРНУТЬ ЗАДАЧИ КАК БЫЛО", this::restore);
 
     TasksPane(TweaksContext tc) {
         super(10);
         this.tc = tc;
         telemetry = new Checklist<>("ПРИМЕНИТЬ", this::apply);
         others = new Checklist<>("ПРИМЕНИТЬ", this::apply);
+        restore.managedProperty().bind(restore.visibleProperty());
+        restore.setVisible(false);
         getChildren().addAll(new Panel("Сбор данных Microsoft", note, telemetry,
                         Ui.muted("Эти задачи только собирают и отправляют статистику. Windows работает без них так же.")),
                 new Panel("Задачи других программ", others, Ui.muted("Обычно это проверка обновлений. Выключенная задача не удаляется; "
                         + "программа может включить её снова при обновлении.")),
-                status, Ui.button("ОТКРЫТЬ ПЛАНИРОВЩИК ЗАДАНИЙ", () -> Ui.open("taskschd.msc", null)));
+                restore, status, Ui.button("ОТКРЫТЬ ПЛАНИРОВЩИК ЗАДАНИЙ", () -> Ui.open("taskschd.msc", null)));
         reload();
     }
 
@@ -49,6 +52,17 @@ final class TasksPane extends VBox {
         telemetry.setItems(ms, Tasks.Task::enabled, t -> t.known().title(), t -> new VBox(2, Ui.muted(t.known().about()), Ui.muted(t.full())));
         others.setItems(rest, Tasks.Task::enabled, TasksPane::shortName, t -> Ui.muted(t.full()
                 + (t.author().isBlank() ? "" : "  ·  " + t.author())));
+        restore.setVisible(!originals().isEmpty());
+    }
+
+    private Map<Tasks.Task, Boolean> originals() {
+        Map<Tasks.Task, Boolean> m = new java.util.LinkedHashMap<>(telemetry.originals(t -> tc.undo.original(t.undoKey())));
+        m.putAll(others.originals(t -> tc.undo.original(t.undoKey())));
+        return m;
+    }
+
+    private void restore() {
+        apply(originals());
     }
 
     /** "\GoogleUser\GoogleUpdater\GoogleUpdaterTaskUser…{…}" → "GoogleUpdaterTaskUser…". */
@@ -63,12 +77,15 @@ final class TasksPane extends VBox {
                 .collect(Collectors.joining("\n")) + "\n\nWindows спросит права администратора.", "Применить", false)) return;
         telemetry.setBusy(true);
         others.setBusy(true);
-        tc.change(this, "Задачи", (l, t) -> tc.admin.run(Tasks.commands(wanted)), (code, err) -> {
+        tc.change(this, "Задачи", (l, t) -> Tasks.set(tc.undo, tc.admin, Tasks::list, wanted), (r, err) -> {
             telemetry.setBusy(false);
             others.setBusy(false);
-            status.setText(code != null && code == TweakEngine.DECLINED ? "[ -- ] Права администратора не даны — ничего не изменено."
-                    : "[ OK ] Готово.");
-            if (code != null && code != TweakEngine.DECLINED) tc.log("Задачи: " + wanted.entrySet().stream()
+            if (r == null) status.setText("[ ERR ] Не удалось изменить задачи.");
+            else if (r.declined()) status.setText("[ -- ] Права администратора не даны — ничего не изменено.");
+            else status.setText(r.failed().isEmpty() ? "[ OK ] Готово, проверено: " + wanted.size() + "."
+                    : "[ ERR ] Windows не изменила: " + r.failed().stream().map(TasksPane::shortName).collect(Collectors.joining(", ")) + ".");
+            if (r != null && r.failed().size() < wanted.size()) tc.log("Задачи: " + wanted.entrySet().stream()
+                    .filter(e -> !r.failed().contains(e.getKey()))
                     .map(e -> (e.getValue() ? "+" : "−") + shortName(e.getKey())).collect(Collectors.joining(", ")));
             reload();
         });

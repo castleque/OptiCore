@@ -213,7 +213,7 @@ class TweaksTest {
         reg.hklmReadOnly = true;
         Map<Startup.Entry, Boolean> wanted = new LinkedHashMap<>();
         list.forEach(e -> wanted.put(e, false));
-        List<Startup.Entry> failed = Startup.set(reg, lines -> {
+        List<Startup.Entry> failed = Startup.set(reg, new UndoStore(null), lines -> {
             adminLines.addAll(lines);
             return 0;
         }, false, wanted);

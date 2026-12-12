@@ -8,6 +8,7 @@ import com.winx.tools.tweaks.logic.AdminScript;
 import com.winx.tools.tweaks.logic.Registry;
 import com.winx.tools.tweaks.logic.TweakBackup;
 import com.winx.tools.tweaks.logic.TweakEngine;
+import com.winx.tools.tweaks.logic.UndoStore;
 import com.winx.tools.tweaks.logic.WinRegistry;
 import com.winx.tools.tweaks.logic.Windows;
 import com.winx.ui.components.WinxDialog;
@@ -29,6 +30,7 @@ final class TweaksContext {
     final TweakBackup backup;
     final AdminScript admin = new AdminScript(15 * 60_000L); // .NET 3.5 downloads take minutes
     final TweakEngine engine;
+    final UndoStore undo;
     final int build;
 
     private final ExecutorService readers = Executors.newFixedThreadPool(2, r -> {
@@ -46,6 +48,7 @@ final class TweaksContext {
         this.reg = reg;
         this.backup = new TweakBackup(app.paths().dataDir().resolve("tweaks-backup.json"));
         this.engine = new TweakEngine(reg, backup, app.admin(), admin);
+        this.undo = new UndoStore(app.paths().dataDir().resolve("changes-backup.json"));
         this.build = Windows.build(reg);
     }
 

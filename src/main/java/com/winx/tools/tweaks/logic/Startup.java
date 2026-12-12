@@ -28,6 +28,11 @@ public final class Startup {
     public record Entry(String name, String command, String where, boolean enabled,
                         Hive approvedHive, String approvedKey, String approvedName) {
 
+        /** Key in {@link UndoStore}. */
+        public String undoKey() {
+            return "startup:" + approvedHive + "|" + approvedKey + "|" + approvedName;
+        }
+
         public boolean admin() {
             return approvedHive == Hive.HKLM;
         }
@@ -82,11 +87,12 @@ public final class Startup {
     }
 
     /** Switches entries on or off; HKLM ones go to the admin script. Returns the ones that did not change. */
-    public static List<Entry> set(Registry reg, TweakEngine.AdminRunner runner, boolean admin, Map<Entry, Boolean> wanted)
+    public static List<Entry> set(Registry reg, UndoStore undo, TweakEngine.AdminRunner runner, boolean admin, Map<Entry, Boolean> wanted)
             throws InterruptedException {
         List<String> lines = new ArrayList<>();
         for (Map.Entry<Entry, Boolean> e : wanted.entrySet()) {
             Entry x = e.getKey();
+            undo.before(x.undoKey(), String.valueOf(enabled(reg.get(x.approvedHive(), x.approvedKey(), x.approvedName()))));
             byte[] value = flag(e.getValue(), Instant.now());
             if (x.admin() && !admin) {
                 lines.add(TweakEngine.regLine(TweakEngine.Op.set(x.approvedHive(), x.approvedKey(), x.approvedName(), value)));
@@ -102,7 +108,9 @@ public final class Startup {
         List<Entry> failed = new ArrayList<>();
         for (Map.Entry<Entry, Boolean> e : wanted.entrySet()) {
             Entry x = e.getKey();
-            if (enabled(reg.get(x.approvedHive(), x.approvedKey(), x.approvedName())) != e.getValue()) failed.add(x);
+            boolean now = enabled(reg.get(x.approvedHive(), x.approvedKey(), x.approvedName()));
+            undo.after(x.undoKey(), String.valueOf(now));
+            if (now != e.getValue()) failed.add(x);
         }
         return failed;
     }

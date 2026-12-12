@@ -26,7 +26,7 @@ final class SectionView extends VBox {
         this.tc = tc;
         HBox top = new HBox(12, Ui.button("СОЗДАТЬ ТОЧКУ ВОССТАНОВЛЕНИЯ", this::restorePoint), restoreStatus);
         top.setAlignment(Pos.CENTER_LEFT);
-        Label hint = Ui.muted("Ничего не меняется, пока вы не нажмёте «Применить». Всё, что меняет OptiCore, можно вернуть.");
+        Label hint = Ui.muted("Ничего не меняется без вашего подтверждения.");
         VBox body = new VBox(14, top, hint, build(s));
         body.setPadding(new Insets(0, 8, 16, 0));
         ScrollPane scroll = new ScrollPane(body);
@@ -69,10 +69,11 @@ final class SectionView extends VBox {
         tc.change(this, "Точка восстановления", (l, t) -> tc.admin.run(List.of(Windows.restorePointCommand())), (code, err) -> {
             if (code != null && code == TweakEngine.DECLINED) restoreStatus.setText("[ -- ] Права администратора не даны.");
             else if (code != null && code == 0) {
-                restoreStatus.setText("[ OK ] Готово. Если «Защита системы» выключена, Windows точку не создаст — "
-                        + "проверьте в окне «Защита системы».");
+                restoreStatus.setText("[ OK ] Точка восстановления создана.");
                 tc.log("Создана точка восстановления");
-            } else restoreStatus.setText("[ ERR ] Windows не создала точку. Проверьте «Защиту системы» для диска C:.");
+            } else if (code != null && code == Windows.RESTORE_POINT_SKIPPED) {
+                restoreStatus.setText("[ -- ] Новую точку Windows не создала: обычно она делает не больше одной в сутки. Прежние точки на месте.");
+            } else restoreStatus.setText("[ ERR ] Точка НЕ создана. Включите «Защиту системы» для диска C: и попробуйте снова.");
         });
     }
 }

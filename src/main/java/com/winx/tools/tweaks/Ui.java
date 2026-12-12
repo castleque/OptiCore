@@ -61,6 +61,16 @@ final class Ui {
         }
     }
 
+    /** «Вернуть как было» for a list; shown only while OptiCore remembers a different earlier state. */
+    static <T> Button restoreButton(Checklist<T> list, java.util.function.Function<T, String> original,
+                                    java.util.function.Consumer<java.util.Map<T, Boolean>> apply) {
+        Button b = button("ВЕРНУТЬ КАК БЫЛО", () -> apply.accept(list.originals(original)));
+        b.setTooltip(new Tooltip("Возвращает состояние, которое было до изменений в OptiCore."));
+        b.managedProperty().bind(b.visibleProperty());
+        b.setVisible(false);
+        return b;
+    }
+
     static String onOff(boolean on) {
         return on ? "ВКЛ" : "ВЫКЛ";
     }

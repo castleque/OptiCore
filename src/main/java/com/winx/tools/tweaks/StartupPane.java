@@ -3,6 +3,7 @@ package com.winx.tools.tweaks;
 import com.winx.tools.tweaks.logic.Startup;
 import com.winx.ui.components.Panel;
 import com.winx.ui.components.WinxDialog;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -18,12 +19,14 @@ final class StartupPane extends VBox {
     private final Label note = Ui.muted("");
     private final Checklist<Startup.Entry> list;
     private final Label status = Ui.status();
+    private final Button restore;
 
     StartupPane(TweaksContext tc) {
         super(10);
         this.tc = tc;
         list = new Checklist<>("ПРИМЕНИТЬ", this::apply);
-        getChildren().add(new Panel("Автозапуск программ", note, list, status));
+        restore = Ui.restoreButton(list, e -> tc.undo.original(e.undoKey()), this::apply);
+        getChildren().add(new Panel("Автозапуск программ", note, list, restore, status));
         reload();
     }
 
@@ -39,6 +42,7 @@ final class StartupPane extends VBox {
             Label cmd = Ui.muted(e.command());
             return new VBox(4, tags, cmd);
         });
+        restore.setVisible(!list.originals(e -> tc.undo.original(e.undoKey())).isEmpty());
     }
 
     private void apply(Map<Startup.Entry, Boolean> wanted) {
@@ -47,14 +51,14 @@ final class StartupPane extends VBox {
                 .map(e -> (e.getValue() ? "+ запускать: " : "− не запускать: ") + e.getKey().name()).collect(Collectors.joining("\n")),
                 "Применить", false)) return;
         list.setBusy(true);
-        tc.change(this, "Автозапуск", (l, t) -> Startup.set(tc.reg, tc.admin, tc.app.admin(), wanted), (failed, err) -> {
+        tc.change(this, "Автозапуск", (l, t) -> Startup.set(tc.reg, tc.undo, tc.admin, tc.app.admin(), wanted), (failed, err) -> {
             list.setBusy(false);
             if (failed == null) {
                 status.setText("[ ERR ] " + (err == null ? "не удалось" : err.getMessage()));
             } else {
                 status.setText(failed.isEmpty() ? "[ OK ] Готово. Изменения — при следующем входе в Windows."
                         : "[ ERR ] Не изменено: " + failed.stream().map(Startup.Entry::name).collect(Collectors.joining(", ")));
-                tc.log("Автозапуск: " + wanted.entrySet().stream().filter(e -> !failed.contains(e.getKey()))
+                if (failed.size() < wanted.size()) tc.log("Автозапуск: " + wanted.entrySet().stream().filter(e -> !failed.contains(e.getKey()))
                         .map(e -> (e.getValue() ? "+" : "−") + e.getKey().name()).collect(Collectors.joining(", ")));
             }
             reload();

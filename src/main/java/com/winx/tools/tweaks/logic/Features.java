@@ -11,7 +11,31 @@ public final class Features {
 
     public enum Advice { TURN_OFF, TURN_ON }
 
-    public record Feature(String name, String title, String about, Advice advice) {}
+    public record Feature(String name, String title, String about, Advice advice) {
+
+        /** Key in {@link UndoStore}. */
+        public String undoKey() {
+            return "feature:" + name;
+        }
+    }
+
+    /** @param reboot Windows finishes the change after a restart */
+    public record Outcome(boolean declined, List<Feature> failed, boolean reboot) {}
+
+    /** Changes components; dism's own exit code says whether each one worked. */
+    public static Outcome set(UndoStore undo, AdminScript admin, Map<Feature, Boolean> wanted) throws InterruptedException {
+        List<Feature> order = List.copyOf(wanted.keySet());
+        order.forEach(f -> undo.before(f.undoKey(), String.valueOf(!wanted.get(f)))); // the list only offers the opposite
+        AdminScript.Result r = admin.runEach(order.stream().map(f -> command(f, wanted.get(f))).toList());
+        List<Feature> failed = new java.util.ArrayList<>();
+        for (int i = 0; i < order.size(); i++) {
+            Feature f = order.get(i);
+            boolean ok = r.ok(i);
+            if (!ok) failed.add(f);
+            undo.after(f.undoKey(), String.valueOf(ok == wanted.get(f)));
+        }
+        return new Outcome(r.declined(), failed, r.codes().contains(AdminScript.REBOOT_REQUIRED));
+    }
 
     /** InstallState from Win32_OptionalFeature. */
     public enum State { ON, OFF, ABSENT }

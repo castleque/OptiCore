@@ -6,6 +6,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -54,10 +55,11 @@ public final class Debloat {
 
     private Debloat() {}
 
-    /** Names of the Store packages installed for this user. */
+    /** Names of the Store packages installed for this user; null when Windows did not answer. */
     public static Set<String> installed() {
         String json = Shell.powershell("Get-AppxPackage | Select-Object Name | ConvertTo-Json -Compress", 40);
-        return parseNames(json);
+        Set<String> names = parseNames(json);
+        return names.isEmpty() ? null : names; // every Windows has some: empty means the question failed
     }
 
     static Set<String> parseNames(String json) {
@@ -83,7 +85,15 @@ public final class Debloat {
         }
         if (!parts.isEmpty()) Shell.powershell(String.join("; ", parts), 300);
         Set<String> after = installed();
+        if (after == null) return apps; // cannot confirm that anything was removed
         return apps.stream().filter(a -> after.contains(a.pkg())).toList();
+    }
+
+    /** Removed with OptiCore and not back yet. */
+    public static List<App> removed(UndoStore undo, Set<String> installed) {
+        Map<String, String> m = undo.all("app:");
+        m.keySet().stream().filter(installed::contains).forEach(p -> undo.forget("app:" + p));
+        return KNOWN.stream().filter(a -> m.containsKey(a.pkg()) && !installed.contains(a.pkg())).toList();
     }
 
     // ------------------------------------------------------------ OneDrive

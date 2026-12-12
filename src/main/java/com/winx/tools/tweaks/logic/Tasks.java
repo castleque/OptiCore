@@ -17,6 +17,11 @@ public final class Tasks {
             return path + name;
         }
 
+        /** Key in {@link UndoStore}. */
+        public String undoKey() {
+            return "task:" + full();
+        }
+
         public boolean microsoft() {
             return path.startsWith("\\Microsoft\\");
         }
@@ -85,6 +90,24 @@ public final class Tasks {
 
     public static Optional<Known> known(String full) {
         return TELEMETRY.stream().filter(x -> x.full().equalsIgnoreCase(full)).findFirst();
+    }
+
+    /** @param declined no administrator rights: nothing changed; @param failed tasks that are not as wanted */
+    public record Outcome(boolean declined, List<Task> failed) {}
+
+    /** Changes tasks and reads the scheduler again ({@code list}) to see what really happened. */
+    public static Outcome set(UndoStore undo, TweakEngine.AdminRunner runner, java.util.function.Supplier<List<Task>> list,
+                              Map<Task, Boolean> wanted) throws InterruptedException {
+        wanted.keySet().forEach(t -> undo.before(t.undoKey(), String.valueOf(t.enabled())));
+        boolean declined = runner.run(commands(wanted)) == TweakEngine.DECLINED;
+        List<Task> after = list.get();
+        List<Task> failed = new ArrayList<>();
+        wanted.forEach((t, on) -> {
+            Boolean now = after.stream().filter(x -> x.full().equalsIgnoreCase(t.full())).map(Task::enabled).findFirst().orElse(null);
+            if (now == null || now != on.booleanValue()) failed.add(t);
+            if (now != null) undo.after(t.undoKey(), String.valueOf(now));
+        });
+        return new Outcome(declined, failed);
     }
 
     /** schtasks lines for the admin script. */

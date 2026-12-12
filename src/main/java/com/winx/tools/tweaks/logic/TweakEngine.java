@@ -10,8 +10,9 @@ import java.util.Map;
 /**
  * Reads and changes tweaks. Current-user values are written directly; machine-wide (HKLM) values,
  * when OptiCore runs without administrator rights, go into one script that Windows runs after a
- * single UAC prompt. Before a tweak is turned on, the values it touches are saved in
- * {@link TweakBackup}; turning it off puts exactly those back.
+ * single UAC prompt. Before a tweak is changed, the values it touches are saved in
+ * {@link TweakBackup}; turning it off again puts exactly those back. The saved values are only
+ * forgotten once all of them are really back.
  */
 public final class TweakEngine {
 
@@ -58,30 +59,27 @@ public final class TweakEngine {
         return on == t.values().size() ? Tweak.State.ON : on == 0 ? Tweak.State.OFF : Tweak.State.PARTIAL;
     }
 
-    /** True when OptiCore turned it on and remembers what was there before. */
+    /** True when OptiCore changed it and remembers what was there before. */
     public boolean canRevert(Tweak t) {
         return backup.has(t.id());
     }
 
     /**
-     * @param wanted tweak → true to turn on, false to turn off (put back)
+     * @param wanted tweak → true to turn on, false to turn off (put back what was saved, if anything was)
      */
     public Outcome apply(Map<Tweak, Boolean> wanted) throws InterruptedException {
         Map<Tweak, List<Op>> plan = new LinkedHashMap<>();
         for (Map.Entry<Tweak, Boolean> e : wanted.entrySet()) {
             Tweak t = e.getKey();
-            if (e.getValue()) {
-                backup.remember(t.id(), snapshot(t));
-                plan.put(t, onOps(t));
-            } else {
-                plan.put(t, offOps(t));
-            }
+            List<Op> ops = e.getValue() ? onOps(t) : offOps(t); // before remember: off uses an existing backup
+            backup.remember(t.id(), snapshot(t));
+            plan.put(t, ops);
         }
 
         List<String> adminLines = new ArrayList<>();
         for (List<Op> ops : plan.values()) {
             for (Op op : ops) {
-                if (op.hive() == Registry.Hive.HKLM && !admin) {
+                if (!admin && RegValue.admin(op.hive(), op.key())) {
                     adminLines.add(regLine(op));
                 } else {
                     try {
@@ -103,14 +101,25 @@ public final class TweakEngine {
         List<Tweak> failed = new ArrayList<>();
         for (Map.Entry<Tweak, Boolean> e : wanted.entrySet()) {
             Tweak t = e.getKey();
-            Tweak.State s = state(t);
-            boolean ok = e.getValue() ? s == Tweak.State.ON : s != Tweak.State.ON;
-            if (ok) done.add(t);
-            else failed.add(t);
-            // turned off for good, or the turning on did not happen: nothing left to put back
-            if (ok && !e.getValue() || !ok && e.getValue()) backup.forget(t.id());
+            (reached(plan.get(t)) ? done : failed).add(t);
+            if (isAsSaved(t)) backup.forget(t.id()); // everything is as before OptiCore: nothing to put back
         }
         return new Outcome(List.copyOf(done), List.copyOf(failed), declined);
+    }
+
+    /** Did every operation really happen, by reading the registry again. */
+    private boolean reached(List<Op> ops) {
+        for (Op op : ops) {
+            if (!op.deleteKey() && !RegValue.same(reg.get(op.hive(), op.key(), op.name()), op.value())) return false;
+        }
+        return true;
+    }
+
+    private boolean isAsSaved(Tweak t) {
+        for (TweakBackup.Saved s : backup.get(t.id())) {
+            if (!RegValue.same(reg.get(Registry.Hive.valueOf(s.hive()), s.key(), s.name()), s.decoded())) return false;
+        }
+        return true;
     }
 
     /** The current values, as they will be put back later. */

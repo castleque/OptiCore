@@ -109,7 +109,12 @@ public final class Power {
 
     // ------------------------------------------------------------ hibernation
 
-    /** Size of hiberfil.sys, or -1 when hibernation is off. */
+    public static boolean hibernation(Registry reg) {
+        Object v = reg.get(Registry.Hive.HKLM, "SYSTEM\\CurrentControlSet\\Control\\Power", "HibernateEnabled");
+        return v instanceof Integer i ? i != 0 : hiberfileBytes() >= 0;
+    }
+
+    /** Size of hiberfil.sys, or -1 when there is none. */
     public static long hiberfileBytes() {
         File f = new File(System.getenv().getOrDefault("SystemDrive", "C:") + "\\hiberfil.sys");
         return f.exists() ? f.length() : -1;
@@ -121,9 +126,9 @@ public final class Power {
 
     // ------------------------------------------------------------ USB selective suspend
 
-    /** {plugged in, on battery}: true = USB devices may sleep; null when unknown. */
-    public static boolean[] usbSuspend() {
-        Shell.Result r = Shell.run(List.of("powercfg", "/q", "SCHEME_CURRENT", USB_SUB, USB_SUSPEND), 10);
+    /** {plugged in, on battery} of a plan: true = USB devices may sleep; null when unknown. */
+    public static boolean[] usbSuspend(String scheme) {
+        Shell.Result r = Shell.run(List.of("powercfg", "/q", scheme, USB_SUB, USB_SUSPEND), 10);
         return r == null ? null : parseIndexes(r.out());
     }
 
@@ -136,19 +141,24 @@ public final class Power {
         return new boolean[]{v.get(v.size() - 2) != 0, v.get(v.size() - 1) != 0};
     }
 
-    public static boolean setUsbSuspend(boolean allowed) {
-        String n = allowed ? "1" : "0";
-        Shell.Result a = Shell.run(List.of("powercfg", "/setacvalueindex", "SCHEME_CURRENT", USB_SUB, USB_SUSPEND, n), 10);
-        Shell.Result d = Shell.run(List.of("powercfg", "/setdcvalueindex", "SCHEME_CURRENT", USB_SUB, USB_SUSPEND, n), 10);
-        Shell.Result s = Shell.run(List.of("powercfg", "/setactive", "SCHEME_CURRENT"), 10);
-        return a != null && a.code() == 0 && d != null && d.code() == 0 && s != null && s.code() == 0;
+    /** Script lines that set it for one plan; powercfg runs them without administrator rights on most computers. */
+    public static List<String> usbSuspendCommands(String scheme, boolean pluggedIn, boolean battery) {
+        return List.of("powercfg /setacvalueindex " + scheme + " " + USB_SUB + " " + USB_SUSPEND + " " + (pluggedIn ? "1" : "0"),
+                "powercfg /setdcvalueindex " + scheme + " " + USB_SUB + " " + USB_SUSPEND + " " + (battery ? "1" : "0"),
+                "powercfg /setactive SCHEME_CURRENT");
     }
 
-    /** The same as a script line, for when powercfg needs administrator rights. */
-    public static List<String> usbSuspendCommands(boolean allowed) {
-        String n = allowed ? "1" : "0";
-        return List.of("powercfg /setacvalueindex SCHEME_CURRENT " + USB_SUB + " " + USB_SUSPEND + " " + n,
-                "powercfg /setdcvalueindex SCHEME_CURRENT " + USB_SUB + " " + USB_SUSPEND + " " + n,
-                "powercfg /setactive SCHEME_CURRENT");
+    public static boolean setUsbSuspend(String scheme, boolean pluggedIn, boolean battery) {
+        for (String line : usbSuspendCommands(scheme, pluggedIn, battery)) {
+            Shell.Result r = Shell.run(List.of(line.split(" ")), 10);
+            if (r == null || r.code() != 0) return false;
+        }
+        return true;
+    }
+
+    /** Removes a plan; Windows refuses for the active one. */
+    public static boolean delete(String guid) {
+        Shell.Result r = Shell.run(List.of("powercfg", "/delete", guid), 10);
+        return r != null && r.code() == 0;
     }
 }

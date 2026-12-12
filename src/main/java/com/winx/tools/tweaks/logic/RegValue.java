@@ -24,7 +24,12 @@ public record RegValue(Registry.Hive hive, String key, String name, Object on, O
     }
 
     public boolean admin() {
-        return hive == Registry.Hive.HKLM;
+        return admin(hive, key);
+    }
+
+    /** HKLM, and the user's own Policies key: ordinary programs may only read that one. */
+    static boolean admin(Registry.Hive hive, String key) {
+        return hive == Registry.Hive.HKLM || key.toLowerCase(java.util.Locale.ROOT).startsWith("software\\policies\\");
     }
 
     /** The value Windows acts on: the stored one, or {@link #whenMissing}. */
