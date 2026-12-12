@@ -192,7 +192,14 @@ class TransferTest {
                 s.getOutputStream().write(b);
             }
         }
-        pair();
+        // only a few strangers are heard at once: the next one may be turned away until they are gone
+        until("a real computer gets in", () -> {
+            try {
+                return pc.hub.pair(HERE, server.port());
+            } catch (IOException e) {
+                return false;
+            }
+        });
         assertNotNull(pc.hub.peer());
     }
 
