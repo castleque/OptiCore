@@ -884,3 +884,31 @@
 .list-view .clip-cell:filled { -fx-border-color: transparent transparent -winx-border transparent; }
 .list-view .clip-cell:filled:selected { -fx-background-color: -winx-bg-raised; }
 .clip-button { -fx-padding: 2 8 2 8; }
+
+/* ---------- Menus: the icon near the clock, right click in text fields ---------- */
+
+.tray-menu, .context-menu {
+    -fx-background-color: -winx-bg-panel;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-color: -winx-border-strong;
+    -fx-border-width: 1;
+    -fx-padding: 5;
+    -fx-effect: null;
+}
+.tray-item {
+    -fx-font-family: "__WINX_FONT__";
+    -fx-font-size: 13px;
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-text-fill: -winx-text-primary;
+    -fx-padding: 8 28 8 12;
+}
+.tray-item:focused { -fx-background-color: -winx-text-bright; -fx-text-fill: -winx-bg-root; }
+.tray-line { -fx-background-color: -winx-border; -fx-min-height: 1; -fx-max-height: 1; }
+.context-menu .menu-item { -fx-background-color: transparent; -fx-padding: 6 16 6 8; }
+.context-menu .menu-item .label { -fx-text-fill: -winx-text-primary; -fx-font-size: 13px; }
+.context-menu .menu-item:focused { -fx-background-color: -winx-text-bright; }
+.context-menu .menu-item:focused .label { -fx-text-fill: -winx-bg-root; }
+.context-menu .menu-item:disabled .label { -fx-text-fill: -winx-text-muted; }
+.context-menu .separator .line { -fx-border-color: -winx-border transparent transparent transparent; -fx-border-insets: 0; }

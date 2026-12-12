@@ -1,14 +1,12 @@
 package com.winx.core;
 
 import java.awt.AWTException;
-import java.awt.MenuItem;
-import java.awt.PopupMenu;
 import java.awt.SystemTray;
 import java.awt.TrayIcon;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.Set;
 import java.util.TreeSet;
-
-import static com.winx.core.L.tr;
 
 /**
  * Tools that work while the window is closed. As long as one of them is on, closing the window leaves
@@ -19,16 +17,16 @@ public final class Background {
     private static final Set<String> ACTIVE = new TreeSet<>();
     private static Runnable onChange = () -> { };
     private static Runnable onOpen = () -> { };
-    private static Runnable onExit = () -> { };
+    private static Runnable onMenu = () -> { };
     private static TrayIcon icon;
 
     private Background() {}
 
     /** Called once at the start. The actions run on the tray's thread. */
-    public static synchronized void connect(Runnable change, Runnable open, Runnable exit) {
+    public static synchronized void connect(Runnable change, Runnable open, Runnable menu) {
         onChange = change;
         onOpen = open;
-        onExit = exit;
+        onMenu = menu;
         tray();
         onChange.run();
     }
@@ -51,17 +49,15 @@ public final class Background {
                 if (icon != null) SystemTray.getSystemTray().remove(icon);
                 icon = null;
             } else if (icon == null && onOpen != null) {
-                MenuItem open = new MenuItem(tr("Открыть OptiCore"));
-                open.addActionListener(e -> onOpen.run());
-                MenuItem exit = new MenuItem(tr("Выход"));
-                exit.addActionListener(e -> onExit.run());
-                PopupMenu menu = new PopupMenu();
-                menu.add(open);
-                menu.addSeparator();
-                menu.add(exit);
-                icon = new TrayIcon(TrayNotice.image(), "OptiCore", menu);
+                icon = new TrayIcon(TrayNotice.image(), "OptiCore");
                 icon.setImageAutoSize(true);
                 icon.addActionListener(e -> onOpen.run()); // double click
+                icon.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseReleased(MouseEvent e) {
+                        if (e.getButton() == MouseEvent.BUTTON3) onMenu.run();
+                    }
+                });
                 SystemTray.getSystemTray().add(icon);
             }
         } catch (AWTException | RuntimeException | Error e) {

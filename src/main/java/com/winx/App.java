@@ -113,7 +113,8 @@ public final class App extends Application {
 
         window = new MainWindow(stage, ctx, tools);
         for (com.winx.tools.Tool t : tools.all()) if (t instanceof com.winx.tools.ResidentTool r) r.begin();
-        Background.connect(this::backgroundChanged, () -> Platform.runLater(window::activate), () -> Platform.runLater(this::exit));
+        Background.connect(this::backgroundChanged, () -> Platform.runLater(window::activate),
+                () -> Platform.runLater(() -> new com.winx.ui.TrayMenu(window::activate, this::exit).show()));
         // started by Windows: wait near the clock
         if (!(getParameters().getRaw().contains(Autostart.FLAG) && Background.active())) window.show();
         getParameters().getRaw().stream().filter(a -> a.startsWith(OPEN_FLAG)).findFirst()

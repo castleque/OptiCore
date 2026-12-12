@@ -3,10 +3,6 @@
   Something went wrong
 = [ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).
   [ ERR ] {0}: {1}\n\nDetails are in opticore0.log (Settings → Data).
-= Открыть OptiCore
-  Open OptiCore
-= Выход
-  Exit
 = Ноутбук
   Laptop
 = Планшет
@@ -3539,6 +3535,12 @@
   The language will change when you close OptiCore and open it again.
 = Язык сменится после перезапуска OptiCore. Перезапустить сейчас?
   The language changes after OptiCore restarts. Restart now?
+= Меню
+  Menu
+= Открыть OptiCore
+  Open OptiCore
+= Выход
+  Exit
 = [ НАЖМИТЕ КЛАВИШИ… ]
   [ PRESS THE KEYS… ]
 = 0 с

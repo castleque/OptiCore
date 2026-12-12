@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.3 | 13.12.2026 | Menu near the clock in the style of the program
+- The menu of the OptiCore icon near the clock now looks like the rest of the program. Arrows, Enter and Esc work in it
+- The right-click menu in text fields has the same style too
+
 ## 11.2 | 13.12.2026 | One style on the computer and the phone
 - File names in Transfer and Quick look, clipboard entries and graph labels now use the font of the program
 - The Android app looks like the program: the same font, question windows, tick and progress bar made of squares
