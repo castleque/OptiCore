@@ -241,7 +241,7 @@ final class ClipboardPane extends VBox {
             }
             Label l = new Label(text);
             l.setMinWidth(0);
-            l.getStyleClass().add(c.kind() == ClipKind.CODE ? "clip-code" : "file-name");
+            l.getStyleClass().add("file-name");
             return l;
         }
 

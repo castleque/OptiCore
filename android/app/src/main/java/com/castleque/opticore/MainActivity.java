@@ -2,7 +2,7 @@ package com.castleque.opticore;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -17,6 +17,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.text.format.Formatter;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,7 +25,6 @@ import android.widget.BaseAdapter;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -48,7 +48,7 @@ public final class MainActivity extends Activity implements Core.Screen {
     private TextView how;
     private TextView address;
     private LinearLayout computers;
-    private AlertDialog asking;
+    private Dialog asking;
     private List<String> shownComputers;
 
     @Override
@@ -155,18 +155,11 @@ public final class MainActivity extends Activity implements Core.Screen {
             return;
         }
         TextView digits = text(code, 40, R.color.text);
-        digits.setTypeface(pixel);
         digits.setGravity(Gravity.CENTER);
-        digits.setPadding(0, dp(18), 0, dp(6));
-        asking = new AlertDialog.Builder(this, R.style.Ask)
-                .setTitle(R.string.pair_title)
-                .setMessage(getString(R.string.pair_text, name))
-                .setView(digits)
-                .setPositiveButton(R.string.pair_yes, (d, w) -> answer.complete(true))
-                .setNegativeButton(R.string.no, (d, w) -> answer.complete(false))
-                .setOnDismissListener(d -> answer.complete(false)) // closed without an answer is "no"
-                .setCancelable(false)
-                .show();
+        digits.setPadding(0, dp(20), 0, dp(6));
+        asking = question(getString(R.string.pair_title), getString(R.string.pair_text, name), digits, R.string.pair_yes, () -> answer.complete(true));
+        asking.setOnDismissListener(d -> answer.complete(false)); // closed without "yes" is "no"
+        asking.setCancelable(false);
     }
 
     @Override
@@ -202,14 +195,12 @@ public final class MainActivity extends Activity implements Core.Screen {
         top.setPadding(dp(18), dp(22), dp(18), dp(10));
 
         TextView title = text("OPTICORE", 30, R.color.text);
-        title.setTypeface(pixel);
         top.addView(title);
 
         LinearLayout panel = column();
         panel.setBackground(box(R.color.panel));
         panel.setPadding(dp(16), dp(14), dp(16), dp(14));
         state = text("", 18, R.color.text);
-        state.setTypeface(Typeface.DEFAULT_BOLD);
         how = text(getString(R.string.how), 14, R.color.muted);
         how.setPadding(0, dp(8), 0, 0);
         address = text("", 14, R.color.text);
@@ -231,8 +222,10 @@ public final class MainActivity extends Activity implements Core.Screen {
 
         CheckBox stay = new CheckBox(this);
         stay.setText(R.string.stay);
-        stay.setTextSize(14);
-        stay.setTextColor(getColor(R.color.text));
+        style(stay, 14, R.color.text);
+        stay.setButtonDrawable(R.drawable.check);
+        stay.setPadding(dp(12), 0, 0, 0);
+        stay.setBackground(null);
         stay.setChecked(core.stays());
         stay.setMinHeight(dp(48));
         stay.setOnCheckedChangeListener((b, on) -> core.stays(on));
@@ -259,12 +252,7 @@ public final class MainActivity extends Activity implements Core.Screen {
             open(t);
             return;
         }
-        new AlertDialog.Builder(this, R.style.Ask)
-                .setTitle(t.name())
-                .setMessage(R.string.cancel_ask)
-                .setPositiveButton(R.string.yes, (d, w) -> core.hub.cancel(t))
-                .setNegativeButton(R.string.no, null)
-                .show();
+        question(t.name(), getString(R.string.cancel_ask), null, R.string.yes, () -> core.hub.cancel(t));
     }
 
     private void computers(List<Device> paired) {
@@ -280,11 +268,7 @@ public final class MainActivity extends Activity implements Core.Screen {
             forget.setGravity(Gravity.CENTER);
             forget.setPadding(dp(12), 0, dp(4), 0);
             forget.setMinHeight(dp(48));
-            forget.setOnClickListener(v -> new AlertDialog.Builder(this, R.style.Ask)
-                    .setMessage(getString(R.string.forget_ask, d.name()))
-                    .setPositiveButton(R.string.yes, (x, w) -> core.hub.forget(d))
-                    .setNegativeButton(R.string.no, null)
-                    .show());
+            forget.setOnClickListener(v -> question(d.name(), getString(R.string.forget_ask, d.name()), null, R.string.yes, () -> core.hub.forget(d)));
             row.addView(forget);
             computers.addView(row);
         }
@@ -329,17 +313,16 @@ public final class MainActivity extends Activity implements Core.Screen {
         final LinearLayout view = column();
         final TextView name = text("", 16, R.color.text);
         final TextView status = text("", 13, R.color.muted);
-        final ProgressBar bar = new ProgressBar(MainActivity.this, null, android.R.attr.progressBarStyleHorizontal);
+        final SquareBar bar = new SquareBar(MainActivity.this);
 
         Row() {
             view.setPadding(dp(18), dp(10), dp(18), dp(10));
             view.setMinimumHeight(dp(56));
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-            bar.setMax(1000);
             view.addView(name);
-            view.addView(bar);
-            view.addView(status);
+            add(view, bar, 8);
+            add(view, status, 6);
         }
 
         void show(Transfer t) {
@@ -350,7 +333,7 @@ public final class MainActivity extends Activity implements Core.Screen {
                 return;
             }
             name.setText((t.incoming ? "↓  " : "↑  ") + t.name());
-            if (bar.getVisibility() == View.VISIBLE) bar.setProgress((int) (t.done() * 1000 / t.size()));
+            if (bar.getVisibility() == View.VISIBLE) bar.progress((float) t.done() / t.size());
             status.setText(status(t));
         }
     }
@@ -406,9 +389,38 @@ public final class MainActivity extends Activity implements Core.Screen {
     private TextView text(String s, int sp, int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(sp);
-        t.setTextColor(getColor(color));
+        style(t, sp, color);
         return t;
+    }
+
+    /** One font for the whole app. Its em is 13 pixels: at a multiple of that every square is sharp. */
+    private void style(TextView t, int sp, int color) {
+        float wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics());
+        t.setTypeface(pixel);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13 * Math.max(1, Math.round(wanted / 13)));
+        t.getPaint().setAntiAlias(false);
+        t.setLineSpacing(dp(3), 1);
+        t.setTextColor(getColor(color));
+    }
+
+    /** A question in the style of the program: "no" only closes it. */
+    private Dialog question(String title, String text, View more, int yes, Runnable action) {
+        Dialog d = new Dialog(this, R.style.Ask);
+        LinearLayout box = column();
+        box.setBackground(box(R.color.panel));
+        box.setPadding(dp(18), dp(18), dp(18), dp(18));
+        box.addView(text(title, 17, R.color.text));
+        add(box, text(text, 14, R.color.muted), 12);
+        if (more != null) add(box, more, 0);
+        add(box, button(yes, true, v -> {
+            action.run();
+            d.dismiss();
+        }), 18);
+        add(box, button(R.string.no, false, v -> d.dismiss()), 8);
+        d.setContentView(box);
+        d.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(36), dp(420)), ViewGroup.LayoutParams.WRAP_CONTENT);
+        d.show();
+        return d;
     }
 
     private GradientDrawable box(int fill) {
@@ -421,7 +433,6 @@ public final class MainActivity extends Activity implements Core.Screen {
 
     private TextView button(int label, boolean main, View.OnClickListener action) {
         TextView b = text(getString(label), 15, main ? R.color.back : R.color.text);
-        b.setTypeface(pixel);
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(50));
         b.setBackground(box(main ? R.color.text : R.color.back));

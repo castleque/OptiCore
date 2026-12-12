@@ -34,6 +34,13 @@ python3 android/check/tap.py tap "The code is the same"
 
 for i in $(seq 200); do [ -f "$W/again" ] && break; kill -0 $PC; sleep 1; done
 picture 3-received
+adb shell cmd uimode night yes
+sleep 4
+picture 5-dark
+python3 android/check/tap.py tap "FORGET"
+sleep 2
+picture 6-question
+python3 android/check/tap.py tap "No"
 adb pull /sdcard/Download/OptiCore "$W/on-phone"
 diff -r "$W/to-phone" "$W/on-phone/to-phone"
 

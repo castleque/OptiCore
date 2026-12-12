@@ -100,7 +100,7 @@ public final class LineGraph extends Region {
         double top = 6;
         double max = niceMax(points.stream().mapToDouble(p -> p[1]).max().orElse(0));
 
-        g.setFont(Font.font("Consolas", 10));
+        g.setFont(Font.font(com.winx.ui.Theme.fontFamily(), 13));
         g.setLineWidth(1);
         for (int i = 0; i <= 4; i++) {
             double y = Math.round(bottom - (bottom - top) * i / 4) + 0.5;

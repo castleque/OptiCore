@@ -6,23 +6,22 @@
     <color name="muted">#6A6A6A</color>
     <color name="text">#101010</color>
     <color name="icon_back">#0A0A0A</color>
-    <bool name="light_bars">true</bool>
 
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/back</item>
         <item name="android:statusBarColor">@color/back</item>
         <item name="android:navigationBarColor">@color/back</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:colorAccent">@color/text</item>
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/muted</item>
+        <!-- the app has its own dark colours: some phones would invert them once more -->
+        <item name="android:forceDarkAllowed">false</item>
     </style>
 
-    <style name="Ask" parent="android:Theme.Material.Light.Dialog.Alert">
-        <item name="android:colorBackground">@color/panel</item>
-        <item name="android:colorAccent">@color/text</item>
-        <item name="android:textColorPrimary">@color/text</item>
-        <item name="android:textColorSecondary">@color/muted</item>
+    <style name="Ask" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

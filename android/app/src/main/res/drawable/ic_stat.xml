@@ -1,39 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- the asterisk of Logo.java -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M15.00,12.00L22.00,12.00"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M14.12,14.12L19.07,19.07"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M12.00,15.00L12.00,22.00"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M9.88,14.12L4.93,19.07"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M9.00,12.00L2.00,12.00"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M9.88,9.88L4.93,4.93"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M12.00,9.00L12.00,2.00"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
-    <path
-        android:pathData="M14.12,9.88L19.07,4.93"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.2" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,3h2v2h-2zM5,5h2v2h-2zM11,5h2v2h-2zM17,5h2v2h-2zM7,7h2v2h-2zM11,7h2v2h-2zM15,7h2v2h-2zM9,9h6v2h-6zM3,11h18v2h-18zM9,13h6v2h-6zM7,15h2v2h-2zM11,15h2v2h-2zM15,15h2v2h-2zM5,17h2v2h-2zM11,17h2v2h-2zM17,17h2v2h-2zM11,19h2v2h-2z" />
 </vector>

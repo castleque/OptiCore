@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.2 | 13.12.2026 | One style on the computer and the phone
+- File names in Transfer and Quick look, clipboard entries and graph labels now use the font of the program
+- The Android app looks like the program: the same font, question windows, tick and progress bar made of squares
+- The app icon on the phone is the same as on the computer
+
 ## 11.1 | 13.12.2026 | Android app updates
 - The OptiCore app for Android has a permanent signature now: next versions install over the old one. Version 11.0 has to be removed from the phone once, and the code compared again after installing the new one
 

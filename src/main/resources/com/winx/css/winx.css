@@ -830,8 +830,8 @@
 
 .preview .list-view, .preview .table-view { -fx-border-width: 0; }
 
-/* The pixel font has capital letters only: names of files are shown as they are written. */
-.file-name { -fx-font-family: "Segoe UI"; -fx-font-size: 9.75pt; }
+/* Names of files and copied texts: the font of the whole program. */
+.file-name { -fx-font-family: "__WINX_FONT__"; -fx-font-size: 13px; -fx-text-fill: -winx-text-primary; }
 
 /* Sizes in pt: the pixel font grid (Theme) changes only px, and these texts have their own fonts. */
 
@@ -880,7 +880,6 @@
 /* ---------- Clipboard history ---------- */
 
 .pair-code { -fx-font-size: 39px; -fx-text-fill: -winx-text-bright; }
-.clip-code { -fx-font-family: "Consolas"; -fx-font-size: 9.75pt; }
 .list-view .clip-cell { -fx-padding: 7 10 7 10; }
 .list-view .clip-cell:filled { -fx-border-color: transparent transparent -winx-border transparent; }
 .list-view .clip-cell:filled:selected { -fx-background-color: -winx-bg-raised; }

@@ -5,5 +5,22 @@
     <color name="line">#2E2E2E</color>
     <color name="muted">#8C8C8C</color>
     <color name="text">#F0F0F0</color>
-    <bool name="light_bars">false</bool>
+
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:statusBarColor">@color/back</item>
+        <item name="android:navigationBarColor">@color/back</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/text</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <!-- the app has its own dark colours: some phones would invert them once more -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="Ask" parent="android:Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
 </resources>
