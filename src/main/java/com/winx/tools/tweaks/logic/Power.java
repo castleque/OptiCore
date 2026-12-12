@@ -132,13 +132,18 @@ public final class Power {
         return r == null ? null : parseIndexes(r.out());
     }
 
-    /** The last two "0x00000001" values of powercfg /q: the AC and DC settings. */
     static boolean[] parseIndexes(String text) {
+        long[] v = parseValues(text);
+        return v == null ? null : new boolean[]{v[0] != 0, v[1] != 0};
+    }
+
+    /** The last two "0x00000001" values of powercfg /q: the AC and DC settings. */
+    static long[] parseValues(String text) {
         Matcher m = Pattern.compile("0x([0-9a-fA-F]{8})\\s*$", Pattern.MULTILINE).matcher(text);
         List<Long> v = new ArrayList<>();
         while (m.find()) v.add(Long.parseLong(m.group(1), 16));
         if (v.size() < 2) return null;
-        return new boolean[]{v.get(v.size() - 2) != 0, v.get(v.size() - 1) != 0};
+        return new long[]{v.get(v.size() - 2), v.get(v.size() - 1)};
     }
 
     /** Script lines that set it for one plan; powercfg runs them without administrator rights on most computers. */
@@ -149,7 +154,45 @@ public final class Power {
     }
 
     public static boolean setUsbSuspend(String scheme, boolean pluggedIn, boolean battery) {
-        for (String line : usbSuspendCommands(scheme, pluggedIn, battery)) {
+        return runAll(usbSuspendCommands(scheme, pluggedIn, battery));
+    }
+
+    // ------------------------------------------------------------ screen and sleep timeouts
+
+    /** When Windows turns the screen off or goes to sleep. */
+    public enum Timeout {
+        SCREEN("Выключать экран", "7516b95f-f776-4464-8c53-06167f40cc99", "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e"),
+        SLEEP("Переходить в сон", "238c9fa8-0aad-41ed-83f4-97be242c8f20", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da");
+
+        public final String label;
+        final String sub;
+        final String setting;
+
+        Timeout(String label, String sub, String setting) {
+            this.label = label;
+            this.sub = sub;
+            this.setting = setting;
+        }
+    }
+
+    /** Seconds without the user, {plugged in, on battery}; 0 = never; null when unknown. */
+    public static long[] timeout(String scheme, Timeout t) {
+        Shell.Result r = Shell.run(List.of("powercfg", "/q", scheme, t.sub, t.setting), 10);
+        return r == null ? null : parseValues(r.out());
+    }
+
+    static List<String> timeoutCommands(String scheme, Timeout t, long pluggedIn, long battery) {
+        return List.of("powercfg /setacvalueindex " + scheme + " " + t.sub + " " + t.setting + " " + pluggedIn,
+                "powercfg /setdcvalueindex " + scheme + " " + t.sub + " " + t.setting + " " + battery,
+                "powercfg /setactive SCHEME_CURRENT");
+    }
+
+    static boolean setTimeout(String scheme, Timeout t, long pluggedIn, long battery) {
+        return runAll(timeoutCommands(scheme, t, pluggedIn, battery));
+    }
+
+    private static boolean runAll(List<String> lines) {
+        for (String line : lines) {
             Shell.Result r = Shell.run(List.of(line.split(" ")), 10);
             if (r == null || r.code() != 0) return false;
         }

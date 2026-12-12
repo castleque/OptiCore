@@ -80,6 +80,15 @@ public final class TweakCatalog {
                 .string(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100", "400", "400")
                 .after(Effect.RELOGIN).build());
 
+        l.add(Tweak.of("clipboard-history", Section.BASIC, "Журнал буфера обмена (Win+V)",
+                        "Win+V показывает последние скопированные тексты и картинки, а не только самое последнее. Скопированные "
+                                + "пароли тоже могут там остаться; после перезагрузки журнал очищается, кроме закреплённого.")
+                .dword(HKCU, "Software\\Microsoft\\Clipboard", "EnableClipboardHistory", 1, 0, 0).build());
+        l.add(Tweak.of("bsod-no-reboot", Section.BASIC, "Не перезагружаться сразу при синем экране",
+                        "Синий экран остаётся, пока вы не выключите компьютер кнопкой: можно успеть сфотографировать код ошибки.")
+                .dword(HKLM, "SYSTEM\\CurrentControlSet\\Control\\CrashControl", "AutoReboot", 0, 1, 1)
+                .after(Effect.REBOOT).build());
+
         // ---------------------------------------------------------------- security: privacy only
         l.add(Tweak.of("telemetry-min", Section.SECURITY, "Телеметрия — только обязательная",
                         "Windows отправляет в Microsoft только обязательные сведения (уровень «Обязательные диагностические данные»).")
@@ -143,6 +152,9 @@ public final class TweakCatalog {
                         "Убирает кнопку виджетов с новостями и погодой с панели задач.")
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Dsh", "AllowNewsAndInterests", 0, null, 1)
                 .after(Effect.EXPLORER).win11().build());
+        l.add(Tweak.of("taskbar-end-task", Section.CUSTOM, "«Завершить задачу» на панели задач",
+                        "Правый клик по значку программы позволяет сразу закрыть её, даже если она зависла. Несохранённое в ней пропадёт.")
+                .dword(HKCU, ADV + "\\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 0).since(22631).build());
         l.add(Tweak.of("clock-seconds", Section.CUSTOM, "Секунды на часах",
                         "Часы на панели задач показывают секунды.")
                 .dword(HKCU, ADV, "ShowSecondsInSystemClock", 1, 0, 0).after(Effect.EXPLORER).win11().build());

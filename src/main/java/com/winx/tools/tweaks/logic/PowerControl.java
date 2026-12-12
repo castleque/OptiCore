@@ -17,6 +17,8 @@ public final class PowerControl {
         boolean setMode(Power.Mode m);
         boolean[] usb(String scheme);
         boolean setUsb(String scheme, boolean pluggedIn, boolean battery) throws InterruptedException;
+        long[] timeout(String scheme, Power.Timeout t);
+        boolean setTimeout(String scheme, Power.Timeout t, long pluggedIn, long battery) throws InterruptedException;
         boolean hibernation();
         /** 0 = done, {@link TweakEngine#DECLINED} = no administrator rights, other = failed. */
         int setHibernation(boolean on) throws InterruptedException;
@@ -26,6 +28,7 @@ public final class PowerControl {
     static final String MODE = "power.mode";
     static final String HIBERNATION = "power.hibernation";
     static final String USB = "power.usb:";
+    static final String TIMEOUT = "power.timeout:";
     static final String ADDED = "power.added:";
 
     private final Api api;
@@ -88,6 +91,24 @@ public final class PowerControl {
         return now[0] == pluggedIn && now[1] == battery;
     }
 
+    /** For the active plan, in seconds; 0 = never. */
+    public boolean setTimeout(Power.Timeout t, long pluggedIn, long battery) throws InterruptedException {
+        String scheme = active();
+        return scheme != null && setTimeout(scheme, t, pluggedIn, battery);
+    }
+
+    private boolean setTimeout(String scheme, Power.Timeout t, long pluggedIn, long battery) throws InterruptedException {
+        long[] was = api.timeout(scheme, t);
+        if (was == null) return false;
+        String key = TIMEOUT + t.name() + ":" + scheme;
+        undo.before(key, was[0] + "," + was[1]);
+        api.setTimeout(scheme, t, pluggedIn, battery);
+        long[] now = api.timeout(scheme, t);
+        if (now == null) return false;
+        undo.after(key, now[0] + "," + now[1]);
+        return now[0] == pluggedIn && now[1] == battery;
+    }
+
     /** 0 = done, {@link TweakEngine#DECLINED}, other = failed. */
     public int setHibernation(boolean on) throws InterruptedException {
         undo.before(HIBERNATION, String.valueOf(api.hibernation()));
@@ -106,6 +127,15 @@ public final class PowerControl {
             boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(e.getKey()));
             if (!exists) undo.forget(USB + e.getKey()); // the plan is gone, and its settings with it
             else if (!setUsb(e.getKey(), e.getValue().charAt(0) == '1', e.getValue().charAt(1) == '1')) failed.add("USB");
+        }
+        for (Power.Timeout t : Power.Timeout.values()) {
+            String prefix = TIMEOUT + t.name() + ":";
+            for (Map.Entry<String, String> e : undo.all(prefix).entrySet()) {
+                boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(e.getKey()));
+                String[] v = e.getValue().split(",");
+                if (!exists) undo.forget(prefix + e.getKey());
+                else if (!setTimeout(e.getKey(), t, Long.parseLong(v[0]), Long.parseLong(v[1]))) failed.add("время экрана и сна");
+            }
         }
         for (String added : undo.all(ADDED).keySet()) {
             boolean exists = api.schemes().stream().anyMatch(s -> s.guid().equals(added));
@@ -135,6 +165,10 @@ public final class PowerControl {
             @Override public boolean[] usb(String scheme) { return Power.usbSuspend(scheme); }
             @Override public boolean setUsb(String s, boolean ac, boolean dc) throws InterruptedException {
                 return Power.setUsbSuspend(s, ac, dc) || admin.run(Power.usbSuspendCommands(s, ac, dc)) == 0;
+            }
+            @Override public long[] timeout(String s, Power.Timeout t) { return Power.timeout(s, t); }
+            @Override public boolean setTimeout(String s, Power.Timeout t, long ac, long dc) throws InterruptedException {
+                return Power.setTimeout(s, t, ac, dc) || admin.run(Power.timeoutCommands(s, t, ac, dc)) == 0;
             }
             @Override public boolean hibernation() { return Power.hibernation(reg); }
             @Override public int setHibernation(boolean on) throws InterruptedException {

@@ -2,6 +2,7 @@ package com.winx.tools.tweaks;
 
 import com.winx.core.DeviceType;
 import com.winx.core.Format;
+import com.winx.tools.tweaks.logic.Battery;
 import com.winx.tools.tweaks.logic.Power;
 import com.winx.tools.tweaks.logic.PowerControl;
 import com.winx.tools.tweaks.logic.TweakEngine;
@@ -17,13 +18,16 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 /** «Электропитание»: plans, the Windows 11 power mode, hibernation and USB sleep. */
 final class PowerPane extends VBox {
 
-    private record State(List<Power.Scheme> schemes, Power.Mode mode, boolean hiber, long hiberBytes, boolean[] usb) {}
+    private record State(List<Power.Scheme> schemes, Power.Mode mode, boolean hiber, long hiberBytes, boolean[] usb,
+                         Map<Power.Timeout, long[]> timeouts, Battery battery) {}
 
     private final TweaksContext tc;
     private final PowerControl power;
@@ -33,6 +37,10 @@ final class PowerPane extends VBox {
     private final HBox modeRow = new HBox(8);
     private final VBox modeBox = new VBox(8);
     private final VBox extra = new VBox(10);
+    private final TimeoutsBox times;
+    private final VBox batteryBox = new VBox(6);
+    private final Panel timesPanel;
+    private final Panel batteryPanel = new Panel("Батарея", batteryBox);
     private final Label status = Ui.status();
     private final boolean laptop = DeviceType.detectFast().portable();
 
@@ -48,20 +56,36 @@ final class PowerPane extends VBox {
         modeBox.getChildren().addAll(modeRow, Ui.muted("То же, что «Режим питания» в Параметры → Система → Питание. "
                 + "В режиме экономии процессор заметно медленнее."));
         modeBox.managedProperty().bind(modeBox.visibleProperty());
-        getChildren().addAll(new Panel("Схема питания", planBox), new Panel("Режим питания Windows", modeBox),
+        times = new TimeoutsBox(laptop, this::setTimes);
+        timesPanel = new Panel("Экран и сон", times);
+        for (Panel p : List.of(timesPanel, batteryPanel)) {
+            p.managedProperty().bind(p.visibleProperty());
+            p.setVisible(false);
+        }
+        getChildren().addAll(new Panel("Схема питания", planBox), new Panel("Режим питания Windows", modeBox), timesPanel, batteryPanel,
                 new Panel("Гибернация и USB", extra), restore, status);
         reload();
     }
 
     void reload() {
-        tc.load(() -> new State(Power.schemes(), Power.mode(), Power.hibernation(tc.reg), Power.hiberfileBytes(),
-                Power.usbSuspend("SCHEME_CURRENT")), this::show);
+        tc.load(() -> {
+            Map<Power.Timeout, long[]> t = new EnumMap<>(Power.Timeout.class);
+            for (Power.Timeout x : Power.Timeout.values()) {
+                long[] v = Power.timeout("SCHEME_CURRENT", x);
+                if (v != null) t.put(x, v);
+            }
+            return new State(Power.schemes(), Power.mode(), Power.hibernation(tc.reg), Power.hiberfileBytes(),
+                    Power.usbSuspend("SCHEME_CURRENT"), t, laptop ? Battery.read() : null);
+        }, this::show);
     }
 
     private void show(State s) {
         if (s == null) return;
         showPlans(s.schemes());
         showMode(s.mode());
+        timesPanel.setVisible(!s.timeouts().isEmpty());
+        times.show(s.timeouts());
+        showBattery(s.battery());
         showExtra(s.hiber(), s.hiberBytes(), s.usb());
         restore.setVisible(power.canRestore());
     }
@@ -105,6 +129,27 @@ final class PowerPane extends VBox {
             });
             modeRow.getChildren().add(b);
         }
+    }
+
+    private void setTimes(Map<Power.Timeout, long[]> want) {
+        change("Экран и сон — " + TimeoutsBox.describe(want, laptop), () -> {
+            boolean ok = true;
+            for (Map.Entry<Power.Timeout, long[]> e : want.entrySet()) ok &= power.setTimeout(e.getKey(), e.getValue()[0], e.getValue()[1]);
+            return ok;
+        });
+    }
+
+    private void showBattery(Battery b) {
+        batteryPanel.setVisible(b != null);
+        batteryBox.getChildren().clear();
+        if (b == null) return;
+        Label main = new Label("Осталось " + b.percent() + "% ёмкости" + (b.capacity().isEmpty() ? "" : ": " + b.capacity())
+                + (b.cycles() > 0 ? " · циклов заряда: " + b.cycles() : ""));
+        main.getStyleClass().add("summary-total");
+        main.setWrapText(true);
+        batteryBox.getChildren().addAll(main, Ui.muted(b.worn()
+                ? "Батарея заметно износилась, ноутбук работает от неё меньше, чем новый. Время работы вернёт только замена батареи."
+                : "Батареи теряют ёмкость со временем, это нормально. О замене стоит думать, когда остаётся меньше " + Battery.WORN_PCT + "%."));
     }
 
     private void showExtra(boolean on, long bytes, boolean[] usb) {
@@ -155,7 +200,7 @@ final class PowerPane extends VBox {
 
     private void restore() {
         if (!WinxDialog.confirm(getScene().getWindow(), "Вернуть питание как было",
-                "Схема и режим питания, USB и гибернация станут такими, какими были до изменений в OptiCore. "
+                "Схема и режим питания, экран и сон, USB и гибернация станут такими, какими были до изменений в OptiCore. "
                         + "Для гибернации Windows может спросить права администратора.", "Вернуть", false)) return;
         tc.change(this, "Электропитание", (l, t) -> power.restore(), (failed, err) -> {
             boolean ok = failed != null && failed.isEmpty();

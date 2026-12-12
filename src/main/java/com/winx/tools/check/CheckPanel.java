@@ -49,7 +49,7 @@ public final class CheckPanel extends VBox {
     private final SpeedMeasure measure;
 
     private final Label headline = label("Что стоит исправить именно на этом компьютере?", "summary-total");
-    private final Label about = label("Проверяет защиту, драйверы, диски, память, питание и автозапуск. Только смотрит, "
+    private final Label about = label("Проверяет защиту, драйверы, диски, память, питание, батарею и автозапуск. Только смотрит, "
             + "ничего не меняет. Займёт несколько секунд.", "muted", "small");
     private final Button run = button("ПРОВЕРИТЬ КОМПЬЮТЕР", this::check);
     private final VBox findings = new VBox(12);

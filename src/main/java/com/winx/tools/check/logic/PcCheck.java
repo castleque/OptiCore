@@ -7,6 +7,7 @@ import com.winx.tools.benchmark.logic.HardwareReport;
 import com.winx.tools.benchmark.logic.PowerInfo;
 import com.winx.tools.benchmark.logic.UpgradeAdvisor;
 import com.winx.tools.cleaner.logic.DiskSpace;
+import com.winx.tools.tweaks.logic.Battery;
 import com.winx.tools.tweaks.logic.Devices;
 import com.winx.tools.tweaks.logic.Registry;
 import com.winx.tools.tweaks.logic.SecurityStatus;
@@ -80,7 +81,7 @@ public final class PcCheck {
     /** Everything the rules look at; null = could not be read. */
     public record Facts(List<SecurityStatus.Check> security, List<Devices.Problem> devices, HardwareReport hardware,
                         PowerInfo power, BenchResult lastBench, List<Startup.Entry> startup, DiskSpace disk,
-                        Integer uptimeDays, Boolean updateWaitsForRestart) {}
+                        Integer uptimeDays, Boolean updateWaitsForRestart, Battery battery) {}
 
     /** Programs starting with Windows from which it is worth a look. */
     static final int MANY_STARTUP = 6;
@@ -101,7 +102,7 @@ public final class PcCheck {
         return new Facts(security.join(), devices.join(), hardware.join(), power.join(), lastBench,
                 orNull(() -> Startup.list(reg)), orNull(DiskSpace::system),
                 orNull(() -> (int) (Kernel32.INSTANCE.GetTickCount64() / 86_400_000L)),
-                orNull(() -> reg.keyExists(Registry.Hive.HKLM, REBOOT_KEY)));
+                orNull(() -> reg.keyExists(Registry.Hive.HKLM, REBOOT_KEY)), orNull(Battery::read));
     }
 
     private static <T> CompletableFuture<T> async(Supplier<T> s) {
@@ -131,6 +132,7 @@ public final class PcCheck {
         disk(f, out, fine);
         devices(f, out, fine);
         power(f, out, fine);
+        battery(f, out, fine);
         startup(f, out, fine);
         if (Boolean.TRUE.equals(f.updateWaitsForRestart())) {
             out.add(new Finding(Level.ADVICE, "Обновление Windows ждёт перезагрузки",
@@ -228,6 +230,21 @@ public final class PcCheck {
                     + ". Процессор может работать медленнее, чем умеет. "
                     + (laptop ? "От батареи это нормально, а от розетки лучше сбалансированный режим."
                     : "Для настольного ПК лучше сбалансированный режим."), Action.tool("ИЗМЕНИТЬ", "tweaks-power")));
+        }
+    }
+
+    private static void battery(Facts f, List<Finding> out, List<String> fine) {
+        if (f.hardware() == null || !f.hardware().laptop()) return; // a desktop may have a UPS, not ours to judge
+        Battery b = f.battery();
+        if (b == null) {
+            out.add(new Finding(Level.UNKNOWN, "Износ батареи", "Ноутбук не сообщает Windows ёмкость батареи.", null));
+        } else if (b.worn()) {
+            out.add(new Finding(Level.ADVICE, "Батарея износилась: осталось " + b.percent() + "% ёмкости",
+                    (b.capacity().isEmpty() ? "" : sentence(b.capacity()) + " ") + "От батареи ноутбук работает меньше, чем новый; "
+                            + "время работы вернёт только её замена. Если корпус вздулся, не заряжайте ноутбук и отнесите его в сервис.",
+                    Action.tool("ПОДРОБНЕЕ", "tweaks-power")));
+        } else {
+            fine.add("Батарея (" + b.percent() + "% ёмкости)");
         }
     }
 

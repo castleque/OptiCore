@@ -85,6 +85,12 @@ public record Tweak(String id, Section section, String title, String about, List
             return this;
         }
 
+        /** Needs this Windows build or later. */
+        public Builder since(int build) {
+            minBuild = build;
+            return this;
+        }
+
         public Tweak build() {
             return new Tweak(id, section, title, about, List.copyOf(values), Set.copyOf(effects), minBuild);
         }

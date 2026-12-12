@@ -2,6 +2,7 @@ package com.winx.ui;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -45,34 +46,41 @@ public final class Sidebar extends VBox {
         brand.getStyleClass().add("sidebar-brand");
         getChildren().add(brand);
 
+        VBox items = new VBox();
         boolean inSection = false;
         for (Entry e : main) {
             if (e.id() == null) {
                 Label caption = new Label(e.title());
                 caption.getStyleClass().add("sidebar-section");
                 caption.setMaxWidth(Double.MAX_VALUE);
-                getChildren().add(caption);
+                items.getChildren().add(caption);
                 inSection = true;
             } else {
                 ToggleButton b = button(e);
                 if (inSection) b.getStyleClass().add("sidebar-subitem");
-                getChildren().add(b);
+                items.getChildren().add(b);
             }
         }
 
         Region sep = new Region();
         sep.getStyleClass().add("sidebar-separator");
         VBox.setMargin(sep, new javafx.geometry.Insets(10, 16, 10, 16));
-        getChildren().add(sep);
+        items.getChildren().add(sep);
 
-        secondary.forEach(e -> getChildren().add(button(e)));
+        secondary.forEach(e -> items.getChildren().add(button(e)));
 
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
+        // in a low window the list scrolls instead of losing its last entries
+        ScrollPane scroll = new ScrollPane(items);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setFocusTraversable(false);
+        scroll.setMinHeight(0);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
         long count = main.stream().filter(e -> e.id() != null).count();
         Label hint = new Label("CTRL+1.." + Math.min(count, 5) + "  ·  ESC");
         hint.getStyleClass().add("sidebar-hint");
-        getChildren().addAll(spacer, hint);
+        VBox.setMargin(hint, new javafx.geometry.Insets(8, 0, 0, 0));
+        getChildren().addAll(scroll, hint);
 
         group.selectedToggleProperty().addListener((obs, old, now) -> {
             if (now == null) {

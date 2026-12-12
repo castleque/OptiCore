@@ -84,10 +84,18 @@ public final class AdminScript implements TweakEngine.AdminRunner {
         }
     }
 
+    private static final String TO_FILE_END = "\" 2>&1";
+
+    /** A command line whose output goes to a file instead of nowhere. */
+    static String toFile(String command, Path file) {
+        return command + " >\"" + file + TO_FILE_END;
+    }
+
     static List<String> lines(List<String> commandLines) {
         List<String> lines = new ArrayList<>(List.of("@echo off", "chcp 65001 >nul"));
         for (String l : commandLines) {
-            lines.add(l.replace("%", "%%") + " >nul 2>&1"); // a name with % must not turn into a variable
+            // a name with % must not turn into a variable
+            lines.add(l.replace("%", "%%") + (l.endsWith(TO_FILE_END) ? "" : " >nul 2>&1"));
             lines.add(">>\"%~dpn0.out\" echo %errorlevel%");
         }
         lines.add("exit /b 0");

@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
- * One section of Windows optimization (Базовое, Безопасность, … Устаревшее) as its own sidebar entry
+ * One section of Windows optimization (Базовое, Безопасность, … Обслуживание) as its own sidebar entry
  * under «ОПТИМИЗАЦИЯ». All of them share one {@link TweaksContext}, made when the first one opens.
  * Only «Базовое» has an Overview card, which stands for all of them.
  */
@@ -31,7 +31,7 @@ public final class TweaksTool implements Tool {
         this.shared = shared;
     }
 
-    /** The 11 sections in sidebar order. */
+    /** The 12 sections in sidebar order. */
     public static List<Tool> all(AppContext ctx) {
         TweaksContext[] one = new TweaksContext[1];
         Supplier<TweaksContext> shared = () -> {
@@ -65,7 +65,7 @@ public final class TweaksTool implements Tool {
     public OverviewCard overviewCard() {
         TweakBackup b = new TweakBackup(ctx.paths().dataDir().resolve("tweaks-backup.json"));
         long n = TweakCatalog.all().stream().filter(t -> b.has(t.id())).count();
-        return new OverviewCard(List.of("11 разделов: игры, приватность, питание, автозапуск…",
+        return new OverviewCard(List.of("12 разделов: игры, приватность, питание, автозапуск…",
                 n == 0 ? "OptiCore пока ничего не менял" : "Изменено OptiCore: " + n + " — можно вернуть"), "ОТКРЫТЬ");
     }
 }

@@ -53,6 +53,7 @@ final class SectionView extends VBox {
             case AUDIO -> box.getChildren().add(InfoPanes.audio(tc));
             case TASKS -> box.getChildren().add(new TasksPane(tc));
             case LEGACY -> box.getChildren().add(new LegacyPane(tc));
+            case MAINTENANCE -> box.getChildren().add(new MaintenancePane(tc));
             default -> { }
         }
         if (!tweaks.empty()) box.getChildren().add(tweaks);

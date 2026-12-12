@@ -155,6 +155,10 @@ class UndoTest {
         @Override public boolean setMode(Power.Mode m) { mode = m; return true; }
         @Override public boolean[] usb(String s) { return usb.clone(); }
         @Override public boolean setUsb(String s, boolean ac, boolean dc) { usb = new boolean[]{ac, dc}; return true; }
+        final Map<Power.Timeout, long[]> timeouts = new java.util.EnumMap<>(Map.of(Power.Timeout.SCREEN, new long[]{600, 300},
+                Power.Timeout.SLEEP, new long[]{0, 900}));
+        @Override public long[] timeout(String s, Power.Timeout t) { return timeouts.get(t).clone(); }
+        @Override public boolean setTimeout(String s, Power.Timeout t, long ac, long dc) { timeouts.put(t, new long[]{ac, dc}); return true; }
         @Override public boolean hibernation() { return hiber; }
         @Override public int setHibernation(boolean on) { if (declineAdmin) return TweakEngine.DECLINED; hiber = on; return 0; }
     }
@@ -165,6 +169,8 @@ class UndoTest {
         PowerControl p = new PowerControl(f, undo());
         assertFalse(p.canRestore());
         assertTrue(p.setUsb(false));
+        assertTrue(p.setTimeout(Power.Timeout.SCREEN, 1200, 60));
+        assertTrue(p.setTimeout(Power.Timeout.SLEEP, 0, 0));
         assertTrue(p.addUltimate());
         assertTrue(p.activate("ult"));
         assertTrue(p.setMode(Power.Mode.PERFORMANCE));
@@ -176,6 +182,8 @@ class UndoTest {
         assertEquals(List.of("bal", "high"), f.plans);
         assertEquals(Power.Mode.EFFICIENCY, f.mode);
         assertArrayEquals(new boolean[]{true, false}, f.usb);
+        assertArrayEquals(new long[]{600, 300}, f.timeouts.get(Power.Timeout.SCREEN));
+        assertArrayEquals(new long[]{0, 900}, f.timeouts.get(Power.Timeout.SLEEP));
         assertTrue(f.hiber);
         assertTrue(undo().all("power.").isEmpty());
     }

@@ -6,6 +6,7 @@ import com.winx.tools.benchmark.logic.BenchTest;
 import com.winx.tools.benchmark.logic.HardwareReport;
 import com.winx.tools.benchmark.logic.PowerInfo;
 import com.winx.tools.cleaner.logic.DiskSpace;
+import com.winx.tools.tweaks.logic.Battery;
 import com.winx.tools.tweaks.logic.Devices;
 import com.winx.tools.tweaks.logic.Registry;
 import com.winx.tools.tweaks.logic.SecurityStatus;
@@ -43,7 +44,8 @@ class PcCheckTest {
 
     private static PcCheck.Facts facts(List<SecurityStatus.Check> sec, List<Devices.Problem> dev, HardwareReport hw, PowerInfo p,
                                        int startup, DiskSpace disk, int uptime, boolean reboot) {
-        return new PcCheck.Facts(sec, dev, hw, p, null, startup(startup), disk, uptime, reboot);
+        return new PcCheck.Facts(sec, dev, hw, p, null, startup(startup), disk, uptime, reboot,
+                new Battery(80000, 63000, true, 0));
     }
 
     private static final DiskSpace ROOMY = new DiskSpace("C:", 500 * GB, 1000 * GB);
@@ -54,7 +56,7 @@ class PcCheckTest {
         assertEquals(List.of(), r.findings());
         assertEquals("Всё в порядке — исправлять нечего.", r.headline());
         assertTrue(r.fine().containsAll(List.of("Брандмауэр", "Память", "Состояние дисков", "Свободное место",
-                "Устройства и драйверы", "Режим питания", "Автозапуск (5)")), r.fine().toString());
+                "Устройства и драйверы", "Режим питания", "Батарея (79% ёмкости)", "Автозапуск (5)")), r.fine().toString());
     }
 
     @Test
@@ -79,7 +81,7 @@ class PcCheckTest {
 
     @Test
     void whatWindowsDidNotAnswerIsUnknownNotFine() {
-        PcCheck.Report r = PcCheck.evaluate(new PcCheck.Facts(null, null, null, null, null, null, null, null, null));
+        PcCheck.Report r = PcCheck.evaluate(new PcCheck.Facts(null, null, null, null, null, null, null, null, null, null));
         assertEquals(6, r.count(PcCheck.Level.UNKNOWN));
         assertEquals(List.of(), r.fine());
         assertEquals("В том, что удалось проверить, проблем нет. Проверить не удалось: 6.", r.headline());
@@ -96,6 +98,20 @@ class PcCheckTest {
     void pendingRestartReplacesTheUptimeAdvice() {
         PcCheck.Report r = PcCheck.evaluate(facts(SAFE, List.of(), hardware(2, "SSD", 50, DeviceType.DESKTOP), BALANCED, 0, ROOMY, 30, true));
         assertEquals(List.of("Обновление Windows ждёт перезагрузки"), r.findings().stream().map(PcCheck.Finding::title).toList());
+    }
+
+    private static PcCheck.Report battery(DeviceType type, Battery b) {
+        return PcCheck.evaluate(new PcCheck.Facts(SAFE, List.of(), hardware(2, "SSD", 50, type), BALANCED, null, startup(0), ROOMY, 0, false, b));
+    }
+
+    @Test
+    void wornBatteryIsAdviceForLaptopsOnly() {
+        PcCheck.Finding f = battery(DeviceType.LAPTOP, new Battery(80000, 40000, true, 300)).findings().get(0);
+        assertEquals("Батарея износилась: осталось 50% ёмкости", f.title());
+        assertTrue(f.text().startsWith("Новая держала 80 Wh, сейчас 40 Wh. "), f.text());
+        assertEquals(PcCheck.Level.ADVICE, f.level());
+        assertEquals(1, battery(DeviceType.LAPTOP, null).count(PcCheck.Level.UNKNOWN));
+        assertEquals(List.of(), battery(DeviceType.DESKTOP, null).findings());
     }
 
     @Test
