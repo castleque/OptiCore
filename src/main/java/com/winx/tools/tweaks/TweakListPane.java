@@ -51,7 +51,7 @@ final class TweakListPane extends VBox {
     }
 
     void refresh() {
-        list.setItems(tweaks, t -> tc.engine.state(t) == Tweak.State.ON, Tweak::title, this::details);
+        list.setItems(tweaks, t -> tc.engine.state(t) == Tweak.State.ON, Tweak::title, this::details, Tweak::group);
         revertAll.setVisible(tweaks.stream().anyMatch(tc.engine::canRevert));
         revertAll.setManaged(revertAll.isVisible());
     }

@@ -44,50 +44,48 @@ public final class TweakCatalog {
         // ---------------------------------------------------------------- basic
         l.add(Tweak.of("game-mode", Section.BASIC, "Игровой режим",
                         "Windows отдаёт игре приоритет и не ставит обновления, пока вы играете.")
-                .dword(HKCU, "Software\\Microsoft\\GameBar", "AutoGameModeEnabled", 1, 0, 1).build());
+                .dword(HKCU, "Software\\Microsoft\\GameBar", "AutoGameModeEnabled", 1, 0, 1).group("Игры").build());
         l.add(Tweak.of("game-dvr-off", Section.BASIC, "Без фоновой записи игр",
                         "Xbox Game Bar перестаёт всё время записывать последние минуты игры — это отнимает несколько FPS. "
                                 + "Снимки экрана Win+Alt+PrtScn продолжат работать.")
                 .dword(HKCU, "System\\GameConfigStore", "GameDVR_Enabled", 0, 1, 1)
-                .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "AppCaptureEnabled", 0, 1, 1).build());
+                .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "AppCaptureEnabled", 0, 1, 1).group("Игры").build());
         l.add(Tweak.of("hags", Section.BASIC, "Аппаратное планирование GPU",
                         "Видеокарта сама распределяет свою память — чуть меньше задержка в играх. Нужна видеокарта "
                                 + "не старше NVIDIA GTX 10xx или AMD RX 5000 и свежий драйвер.")
                 .dword(HKLM, "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "HwSchMode", 2, 1, 1)
-                .after(Effect.REBOOT).build());
+                .after(Effect.REBOOT).group("Игры").build());
         l.add(Tweak.of("mouse-accel-off", Section.BASIC, "Без ускорения мыши",
                         "Выключает «Повышенную точность указателя»: курсор двигается ровно на столько, на сколько мышь. "
                                 + "Привычнее в играх-шутерах.")
                 .string(HKCU, "Control Panel\\Mouse", "MouseSpeed", "0", "1", "1")
                 .string(HKCU, "Control Panel\\Mouse", "MouseThreshold1", "0", "6", "6")
                 .string(HKCU, "Control Panel\\Mouse", "MouseThreshold2", "0", "10", "10")
-                .after(Effect.RELOGIN).build());
+                .after(Effect.RELOGIN).group("Мышь и клавиатура").build());
         l.add(Tweak.of("sticky-keys-off", Section.BASIC, "Не предлагать залипание клавиш",
                         "Окно «Залипание клавиш» больше не выскакивает от пяти нажатий Shift посреди игры. "
                                 + "То же для фильтрации и озвучивания переключения клавиш.")
                 .string(HKCU, "Control Panel\\Accessibility\\StickyKeys", "Flags", "506", "510", "510")
                 .string(HKCU, "Control Panel\\Accessibility\\Keyboard Response", "Flags", "122", "126", "126")
                 .string(HKCU, "Control Panel\\Accessibility\\ToggleKeys", "Flags", "58", "62", "62")
-                .after(Effect.RELOGIN).build());
+                .after(Effect.RELOGIN).group("Мышь и клавиатура").build());
         l.add(Tweak.of("show-ext", Section.BASIC, "Показывать расширения файлов",
                         "Видно «фото.jpg.exe», а не «фото.jpg» — так проще заметить подозрительный файл.")
-                .dword(HKCU, ADV, "HideFileExt", 0, 1, 1).after(Effect.EXPLORER).build());
+                .dword(HKCU, ADV, "HideFileExt", 0, 1, 1).after(Effect.EXPLORER).group("Проводник и файлы").build());
         l.add(Tweak.of("show-hidden", Section.BASIC, "Показывать скрытые файлы",
                         "Проводник показывает скрытые папки, например AppData. Системные файлы остаются скрытыми.")
-                .dword(HKCU, ADV, "Hidden", 1, 2, 2).after(Effect.EXPLORER).build());
-        l.add(Tweak.of("menu-delay", Section.BASIC, "Быстрее открывать меню",
-                        "Вложенные меню открываются через 0,1 с вместо 0,4 с.")
+                .dword(HKCU, ADV, "Hidden", 1, 2, 2).after(Effect.EXPLORER).group("Проводник и файлы").build());
+        l.add(Tweak.of("explorer-this-pc", Section.BASIC, "Проводник открывается на «Этот компьютер»",
+                        "Сразу видно диски, а не «Главная» с недавними файлами.")
+                .dword(HKCU, ADV, "LaunchTo", 1, 2, 2).group("Проводник и файлы").build());
+        l.add(Tweak.of("menu-delay", Section.BASIC, "Быстрее открывать контекстное меню",
+                        "Меню по правому клику: вложенные списки, например «Создать», раскрываются через 0,1 с вместо 0,4 с.")
                 .string(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100", "400", "400")
-                .after(Effect.RELOGIN).build());
-
+                .after(Effect.RELOGIN).group("Меню и буфер обмена").build());
         l.add(Tweak.of("clipboard-history", Section.BASIC, "Журнал буфера обмена (Win+V)",
                         "Win+V показывает последние скопированные тексты и картинки, а не только самое последнее. Скопированные "
                                 + "пароли тоже могут там остаться; после перезагрузки журнал очищается, кроме закреплённого.")
-                .dword(HKCU, "Software\\Microsoft\\Clipboard", "EnableClipboardHistory", 1, 0, 0).build());
-        l.add(Tweak.of("bsod-no-reboot", Section.BASIC, "Не перезагружаться сразу при синем экране",
-                        "Синий экран остаётся, пока вы не выключите компьютер кнопкой: можно успеть сфотографировать код ошибки.")
-                .dword(HKLM, "SYSTEM\\CurrentControlSet\\Control\\CrashControl", "AutoReboot", 0, 1, 1)
-                .after(Effect.REBOOT).build());
+                .dword(HKCU, "Software\\Microsoft\\Clipboard", "EnableClipboardHistory", 1, 0, 0).group("Меню и буфер обмена").build());
 
         // ---------------------------------------------------------------- security: privacy only
         l.add(Tweak.of("telemetry-min", Section.SECURITY, "Телеметрия — только обязательная",
@@ -163,9 +161,6 @@ public final class TweakCatalog {
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
                         "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0, 1, 1)
                 .after(Effect.EXPLORER).build());
-        l.add(Tweak.of("explorer-this-pc", Section.CUSTOM, "Проводник открывается на «Этот компьютер»",
-                        "Сразу видно диски, а не «Главная» с недавними файлами.")
-                .dword(HKCU, ADV, "LaunchTo", 1, 2, 2).build());
 
         // ---------------------------------------------------------------- NVIDIA
         l.add(Tweak.of("nvidia-telemetry-off", Section.NVIDIA, "Не отправлять NVIDIA данные об использовании",

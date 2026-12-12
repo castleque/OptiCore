@@ -9,9 +9,10 @@ import java.util.Set;
  * (e.g. "показывать расширения файлов"), "off" the way it was.
  *
  * @param minBuild Windows build it needs (22000 = Windows 11), 0 = any
+ * @param group    caption it stands under in its section; null = none
  */
 public record Tweak(String id, Section section, String title, String about, List<RegValue> values,
-                    Set<Effect> effects, int minBuild) {
+                    Set<Effect> effects, int minBuild, String group) {
 
     /** What it takes for the change to show. */
     public enum Effect {
@@ -52,6 +53,7 @@ public record Tweak(String id, Section section, String title, String about, List
         private final List<RegValue> values = new java.util.ArrayList<>();
         private final Set<Effect> effects = EnumSet.noneOf(Effect.class);
         private int minBuild;
+        private String group;
 
         Builder(String id, Section section, String title, String about) {
             this.id = id;
@@ -91,8 +93,13 @@ public record Tweak(String id, Section section, String title, String about, List
             return this;
         }
 
+        public Builder group(String caption) {
+            group = caption;
+            return this;
+        }
+
         public Tweak build() {
-            return new Tweak(id, section, title, about, List.copyOf(values), Set.copyOf(effects), minBuild);
+            return new Tweak(id, section, title, about, List.copyOf(values), Set.copyOf(effects), minBuild, group);
         }
     }
 }

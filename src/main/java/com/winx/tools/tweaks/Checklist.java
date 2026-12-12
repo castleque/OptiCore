@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -48,9 +49,23 @@ final class Checklist<T> extends VBox {
      * @param body builds what stands right of the tick (title, badges, about)
      */
     void setItems(List<T> items, Function<T, Boolean> now, Function<T, String> title, Function<T, Node> body) {
+        setItems(items, now, title, body, x -> null);
+    }
+
+    /** @param group caption above the first row of each run with the same one; null = no caption */
+    void setItems(List<T> items, Function<T, Boolean> now, Function<T, String> title, Function<T, Node> body, Function<T, String> group) {
         rows.clear();
         list.getChildren().clear();
+        String last = null;
         for (T item : items) {
+            String g = group.apply(item);
+            if (g != null && !g.equals(last)) {
+                Label caption = new Label(g);
+                caption.getStyleClass().add("panel-title");
+                if (!rows.isEmpty()) VBox.setMargin(caption, new javafx.geometry.Insets(12, 0, 0, 0));
+                list.getChildren().add(caption);
+            }
+            last = g;
             boolean on = now.apply(item);
             CheckBox box = new CheckBox(title.apply(item));
             box.setSelected(on);

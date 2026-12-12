@@ -108,6 +108,18 @@ class UndoTest {
         assertFalse(e.canRevert(t));
     }
 
+    /** A caption is drawn when the group changes, so a split group would be named twice. */
+    @Test
+    void basicSettingsStandInNamedGroups() {
+        List<String> runs = new ArrayList<>();
+        for (Tweak t : TweakCatalog.of(Section.BASIC)) {
+            assertNotNull(t.group(), t.id());
+            if (runs.isEmpty() || !runs.get(runs.size() - 1).equals(t.group())) runs.add(t.group());
+        }
+        assertEquals(List.of("Игры", "Мышь и клавиатура", "Проводник и файлы", "Меню и буфер обмена"), runs);
+        assertEquals("Проводник и файлы", TweakCatalog.find("explorer-this-pc").orElseThrow().group());
+    }
+
     @Test
     void userPolicyKeysNeedAdministratorRights() {
         assertTrue(TweakCatalog.find("bing-off").orElseThrow().admin());
