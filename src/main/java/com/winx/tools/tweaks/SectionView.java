@@ -57,6 +57,7 @@ final class SectionView extends VBox {
             default -> { }
         }
         if (!tweaks.empty()) box.getChildren().add(tweaks);
+        if (s == Section.CUSTOM) box.getChildren().add(new BootPane(tc));
         return box;
     }
 

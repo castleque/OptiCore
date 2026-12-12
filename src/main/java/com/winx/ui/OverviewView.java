@@ -5,7 +5,6 @@ import com.winx.core.Format;
 import com.winx.core.SystemInfo;
 import com.winx.tools.OverviewCard;
 import com.winx.tools.Tool;
-import com.winx.tools.check.CheckPanel;
 import com.winx.ui.components.Panel;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -35,7 +34,6 @@ public final class OverviewView extends ScrollPane {
     private final VBox systemLines = new VBox(3);
     private final Label lowSpaceText = new Label();
     private final HBox lowSpace;
-    private final CheckPanel check;
 
     public OverviewView(AppContext ctx, List<Tool> tools, Consumer<String> openTool) {
         this.tools = tools;
@@ -64,9 +62,7 @@ public final class OverviewView extends ScrollPane {
         GridPane info = twoColumns();
         info.add(system, 0, 0);
         info.add(news, 1, 0);
-        check = new CheckPanel(ctx, openTool);
-        VBox top = new VBox(18, logo, check, info);
-
+        VBox top = new VBox(18, logo, info);
 
         Button free = new Button("[ ОСВОБОДИТЬ МЕСТО ]");
         free.getStyleClass().add("primary");
@@ -111,11 +107,6 @@ public final class OverviewView extends ScrollPane {
             }
             sections.getChildren().add(new VBox(12, title, grid));
         }
-    }
-
-    /** Opened again from the sidebar or a key. */
-    public void shown() {
-        check.shown();
     }
 
     private Panel card(Tool tool, int index) {

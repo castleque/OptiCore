@@ -13,6 +13,13 @@ public final class Settings {
     public Cleaner cleaner = new Cleaner();
     public Network network = new Network();
     public Benchmark benchmark = new Benchmark();
+    public Boot boot = new Boot();
+
+    /** Last known state of the boot screen: only an administrator may read it. Null = never seen. */
+    public static final class Boot {
+        public Boolean logoOff;
+        public Boolean animationOff;
+    }
 
     /** Benchmark screen: last choices of the test and the stress load. */
     public static final class Benchmark {
@@ -162,6 +169,7 @@ public final class Settings {
         if (cleaner == null) cleaner = new Cleaner();
         if (network == null) network = new Network();
         if (benchmark == null) benchmark = new Benchmark();
+        if (boot == null) boot = new Boot();
         benchmark.fileMb = java.util.List.of(256, 1024, 4096).contains(benchmark.fileMb) ? benchmark.fileMb : 1024;
         benchmark.repeats = java.util.List.of(1, 3, 5).contains(benchmark.repeats) ? benchmark.repeats : 3;
         benchmark.threads = clamp(benchmark.threads, 0, 1024);

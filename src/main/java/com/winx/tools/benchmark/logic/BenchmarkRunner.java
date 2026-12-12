@@ -109,7 +109,7 @@ public final class BenchmarkRunner {
         double load = FreqWatch.backgroundLoad(1000);
         advance(1);
         if (load >= BUSY_PCT) {
-            String w = BUSY_WARNING + " на " + Math.round(load) + "% — другие программы занижают результат. "
+            String w = "Перед тестом процессор уже был занят на " + Math.round(load) + "% — другие программы занижают результат. "
                     + "Закройте их и повторите.";
             warnings.add(w);
             l.log(Level.WARN, w);
@@ -180,9 +180,6 @@ public final class BenchmarkRunner {
         return new BenchResult(Instant.now().toString(), o.mode(), cpuName, o.threads(), o.diskRoot(),
                 o.fileBytes() / DiskBench.MB, o.repeats(), results, blocks, totalScore, skipped, List.copyOf(warnings));
     }
-
-    /** Start of the warning about other programs. */
-    public static final String BUSY_WARNING = "Перед тестом процессор уже был занят";
 
     /** CPU load before the test above which other programs are said to be busy. */
     static final double BUSY_PCT = 20;

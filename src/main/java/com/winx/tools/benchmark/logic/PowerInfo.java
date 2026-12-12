@@ -148,16 +148,6 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
         boolean GetSystemPowerStatus(PowerStatus status);
     }
 
-    /** Running from the battery right now; false for a PC without one or when unknown. */
-    public static boolean onBattery() {
-        try {
-            PowerStatus s = new PowerStatus();
-            return Native.load("kernel32", Kernel32Ext.class).GetSystemPowerStatus(s) && s.acLineStatus == 0;
-        } catch (UnsatisfiedLinkError | RuntimeException e) {
-            return false;
-        }
-    }
-
     private static boolean readBatterySaver() {
         try {
             PowerStatus s = new PowerStatus();

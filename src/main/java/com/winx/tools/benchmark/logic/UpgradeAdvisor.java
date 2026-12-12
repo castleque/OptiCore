@@ -24,10 +24,6 @@ public final class UpgradeAdvisor {
 
     public record Advice(Level level, String title, String text) {}
 
-    /** Titles «Проверка ПК» handles in its own way. */
-    public static final String LOW_SPACE = "На системном диске мало места";
-    public static final String SLOW_RAM = "Память работает медленнее, чем умеет";
-
     private static final long GB = 1024L * 1024 * 1024;
 
     private UpgradeAdvisor() {}
@@ -92,7 +88,7 @@ public final class UpgradeAdvisor {
             HardwareReport.Module slow = m.stream().filter(x -> x.configuredMhz() > 0 && x.speedMhz() > 0
                     && x.configuredMhz() < x.speedMhz() * 0.95).findFirst().orElse(null);
             if (slow != null) {
-                out.add(new Advice(Level.TIP, SLOW_RAM,
+                out.add(new Advice(Level.TIP, "Память работает медленнее, чем умеет",
                         "Сейчас " + slow.configuredMhz() + " MHz, а планка рассчитана на " + slow.speedMhz() + " MHz. "
                                 + (hw.laptop() ? "В ноутбуке частоту обычно задаёт производитель и поменять её нельзя."
                                 : "Включите профиль XMP или EXPO в BIOS материнской платы.")));
@@ -126,7 +122,7 @@ public final class UpgradeAdvisor {
             }
         }
         if (hw.systemDiskFreePct() >= 0 && hw.systemDiskFreePct() < 10) {
-            out.add(new Advice(Level.IMPORTANT, LOW_SPACE,
+            out.add(new Advice(Level.IMPORTANT, "На системном диске мало места",
                     "Свободно " + String.format(Locale.ROOT, "%.0f", hw.systemDiskFreePct()) + "%. Windows тормозит, когда места меньше 10%: "
                             + "освободите место во вкладке «Очистка»."));
         }

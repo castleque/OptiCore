@@ -117,9 +117,20 @@ public final class TweakEngine {
 
     private boolean isAsSaved(Tweak t) {
         for (TweakBackup.Saved s : backup.get(t.id())) {
-            if (!RegValue.same(reg.get(Registry.Hive.valueOf(s.hive()), s.key(), s.name()), s.decoded())) return false;
+            Object now = reg.get(Registry.Hive.valueOf(s.hive()), s.key(), s.name());
+            RegValue v = find(t, s);
+            Object was = v != null && v.on() instanceof RegValue.Bit b && s.decoded() instanceof byte[] x ? RegValue.Bit.like(b, x) : s.decoded();
+            if (!RegValue.same(now, was)) return false;
         }
         return true;
+    }
+
+    private static RegValue find(Tweak t, TweakBackup.Saved s) {
+        return t.values().stream().filter(x -> x.key().equals(s.key()) && x.name().equals(s.name())).findFirst().orElse(null);
+    }
+
+    private Object stored(RegValue v) {
+        return reg.get(v.hive(), v.key(), v.name());
     }
 
     /** The current values, as they will be put back later. */
@@ -134,7 +145,7 @@ public final class TweakEngine {
 
     List<Op> onOps(Tweak t) {
         List<Op> ops = new ArrayList<>();
-        for (RegValue v : t.values()) ops.add(Op.set(v.hive(), v.key(), v.name(), v.on()));
+        for (RegValue v : t.values()) ops.add(Op.set(v.hive(), v.key(), v.name(), RegValue.toWrite(v.on(), stored(v))));
         return ops;
     }
 
@@ -144,11 +155,12 @@ public final class TweakEngine {
         if (!saved.isEmpty()) {
             for (TweakBackup.Saved s : saved) {
                 Registry.Hive h = Registry.Hive.valueOf(s.hive());
-                RegValue v = t.values().stream().filter(x -> x.key().equals(s.key()) && x.name().equals(s.name()))
-                        .findFirst().orElse(null);
+                RegValue v = find(t, s);
                 if (s.decoded() == null) {
                     ops.add(Op.delete(h, s.key(), s.name()));
                     if (v != null && v.ownKey() != null && !s.keyExisted()) addKeyDeletes(ops, v);
+                } else if (v != null && v.on() instanceof RegValue.Bit b && s.decoded() instanceof byte[] x) {
+                    ops.add(Op.set(h, s.key(), s.name(), RegValue.Bit.like(b, x).applyTo(stored(v)))); // the other bits may have changed since
                 } else {
                     ops.add(Op.set(h, s.key(), s.name(), s.decoded()));
                 }
@@ -160,7 +172,7 @@ public final class TweakEngine {
                 ops.add(Op.delete(v.hive(), v.key(), v.name()));
                 if (v.ownKey() != null) addKeyDeletes(ops, v);
             } else {
-                ops.add(Op.set(v.hive(), v.key(), v.name(), v.off()));
+                ops.add(Op.set(v.hive(), v.key(), v.name(), RegValue.toWrite(v.off(), stored(v))));
             }
         }
         return ops;

@@ -23,6 +23,37 @@ public record RegValue(Registry.Hive hive, String key, String name, Object on, O
         return new RegValue(hive, key, name, on, off, whenMissing, null);
     }
 
+    /**
+     * One switch inside a REG_BINARY value; the other bits belong to other settings and stay as they are.
+     *
+     * @param fallback the whole value Windows starts with, used when it is not there
+     */
+    record Bit(int index, int mask, boolean set, byte[] fallback) {
+
+        static Bit like(Bit b, byte[] saved) {
+            return new Bit(b.index, b.mask, b.in(saved), b.fallback);
+        }
+
+        boolean in(byte[] v) {
+            return v.length > index && (v[index] & mask) != 0;
+        }
+
+        byte[] applyTo(Object stored) {
+            byte[] v = stored instanceof byte[] s && s.length > index ? s.clone() : fallback.clone();
+            v[index] = (byte) (set ? v[index] | mask : v[index] & ~mask);
+            return v;
+        }
+    }
+
+    public static RegValue bit(Registry.Hive hive, String key, String name, int index, int mask, boolean on, byte[] fallback) {
+        return new RegValue(hive, key, name, new Bit(index, mask, on, fallback), new Bit(index, mask, !on, fallback), fallback, null);
+    }
+
+    /** What to write for {@code wanted} when {@code stored} is there now. */
+    static Object toWrite(Object wanted, Object stored) {
+        return wanted instanceof Bit b ? b.applyTo(stored) : wanted;
+    }
+
     public boolean admin() {
         return admin(hive, key);
     }
@@ -42,6 +73,7 @@ public record RegValue(Registry.Hive hive, String key, String name, Object on, O
     }
 
     static boolean same(Object a, Object b) {
+        if (a instanceof byte[] x && b instanceof Bit y) return y.in(x) == y.set();
         if (a instanceof byte[] x && b instanceof byte[] y) return Arrays.equals(x, y);
         if (a instanceof Number x && b instanceof Number y) return x.longValue() == y.longValue();
         if (a instanceof String x && b instanceof String y) return x.trim().equalsIgnoreCase(y.trim());

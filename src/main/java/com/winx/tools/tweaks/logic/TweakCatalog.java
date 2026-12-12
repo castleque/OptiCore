@@ -141,6 +141,25 @@ public final class TweakCatalog {
         l.add(Tweak.of("transparency-off", Section.CUSTOM, "Без прозрачности",
                         "Панель задач и меню без эффекта стекла — немного легче для слабых видеокарт.")
                 .dword(HKCU, PERSONALIZE, "EnableTransparency", 0, 1, 1).group("Оформление").build());
+        l.add(Tweak.of("lock-blur-off", Section.CUSTOM, "Выключить размытие на экране блокировки",
+                        "Фон остаётся чётким, когда вы вводите PIN или пароль.")
+                .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "DisableAcrylicBackgroundOnLogon", 1, null, 0).group("Оформление").build());
+        l.add(Tweak.of("selection-gray", Section.CUSTOM, "Другой цвет выделения: тёмно-серый",
+                        "Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах становятся серыми вместо обычных синих.")
+                .string(HKCU, "Control Panel\\Colors", "Hilight", "90 88 85", "0 120 215", "0 120 215")
+                .string(HKCU, "Control Panel\\Colors", "HotTrackingColor", "90 88 85", "0 102 204", "0 102 204")
+                .after(Effect.RELOGIN).group("Оформление").build());
+        l.add(Tweak.of("small-caption", Section.CUSTOM, "Маленькие кнопки окон",
+                        "Заголовок окна и кнопки «Свернуть», «Развернуть», «Закрыть» становятся ниже. Программы, которые рисуют заголовок сами "
+                                + "(браузеры, Проводник Windows 11), не меняются.")
+                .string(HKCU, "Control Panel\\Desktop\\WindowMetrics", "CaptionHeight", "-270", "-330", "-330")
+                .string(HKCU, "Control Panel\\Desktop\\WindowMetrics", "CaptionWidth", "-270", "-330", "-330")
+                .after(Effect.RELOGIN).group("Окна программ").build());
+        l.add(Tweak.of("window-shadow-off", Section.CUSTOM, "Убрать тени у окон программ",
+                        "Окна больше не отбрасывают тень. То же, что «Отображение теней, отбрасываемых окнами» в параметрах быстродействия.")
+                .value(RegValue.bit(HKCU, "Control Panel\\Desktop", "UserPreferencesMask", 2, 0x04, false,
+                        new byte[]{(byte) 0x9E, 0x1E, 0x07, (byte) 0x80, 0x12, 0, 0, 0}))
+                .after(Effect.RELOGIN).group("Окна программ").build());
         l.add(Tweak.of("taskbar-left", Section.CUSTOM, "Кнопка Пуск слева",
                         "Значки панели задач по левому краю, как в Windows 10.")
                 .dword(HKCU, ADV, "TaskbarAl", 0, 1, 1).win11().group("Панель задач").build());

@@ -112,7 +112,7 @@ class UndoTest {
     @Test
     void settingsStandInNamedGroups() {
         assertEquals(List.of("Игры", "Мышь и клавиатура", "Проводник и файлы", "Панель задач", "Меню и буфер обмена"), captions(Section.BASIC));
-        assertEquals(List.of("Оформление", "Панель задач", "Рабочий стол"), captions(Section.CUSTOM));
+        assertEquals(List.of("Оформление", "Окна программ", "Панель задач", "Рабочий стол"), captions(Section.CUSTOM));
         assertEquals("Проводник и файлы", TweakCatalog.find("explorer-this-pc").orElseThrow().group());
     }
 
@@ -123,6 +123,24 @@ class UndoTest {
             if (runs.isEmpty() || !runs.get(runs.size() - 1).equals(t.group())) runs.add(t.group());
         }
         return runs;
+    }
+
+    /** The shadow is one bit of a value that holds a dozen other settings. */
+    @Test
+    void oneBitChangesAndTheRestStays() throws Exception {
+        Tweak t = TweakCatalog.find("window-shadow-off").orElseThrow();
+        String key = "Control Panel\\Desktop";
+        reg.set(HKCU, key, "UserPreferencesMask", new byte[]{(byte) 0x9E, 0x1E, 0x07, (byte) 0x80, 0x12, 0, 0, 0});
+        TweakEngine e = new TweakEngine(reg, new TweakBackup(null), false, l -> 0);
+        assertEquals(Tweak.State.OFF, e.state(t));
+        assertEquals(List.of(t), e.apply(Map.of(t, true)).done());
+        assertArrayEquals(new byte[]{(byte) 0x9E, 0x1E, 0x03, (byte) 0x80, 0x12, 0, 0, 0}, (byte[]) reg.get(HKCU, key, "UserPreferencesMask"));
+        assertEquals(Tweak.State.ON, e.state(t));
+
+        reg.set(HKCU, key, "UserPreferencesMask", new byte[]{(byte) 0x90, 0x12, 0x03, (byte) 0x80, 0x10, 0, 0, 0}); // Windows changed other effects
+        assertEquals(List.of(t), e.apply(Map.of(t, false)).done());
+        assertArrayEquals(new byte[]{(byte) 0x90, 0x12, 0x07, (byte) 0x80, 0x10, 0, 0, 0}, (byte[]) reg.get(HKCU, key, "UserPreferencesMask"));
+        assertFalse(e.canRevert(t));
     }
 
     @Test
