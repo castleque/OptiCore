@@ -63,7 +63,7 @@ public final class TrayNotice {
     }
 
     /** The pixel asterisk, white on transparent, 32×32. */
-    private static BufferedImage image() {
+    static BufferedImage image() {
         int size = 32;
         int cell = size / (ASTERISK.length + 1);
         int pad = (size - cell * ASTERISK.length) / 2;

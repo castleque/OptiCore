@@ -1,6 +1,7 @@
 package com.winx.ui;
 
 import com.winx.AppContext;
+import com.winx.core.Background;
 import com.winx.core.Settings;
 import com.winx.tools.Tool;
 import com.winx.tools.ToolRegistry;
@@ -110,7 +111,15 @@ public final class MainWindow {
         restoreBounds();
         stage.setScene(scene);
         stage.iconifiedProperty().addListener((o, a, minimized) -> statusBar.setMinimized(minimized));
-        stage.setOnCloseRequest(e -> saveBounds());
+        stage.showingProperty().addListener((o, a, showing) -> statusBar.setMinimized(!showing));
+        stage.setOnCloseRequest(e -> {
+            saveBounds();
+            if (Background.active() && !ctx.settings().trayExplained) {
+                ctx.settings().trayExplained = true;
+                ctx.saveSettings();
+                Background.notice("OptiCore", tr("Продолжает работать рядом с часами. Выйти: правая кнопка мыши на значке."));
+            }
+        });
 
         sidebar.select(OVERVIEW);
 
@@ -139,8 +148,9 @@ public final class MainWindow {
         sidebar.select(id);
     }
 
-    /** Brings the window to the front (second launch of OptiCore). */
+    /** Brings the window to the front (second launch of OptiCore, the icon near the clock). */
     public void activate() {
+        if (stage.getScene() == null) show(); // started by Windows without a window
         if (stage.isIconified()) stage.setIconified(false);
         stage.show();
         stage.toFront();
@@ -239,7 +249,8 @@ public final class MainWindow {
                 .anyMatch((Rectangle2D b) -> b.contains(x + 40, y + 20));
     }
 
-    private void saveBounds() {
+    public void saveBounds() {
+        if (stage.getScene() == null) return;
         Settings.WindowState w = ctx.settings().window;
         w.maximized = stage.isMaximized();
         if (!stage.isMaximized() && !stage.isIconified()) {

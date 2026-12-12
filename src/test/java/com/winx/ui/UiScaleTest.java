@@ -19,7 +19,7 @@ class UiScaleTest {
     void whiteThemeChangesEveryColour() throws Exception {
         String css = new String(getClass().getResourceAsStream("/com/winx/css/winx.css").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         var dark = java.util.regex.Pattern.compile("-winx-[a-z-]+: #[0-9A-Fa-f]{6};").matcher(css).results().map(r -> r.group()).toList();
-        assertEquals(10, dark.size());
+        assertEquals(15, dark.size());
         String white = Theme.lighten(css);
         dark.forEach(d -> assertFalse(white.contains(d), d));
     }

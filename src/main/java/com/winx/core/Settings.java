@@ -14,6 +14,20 @@ public final class Settings {
     public Network network = new Network();
     public Benchmark benchmark = new Benchmark();
     public Boot boot = new Boot();
+    public Preview preview = new Preview();
+    /** Tools that work without the window start together with Windows. */
+    public boolean autostart = true;
+    /** The message "OptiCore goes on working near the clock" was shown. */
+    public boolean trayExplained = false;
+
+    /** Quick look at the file selected in Explorer. */
+    public static final class Preview {
+        public static final String KEY = "Space";
+        public boolean enabled = false;
+        public String key = KEY;
+        /** Loudness of music and video, 0–1. */
+        public double volume = 0.7;
+    }
 
     /** Last known state of the boot screen: only an administrator may read it. Null = never seen. */
     public static final class Boot {
@@ -176,6 +190,9 @@ public final class Settings {
         if (network == null) network = new Network();
         if (benchmark == null) benchmark = new Benchmark();
         if (boot == null) boot = new Boot();
+        if (preview == null) preview = new Preview();
+        if (Hotkey.parse(preview.key) == null) preview.key = Preview.KEY;
+        if (!(preview.volume >= 0 && preview.volume <= 1)) preview.volume = 0.7;
         benchmark.fileMb = java.util.List.of(256, 1024, 4096).contains(benchmark.fileMb) ? benchmark.fileMb : 1024;
         benchmark.repeats = java.util.List.of(1, 3, 5).contains(benchmark.repeats) ? benchmark.repeats : 3;
         benchmark.threads = clamp(benchmark.threads, 0, 1024);

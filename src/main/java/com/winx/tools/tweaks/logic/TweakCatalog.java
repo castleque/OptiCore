@@ -139,6 +139,7 @@ public final class TweakCatalog {
         l.add(Tweak.of("lock-blur-off", Section.CUSTOM, tr("Выключить размытие на экране блокировки"),
                         tr("Фон остаётся чётким, когда вы вводите PIN или пароль."))
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "DisableAcrylicBackgroundOnLogon", 1, null, 0).group(tr("Оформление")).build());
+        l.add(SelectionColor.tweak());
         l.add(Tweak.of("small-caption", Section.CUSTOM, tr("Маленькие кнопки окон"),
                         tr("Заголовок окна и кнопки «Свернуть», «Развернуть», «Закрыть» становятся ниже. Программы, которые рисуют заголовок сами (браузеры, Проводник Windows 11), не меняются."))
                 .string(HKCU, "Control Panel\\Desktop\\WindowMetrics", "CaptionHeight", "-270", "-330", "-330")

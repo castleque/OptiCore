@@ -1,6 +1,7 @@
 package com.winx.tools.tweaks;
 
 import com.winx.tools.tweaks.logic.Section;
+import com.winx.tools.tweaks.logic.SelectionColor;
 import com.winx.tools.tweaks.logic.Tweak;
 import com.winx.tools.tweaks.logic.TweakCatalog;
 import com.winx.tools.tweaks.logic.TweakEngine;
@@ -92,7 +93,11 @@ final class TweakListPane extends VBox {
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Применить изменения"), msg.toString(), tr("Применить"), false)) return;
         list.setBusy(true);
         status.setText(tr("Применяю…"));
-        tc.change(this, tr("Оптимизации"), (l, token) -> tc.engine.apply(wanted), (r, err) -> {
+        tc.change(this, tr("Оптимизации"), (l, token) -> {
+            TweakEngine.Outcome r = tc.engine.apply(wanted);
+            if (wanted.keySet().stream().anyMatch(t -> t.id().equals(SelectionColor.ID))) SelectionColor.show(tc.reg);
+            return r;
+        }, (r, err) -> {
             list.setBusy(false);
             refresh();
             if (err != null || r == null) {

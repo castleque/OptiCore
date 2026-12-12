@@ -18,6 +18,11 @@
     -winx-text-secondary: #A3A3A3;
     -winx-text-primary: #E8E8E8;
     -winx-text-bright: #FFFFFF;
+    -winx-code-word: #7AA2F7;
+    -winx-code-string: #9ECE6A;
+    -winx-code-number: #FF9E64;
+    -winx-code-comment: #868C99;
+    -winx-code-tag: #F7768E;
 
     -fx-background-color: -winx-bg-root;
     -fx-font-size: 13px;
@@ -812,3 +817,62 @@
     -fx-cursor: hand;
 }
 .info-mark:hover { -fx-text-fill: -winx-text-bright; }
+
+/* ---------- Quick look ---------- */
+
+.preview { -fx-background-color: -winx-bg-root; }
+
+.preview-bar {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: -winx-border transparent transparent transparent;
+    -fx-padding: 6 10 6 14;
+}
+
+.preview .list-view, .preview .table-view { -fx-border-width: 0; }
+
+/* The pixel font has capital letters only: names of files are shown as they are written. */
+.file-name { -fx-font-family: "Segoe UI"; -fx-font-size: 9.75pt; }
+
+/* Sizes in pt: the pixel font grid (Theme) changes only px, and these texts have their own fonts. */
+
+/* Code is the one place with colours: without them it is not highlighting. */
+.code .list-cell { -fx-padding: 0 12 0 8; -fx-background-color: transparent; }
+.code-line-no, .code-plain, .code-word, .code-string, .code-number, .code-comment, .code-tag {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 10.5pt;
+    -fx-fill: -winx-text-primary;
+}
+
+.code-line-no { -fx-fill: -winx-text-muted; }
+.code-word { -fx-fill: -winx-code-word; }
+.code-string { -fx-fill: -winx-code-string; }
+.code-number { -fx-fill: -winx-code-number; }
+.code-comment { -fx-fill: -winx-code-comment; }
+.code-tag { -fx-fill: -winx-code-tag; }
+
+.page-back { -fx-background-color: -winx-bg-root; -fx-padding: 20; }
+.page {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: -winx-border;
+    -fx-padding: 34 40 40 40;
+}
+.page-text, .page-h1, .page-h2, .page-h3, .page-slide, .page-cell { -fx-font-family: "Segoe UI"; -fx-font-size: 11.25pt; }
+.page-text, .page-h1, .page-h2, .page-h3 { -fx-fill: -winx-text-primary; }
+.page-h1 { -fx-font-size: 18pt; -fx-font-weight: 700; }
+.page-h2 { -fx-font-size: 15pt; -fx-font-weight: 700; }
+.page-h3 { -fx-font-size: 12.75pt; -fx-font-weight: 700; }
+.page-bold { -fx-font-weight: 700; }
+.page-italic { -fx-font-style: italic; }
+.page-slide {
+    -fx-text-fill: -winx-text-muted;
+    -fx-border-color: -winx-border-strong transparent transparent transparent;
+    -fx-padding: 10 0 0 0;
+}
+.page-cell { -fx-border-color: -winx-border; -fx-border-width: 0.5; -fx-padding: 5 8 5 8; }
+.sheet .table-cell { -fx-font-family: "Segoe UI"; -fx-font-size: 9.75pt; }
+
+.pdf .list-cell { -fx-background-color: transparent; -fx-padding: 8 0 8 0; }
+.paper { -fx-background-color: white; }
+
+.slider .track { -fx-background-color: -winx-border-strong; -fx-background-radius: 0; -fx-background-insets: 0; -fx-pref-height: 4; -fx-padding: 0; }
+.slider .thumb { -fx-background-color: -winx-text-bright; -fx-background-radius: 0; -fx-background-insets: 0; -fx-padding: 8 4 8 4; }

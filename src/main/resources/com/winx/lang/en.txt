@@ -3,6 +3,10 @@
   Something went wrong
 = [ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).
   [ ERR ] {0}: {1}\n\nDetails are in opticore0.log (Settings → Data).
+= Открыть OptiCore
+  Open OptiCore
+= Выход
+  Exit
 = Ноутбук
   Laptop
 = Планшет
@@ -2063,6 +2067,130 @@
   GAME
 = {0} ГГц
   {0} GHz
+= Громкость
+  Volume
+= [ ПАУЗА ]
+  [ PAUSE ]
+= Страниц: {0}
+  Pages: {0}
+= Слайдов: {0}
+  Slides: {0}
+= Windows не умеет открывать такие изображения. Для HEIC и AVIF нужен бесплатный кодек из Microsoft Store.
+  Windows cannot open such pictures. HEIC and AVIF need a free codec from Microsoft Store.
+= показано начало файла
+  the beginning of the file is shown
+= Строк: {0}
+  Lines: {0}
+= Слайд {0}
+  Slide {0}
+= Дальше не показано: документ длинный.
+  The rest is not shown: the document is long.
+= В этом документе нет текста.
+  There is no text in this document.
+= оформление упрощено
+  simplified look
+= В этой книге нет таблиц.
+  There are no sheets in this workbook.
+= показано начало таблицы
+  the beginning of the table is shown
+= Листов: {0}
+  Sheets: {0}
+= Пустой лист
+  Empty sheet
+= Windows не может проиграть этот файл: для него нет кодека.
+  Windows cannot play this file: there is no codec for it.
+= Файлов: {0}
+  Files: {0}
+= после распаковки {0}
+  {0} unpacked
+= показано начало списка
+  the beginning of the list is shown
+= Архив пуст.
+  The archive is empty.
+= Объектов: {0}
+  Items: {0}
+= Папка пуста.
+  The folder is empty.
+= Старые форматы Office (DOC, XLS, PPT) здесь не открываются. Просматриваются DOCX, XLSX и PPTX.
+  Old Office formats (DOC, XLS, PPT) do not open here. DOCX, XLSX and PPTX do.
+= Этот вид файлов не просматривается.
+  This kind of file cannot be shown.
+= ПРОСМОТР
+  QUICK LOOK
+= Быстрый просмотр файлов
+  Quick look at files
+= Выделите файл в Проводнике или на рабочем столе и нажмите клавишу — увидите, что внутри, не открывая программу.
+  Select a file in Explorer or on the desktop and press the key: you see what is inside without opening a program.
+= Фото, PDF, Office, музыка, видео, архивы, код.
+  Photos, PDF, Office, music, video, archives, code.
+= Включён · клавиша {0}
+  On · key {0}
+= Выключен
+  Off
+= НАСТРОИТЬ
+  SET UP
+= ВКЛЮЧИТЬ
+  TURN ON
+= Включить быстрый просмотр
+  Turn on the quick look
+= Быстрый просмотр включён
+  Quick look turned on
+= Быстрый просмотр выключен
+  Quick look turned off
+= Клавиша
+  Key
+= Эта клавиша не подходит: ею печатают или управляют Windows. Выберите пробел, F2–F12, Insert или сочетание с Ctrl, Alt или Win.
+  This key does not fit: it is used for typing or by Windows. Choose Space, F2–F12, Insert or a combination with Ctrl, Alt or Win.
+= [ ВЕРНУТЬ ПРОБЕЛ ]
+  [ BACK TO SPACE ]
+= Клавиша просмотра
+  Quick look key
+= [ ПОСМОТРЕТЬ ФАЙЛ ]
+  [ LOOK AT A FILE ]
+= Просмотр
+  Quick look
+= Та же клавиша или Esc закрывает окно. Стрелки ← → — соседние файлы, Enter — открыть в программе. Пока вы печатаете имя файла, пробел остаётся пробелом.
+  The same key or Esc closes the window. Arrows ← → show the files next to it, Enter opens the file in its program. While you type the name of a file, Space stays a space.
+= Изображения
+  Images
+= Документы
+  Documents
+= PDF, DOCX, XLSX, PPTX. Office для этого не нужен, оформление упрощено
+  PDF, DOCX, XLSX, PPTX. Office is not needed, the look is simplified
+= Музыка
+  Music
+= Видео
+  Videos
+= Архивы
+  Archives
+= ZIP, RAR, 7z, TAR и другие: список файлов без распаковки
+  ZIP, RAR, 7z, TAR and others: the list of files without unpacking
+= Код и текст
+  Code and text
+= с подсветкой: Java, Python, JavaScript, C++, C#, HTML, SQL и ещё 20 языков
+  highlighted: Java, Python, JavaScript, C++, C#, HTML, SQL and 20 more languages
+= Папки
+  Folders
+= что лежит внутри
+  what is inside
+= Что можно посмотреть
+  What can be shown
+= Музыку, видео, HEIC и RAW открывает сама Windows: если у неё нет нужного кодека, OptiCore скажет об этом.
+  Music, video, HEIC and RAW are decoded by Windows itself: if it lacks the codec, OptiCore says so.
+= Запускать вместе с Windows, без окна
+  Start with Windows, without a window
+= Работа в фоне
+  Background work
+= Пока инструмент включён, закрытое окно OptiCore остаётся значком рядом с часами. Выйти совсем: правая кнопка мыши на значке. Ничего не отправляется в интернет.
+  While the tool is on, closing the window leaves OptiCore as an icon next to the clock. To quit, right-click the icon. Nothing is sent to the internet.
+= [ ОТКРЫТЬ ]
+  [ OPEN ]
+= [ В ПАПКЕ ]
+  [ IN FOLDER ]
+= Открываю…
+  Opening…
+= Не удалось показать этот файл: он повреждён, защищён паролем или занят другой программой.
+  This file cannot be shown: it is damaged, protected with a password or used by another program.
 = Автосортировка: перемещено %d %s (%s) · пропущено %d · ошибок %d · %s
   Automatic sorting: moved %d %s (%s) · skipped %d · errors %d · %s
 = Разложено {0} {1} · {2}
@@ -2369,16 +2497,6 @@
   Found to sort: {0}, skipped: {1}
 = Другое
   Other
-= Изображения
-  Images
-= Видео
-  Videos
-= Музыка
-  Music
-= Документы
-  Documents
-= Архивы
-  Archives
 = Код
   Code
 = Торренты
@@ -2587,20 +2705,6 @@
   [ -- ] Windows did not create a new point: it usually makes no more than one a day. Earlier points are still there.
 = [ ERR ] Точка НЕ создана. Включите «Защиту системы» для диска C: и попробуйте снова.
   [ ERR ] The point was NOT created. Turn on “System Protection” for drive C: and try again.
-= Код цвета
-  Colour code
-= Возвращает состояние, которое было до изменений в OptiCore.
-  Returns everything to how it was before the changes in OptiCore.
-= Цвет выделения
-  Selection colour
-= Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах. Меняется сразу. Если рамка осталась прежней, выйдите из Windows и войдите снова.
-  The frame you draw around files on the desktop and in Explorer, and selected text in old programs. It changes at once. If the frame stays the same, sign out of Windows and sign in again.
-= Обычный синий Windows
-  The usual Windows blue
-= Цвет выделения: {0}
-  Selection colour: {0}
-= Цвет выделения: возвращён прежний
-  Selection colour: the earlier one is back
 = Автозапуск программ
   Programs that start with Windows
 = Ничего не запускается вместе с Windows.
@@ -2701,6 +2805,8 @@
   OptiCore has not changed anything yet
 = Изменено OptiCore: {0} — можно вернуть
   Changed by OptiCore: {0}, can be put back
+= Возвращает состояние, которое было до изменений в OptiCore.
+  Returns everything to how it was before the changes in OptiCore.
 = Выключить логотип Windows при загрузке
   Turn off the Windows logo at startup
 = Экран загрузки остаётся без логотипа Windows или производителя компьютера.
@@ -2903,6 +3009,12 @@
   Maintenance
 = Починка системных файлов средствами самой Windows.
   Repair of system files with the tools of Windows itself.
+= Светло-серый цвет выделения
+  Light grey selection colour
+= Рамка, которой вы обводите файлы на рабочем столе и в Проводнике, и выделенный текст в старых программах. Меняется сразу.
+  The frame you draw around files on the desktop and in Explorer, and selected text in old programs. It changes at once.
+= Оформление
+  Appearance
 = реестр, этот пользователь
   registry, this user
 = реестр, все пользователи
@@ -3061,8 +3173,6 @@
   Dark theme
 = Тёмные окна, меню и панель задач.
   Dark windows, menus and taskbar.
-= Оформление
-  Appearance
 = Без прозрачности
   No transparency
 = Панель задач и меню без эффекта стекла — немного легче для слабых видеокарт.
@@ -3159,6 +3269,8 @@
   LOG
 = НАСТРОЙКИ
   SETTINGS
+= Продолжает работать рядом с часами. Выйти: правая кнопка мыши на значке.
+  Goes on working next to the clock. To quit, right-click the icon.
 = Отменить задачу
   Cancel the task
 = Остановить «{0}»? Уже выполненные действия останутся в журнале.
@@ -3247,6 +3359,8 @@
   The language will change when you close OptiCore and open it again.
 = Язык сменится после перезапуска OptiCore. Перезапустить сейчас?
   The language changes after OptiCore restarts. Restart now?
+= [ НАЖМИТЕ КЛАВИШИ… ]
+  [ PRESS THE KEYS… ]
 = {0} с
   {0} s
 = 0 с

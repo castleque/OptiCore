@@ -1,4 +1,11 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 9.0 | 13.12.2026 | Quick look at files
+- New tool Quick look: select a file in Explorer or on the desktop and press Space to see what is inside. The key can be changed.
+- It shows photos, PDF, Word, Excel, PowerPoint, music, video, ZIP and RAR archives, highlighted code. Office and other programs are not needed.
+- Arrows go to the files next to it, Enter opens the file in its program, Space or Esc closes the window.
+- OptiCore can work without a window: an icon next to the clock, start with Windows. It is on only together with the tool.
+- Customization has one tick instead of the palette: light grey selection colour. It changes at once.
+
 ## 8.0 | 13.12.2026 | Any selection colour, WinSxS and Temp cleanup
 - A new block “Selection colour” in “Customization”: pick any colour from the palette, by code or from the ready ones. It changes at once, without signing out.
 - “Cleanup” now has “WinSxS folder”: Windows removes the earlier versions of its files left by updates. This used to be in “Maintenance”.

@@ -6,7 +6,7 @@
 
     <groupId>com.winx</groupId>
     <artifactId>winx</artifactId>
-    <version>8.0</version>
+    <version>9.0</version>
     <name>OptiCore</name>
     <description>Windows maintenance toolkit</description>
 
@@ -17,6 +17,7 @@
         <javafx.version>21.0.5</javafx.version>
         <oshi.version>6.6.5</oshi.version>
         <gson.version>2.11.0</gson.version>
+        <pdfbox.version>3.0.5</pdfbox.version>
         <junit.version>5.11.3</junit.version>
         <main.class>com.winx.Launcher</main.class>
     </properties>
@@ -42,6 +43,13 @@
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>${gson.version}</version>
+        </dependency>
+
+        <!-- Pages of PDF files in the quick look. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
         </dependency>
 
         <dependency>

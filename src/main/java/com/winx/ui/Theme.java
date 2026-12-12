@@ -39,10 +39,15 @@ public final class Theme {
     private static final String FALLBACK = "Consolas";
 
     /** The white theme: the same tokens, light backgrounds and black text. */
-    private static final java.util.Map<String, String> LIGHT = java.util.Map.of(
+    private static final java.util.Map<String, String> LIGHT = new java.util.HashMap<>(java.util.Map.of(
             "bg-root", "#FFFFFF", "bg-panel", "#F6F6F6", "bg-raised", "#EAEAEA", "bg-stripe", "#F0F0F0",
             "border", "#D6D6D6", "border-strong", "#9A9A9A",
-            "text-muted", "#4F4F4F", "text-secondary", "#262626", "text-primary", "#0A0A0A", "text-bright", "#000000");
+            "text-muted", "#4F4F4F", "text-secondary", "#262626", "text-primary", "#0A0A0A", "text-bright", "#000000"));
+
+    static {
+        LIGHT.putAll(java.util.Map.of("code-word", "#0B4FB3", "code-string", "#2E7D32", "code-number", "#B25000",
+                "code-comment", "#5F6670", "code-tag", "#B3123A"));
+    }
 
     private static final javafx.beans.property.ReadOnlyBooleanWrapper light = new javafx.beans.property.ReadOnlyBooleanWrapper(false);
     private static final java.util.Set<Scene> scenes = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());

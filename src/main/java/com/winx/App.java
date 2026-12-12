@@ -3,6 +3,8 @@ package com.winx;
 import com.winx.core.ActionLog;
 import com.winx.core.AppLog;
 import com.winx.core.AppPaths;
+import com.winx.core.Autostart;
+import com.winx.core.Background;
 import com.winx.core.L;
 import com.winx.core.Privileges;
 import com.winx.core.Settings;
@@ -103,12 +105,15 @@ public final class App extends Application {
                 .register(com.winx.tools.tweaks.TweaksTool.all(ctx))
                 // Инструменты
                 .register(new SorterTool(ctx))
+                .register(new com.winx.tools.preview.PreviewTool(ctx))
                 .register(new com.winx.tools.network.NetworkTool(ctx))
                 .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
 
         window = new MainWindow(stage, ctx, tools);
-        window.show();
-        Platform.setImplicitExit(true);
+        for (com.winx.tools.Tool t : tools.all()) if (t instanceof com.winx.tools.ResidentTool r) r.begin();
+        Background.connect(this::backgroundChanged, () -> Platform.runLater(window::activate), () -> Platform.runLater(this::exit));
+        // started by Windows: wait near the clock
+        if (!(getParameters().getRaw().contains(Autostart.FLAG) && Background.active())) window.show();
         getParameters().getRaw().stream().filter(a -> a.startsWith(OPEN_FLAG)).findFirst()
                 .ifPresent(a -> window.openTool(a.substring(OPEN_FLAG.length())));
         singleInstance.listen(() -> Platform.runLater(window::activate));
@@ -116,8 +121,21 @@ public final class App extends Application {
         AppLog.info("Started in " + (System.nanoTime() - startNanos) / 1_000_000 + " ms, admin=" + ctx.admin());
     }
 
+    /** With a tool on that works without the window, closing the window is not the end. */
+    private void backgroundChanged() {
+        boolean active = Background.active();
+        Platform.runLater(() -> Platform.setImplicitExit(!active));
+        Autostart.set(active && settings.autostart);
+    }
+
+    private void exit() {
+        window.saveBounds();
+        Platform.exit();
+    }
+
     @Override
     public void stop() {
+        Background.close();
         if (window != null) window.shutdown();
         if (ctx != null) {
             ctx.saveSettings();

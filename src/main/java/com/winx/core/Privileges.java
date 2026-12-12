@@ -67,7 +67,7 @@ public final class Privileges {
 
     private static List<String> relaunchArguments() {
         List<String> args = new ArrayList<>(List.of(ProcessHandle.current().info().arguments().orElse(new String[0])));
-        args.removeIf(RELAUNCH_FLAG::equals);
+        args.removeIf(a -> a.equals(RELAUNCH_FLAG) || a.equals(Autostart.FLAG));
         args.add(RELAUNCH_FLAG);
         return args;
     }
