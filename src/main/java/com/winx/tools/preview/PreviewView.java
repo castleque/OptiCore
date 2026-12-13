@@ -79,6 +79,7 @@ final class PreviewView extends ScrollPane {
                 {tr("Музыка"), "MP3, FLAC, WAV, M4A, OGG, OPUS, WMA"},
                 {tr("Видео"), "MP4, MKV, AVI, MOV, WebM, WMV"},
                 {tr("Архивы"), tr("ZIP, RAR, 7z, TAR и другие: список файлов без распаковки")},
+                {tr("Веб-страницы"), tr("HTML: как в браузере, а рядом код")},
                 {tr("Код и текст"), tr("с подсветкой: Java, Python, JavaScript, C++, C#, HTML, SQL и ещё 20 языков")},
                 {tr("Папки"), tr("что лежит внутри")},
         };

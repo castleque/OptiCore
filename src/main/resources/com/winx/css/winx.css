@@ -828,6 +828,30 @@
     -fx-padding: 6 10 6 14;
 }
 
+.html-bar {
+    -fx-background-color: -winx-bg-panel;
+    -fx-border-color: transparent transparent -winx-border transparent;
+    -fx-padding: 6 10 6 10;
+}
+
+/* Fields and buttons of a web page belong to the page, not to the program. */
+.web-view .text-field, .web-view .text-area, .web-view .button, .web-view .choice-box, .web-view .check-box > .box, .web-view .radio-button > .radio {
+    -fx-background-color: #8A8A8A, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3, 2;
+    -fx-border-color: transparent;
+    -fx-text-fill: black;
+    -fx-effect: null;
+}
+.web-view .button { -fx-background-color: #8A8A8A, #EFEFEF; }
+.web-view .radio-button > .radio { -fx-background-radius: 1em; }
+.web-view .check-box:selected > .box > .mark, .web-view .radio-button:selected > .radio > .dot { -fx-background-color: #1A5FB4; }
+.web-view .choice-box .arrow, .web-view .form-select-button .arrow { -fx-background-color: #404040; }
+.web-view .slider .track { -fx-background-color: #B8B8B8; }
+.web-view .slider .thumb { -fx-background-color: #1A5FB4; }
+.web-view .progress-bar > .track { -fx-background-color: #D8D8D8; }
+.web-view .progress-bar > .bar { -fx-background-color: #1A5FB4; }
+
 .preview .list-view, .preview .table-view { -fx-border-width: 0; }
 
 /* Names of files and copied texts: the font of the whole program. */

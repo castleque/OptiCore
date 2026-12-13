@@ -70,7 +70,7 @@ To update, replace the folder with the new one. To remove OptiCore, delete the f
 | **Legacy** | Old Windows components: turns off unsafe ones, turns on those that old games need. |
 | **Maintenance** | Repairs system files with the tools built into Windows. |
 | **Sorting** | Sorts Downloads into folders by type, name, month or site. Every sorting can be undone. Finds duplicates and old installers. |
-| **Quick look** | Select a file in Explorer and press Space: photos, PDF, Word, Excel, PowerPoint, music, video, ZIP and RAR archives and highlighted code open at once, without their programs. The key can be changed. |
+| **Quick look** | Select a file in Explorer and press Space: photos, PDF, Word, Excel, PowerPoint, music, video, ZIP and RAR archives, HTML pages and highlighted code open at once, without their programs. The key can be changed. |
 | **Clipboard** | Remembers copied texts, links, code, pictures and files, sorts them into tabs and finds them again. Ctrl+Alt+V pastes from the history in any program. Encrypted, stays on the computer. |
 | **Transfer** | Files and folders to an Android phone and back, shared clipboard and links, over Wi-Fi or the phone's hotspot: no internet, no account, no compression, encrypted. Needs the OptiCore app (`OptiCore-android.apk` in the release, Android 10+). |
 | **Internet** | Speed, ping under load, a game test, where the problem is, DNS comparison, monitoring. |
@@ -109,4 +109,4 @@ powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v11.4`
+Current version: `OPTICORE v11.5`

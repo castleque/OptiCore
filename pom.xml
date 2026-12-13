@@ -6,7 +6,7 @@
 
     <groupId>com.winx</groupId>
     <artifactId>winx</artifactId>
-    <version>11.4</version>
+    <version>11.5</version>
     <name>OptiCore</name>
     <description>Windows maintenance toolkit</description>
 
@@ -26,6 +26,12 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <!-- Web pages in the quick look. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-web</artifactId>
             <version>${javafx.version}</version>
         </dependency>
         <dependency>

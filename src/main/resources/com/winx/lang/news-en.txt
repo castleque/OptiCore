@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.5 | 13.12.2026 | HTML opens as a page in Quick look
+- Quick look: HTML files are shown as in a browser, with pictures and styles. The buttons "Page" and "Code" switch the view
+- Scripts of the page are off until you turn them on. Links to sites open in your browser
+
 ## 11.4 | 13.12.2026 | Shared clipboard with the phone
 - Transfer: copy a text on the computer and paste it on the phone at once. Turn on "Copied text goes to the phone at once"
 - The Android app has a new button "Send the copied text": the text gets into the clipboard of the computer, and into the history if it is on

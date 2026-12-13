@@ -2143,6 +2143,14 @@
   GAME
 = {0} ГГц
   {0} GHz
+= [ СТРАНИЦА ]
+  [ PAGE ]
+= [ КОД ]
+  [ CODE ]
+= Скрипты выключены: страница может выглядеть не полностью
+  Scripts are off: the page may look incomplete
+= [ ВКЛЮЧИТЬ СКРИПТЫ ]
+  [ RUN SCRIPTS ]
 = Громкость
   Volume
 = [ ПАУЗА ]
@@ -2233,6 +2241,10 @@
   Archives
 = ZIP, RAR, 7z, TAR и другие: список файлов без распаковки
   ZIP, RAR, 7z, TAR and others: the list of files without unpacking
+= Веб-страницы
+  Web pages
+= HTML: как в браузере, а рядом код
+  HTML: as in a browser, with the code next to it
 = Код и текст
   Code and text
 = с подсветкой: Java, Python, JavaScript, C++, C#, HTML, SQL и ещё 20 языков

@@ -86,6 +86,7 @@ final class PreviewLoader {
             case XLSX -> sheets(OfficeReader.excel(p));
             case MEDIA -> media(p);
             case ARCHIVE -> archive(ArchiveList.read(p));
+            case HTML -> TextFile.looksBinary(p) ? unknown(p, null) : HtmlView.load(p, text(p), ctx.paths().dataDir().resolve("web"));
             case TEXT -> text(p);
             case OTHER -> other(p);
         };
