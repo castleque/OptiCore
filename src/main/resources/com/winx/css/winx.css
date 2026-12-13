@@ -456,7 +456,7 @@
 }
 
 /* Font family for every text control. "__WINX_FONT__" is replaced at start-up (see Theme.java). */
-.root, .label, .button, .toggle-button, .check-box, .text-field, .list-cell, .tooltip, .spinner {
+.root, .label, .button, .toggle-button, .check-box, .text-field, .list-cell, .table-row-cell, .table-cell, .tooltip, .spinner {
     -fx-font-family: "__WINX_FONT__";
 }
 
@@ -519,10 +519,11 @@
     -fx-background-color: -winx-border;
 }
 
-.table-cell {
+.table-view .table-cell {
     -fx-text-fill: -winx-text-secondary;
     -fx-font-size: 12px;
     -fx-font-family: "__WINX_FONT__";
+    -fx-alignment: center-left;
     -fx-padding: 0 8 0 8;
     -fx-border-color: transparent;
 }
@@ -875,7 +876,8 @@
     -fx-padding: 10 0 0 0;
 }
 .page-cell { -fx-border-color: -winx-border; -fx-border-width: 0.5; -fx-padding: 5 8 5 8; }
-.sheet .table-cell { -fx-font-family: "Segoe UI"; -fx-font-size: 9.75pt; }
+/* A class of the cells themselves: written as ".sheet .table-cell", JavaFX gave this font to every table. */
+.table-cell.sheet-cell { -fx-font-family: "Segoe UI"; -fx-font-size: 9.75pt; }
 
 .pdf .list-cell { -fx-background-color: transparent; -fx-padding: 8 0 8 0; }
 .paper { -fx-background-color: white; }

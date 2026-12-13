@@ -1,4 +1,7 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.9 | 13.12.2026 | The file list in the style of the program
+- Sorting: names, sizes and folders in the file list use the font of the program and line up with the checkboxes
+
 ## 11.8 | 13.12.2026 | OptiCore for Linux
 - OptiCore now runs on Linux too: the download page has a .deb file for Ubuntu, Debian and Mint and a .tar.gz archive for other systems. No Java needed
 - On Linux there is cleanup, sorting of downloads, file transfer to a phone, the internet check and the benchmark

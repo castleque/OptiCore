@@ -333,15 +333,17 @@ final class PreviewLoader {
     /** One sheet as a table with numbers of rows, like in Excel. */
     private static TableView<List<String>> grid(OfficeReader.Sheet s) {
         TableView<List<String>> t = new TableView<>();
-        t.getStyleClass().add("sheet");
         TableColumn<List<String>, String> number = new TableColumn<>("");
-        number.setCellFactory(c -> new TableCell<>() {
-            @Override
-            protected void updateItem(String v, boolean empty) {
-                super.updateItem(v, empty);
-                setText(empty ? "" : String.valueOf(getIndex() + 1));
-                getStyleClass().add("muted");
-            }
+        number.setCellFactory(c -> {
+            TableCell<List<String>, String> cell = new TableCell<>() {
+                @Override
+                protected void updateItem(String v, boolean empty) {
+                    super.updateItem(v, empty);
+                    setText(empty ? "" : String.valueOf(getIndex() + 1));
+                }
+            };
+            cell.getStyleClass().addAll("sheet-cell", "muted");
+            return cell;
         });
         number.setPrefWidth(56);
         number.setSortable(false);
@@ -350,6 +352,17 @@ final class PreviewLoader {
             int n = c;
             TableColumn<List<String>, String> col = new TableColumn<>(letters(c));
             col.setCellValueFactory(r -> new ReadOnlyStringWrapper(r.getValue().get(n)));
+            col.setCellFactory(x -> {
+                TableCell<List<String>, String> cell = new TableCell<>() {
+                    @Override
+                    protected void updateItem(String v, boolean empty) {
+                        super.updateItem(v, empty);
+                        setText(empty ? null : v);
+                    }
+                };
+                cell.getStyleClass().add("sheet-cell");
+                return cell;
+            });
             col.setSortable(false);
             int longest = s.rows().stream().limit(200).mapToInt(r -> r.get(n).length()).max().orElse(0);
             col.setPrefWidth(Math.max(60, Math.min(320, 24 + longest * 8)));
