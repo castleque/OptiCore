@@ -2,6 +2,7 @@ package com.winx.tools.benchmark.logic;
 
 import com.winx.core.AppLog;
 import com.winx.core.CancellationToken;
+import com.winx.core.Os;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -51,7 +52,9 @@ public final class DiskBench implements AutoCloseable {
 
     /** Folder for the test file: %TEMP% on the system drive, OptiCore-bench in the root of others. */
     public static Path folderFor(String root) {
-        String sys = System.getenv().getOrDefault("SystemDrive", "C:") + "\\";
+        // /tmp is often kept in memory there, the home folder never
+        if (Os.LINUX && root.equals("/")) return Path.of(System.getProperty("user.home"), ".cache", FOLDER);
+        String sys = Os.systemRoot();
         if (root.equalsIgnoreCase(sys)) return Path.of(System.getProperty("java.io.tmpdir"));
         return Path.of(root, FOLDER);
     }

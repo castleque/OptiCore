@@ -23,8 +23,8 @@
   Wait until this finishes: {0}
 = Планировщик Windows не ответил.
   Windows Task Scheduler did not answer.
-= schtasks: код {0}
-  schtasks: code {0}
+= {0}: код {1}
+  {0}: code {1}
 = Прервано.
   Interrupted.
 = МОДУЛЬ В РАЗРАБОТКЕ  ·  ЭТАП {0}
@@ -105,10 +105,12 @@
   A rough check of the graphics card: more and more lit 3D balls appear until the picture can no longer keep 60 frames per second. The result is how many balls (and triangles) the card can handle. Good for comparing this computer with itself, not for predicting FPS in games. Up to 40 seconds.
 = [ -- ] 3D-графика недоступна: JavaFX работает без видеокарты (программная отрисовка).
   [ -- ] 3D graphics are unavailable: JavaFX is running without the graphics card (software rendering).
-= Рисует: {0}. В ноутбуке с двумя видеокартами Windows сама выбирает, на какой запускать программу; чтобы проверить отдельную: Параметры → Система → Дисплей → Графика → OptiCore → «Высокая производительность», затем перезапустите OptiCore.
-  Drawn by: {0}. On a laptop with two graphics cards Windows picks one for each program. To test the dedicated one: Settings → System → Display → Graphics → OptiCore → “High performance”, then restart OptiCore.
+= Рисует: {0}.
+  Drawn by: {0}.
 = неизвестно
   unknown
+= Рисует: {0}. В ноутбуке с двумя видеокартами Windows сама выбирает, на какой запускать программу; чтобы проверить отдельную: Параметры → Система → Дисплей → Графика → OptiCore → «Высокая производительность», затем перезапустите OptiCore.
+  Drawn by: {0}. On a laptop with two graphics cards Windows picks one for each program. To test the dedicated one: Settings → System → Display → Graphics → OptiCore → “High performance”, then restart OptiCore.
 = Графика
   Graphics
 = Подождите
@@ -605,6 +607,8 @@
   sorting 
 = Частота процессора упала с {0} до {1} MHz ({2}%): он перегрелся или упёрся в лимит мощности, баллы CPU занижены. Дайте компьютеру остыть, поставьте паузу «Остывание» или проверьте охлаждение на вкладке «Нагрузка».
   The processor frequency fell from {0} to {1} MHz ({2}%): it overheated or hit its power limit, so the CPU scores are too low. Let the computer cool down, set a “Cooldown” pause or check the cooling on the “Stress” tab.
+= процессор, без видеокарты
+  the processor, without the graphics card
 = программная отрисовка или не DirectX ({0})
   software rendering or not DirectX ({0})
 = диск
@@ -615,12 +619,16 @@
   balanced
 = производительность
   performance
+= Включён режим экономии энергии — процессор ограничен, баллы будут ниже. Выберите сбалансированный или производительный режим в настройках питания.
+  Power saver mode is on: the processor is limited and the score will be lower. Choose the balanced or performance mode in the power settings.
 = Включена экономия заряда — процессор ограничен, баллы будут заметно ниже. Выключите её на время теста.
   Battery saver is on: the processor is limited and scores will be much lower. Turn it off for the test.
 = Схема питания «Экономия энергии» ограничивает процессор — баллы будут ниже. Для теста выберите «Сбалансированная» или «Высокая производительность».
   The “Power saver” plan limits the processor, so scores will be lower. Choose “Balanced” or “High performance” for the test.
 = Режим питания Windows стоит на максимальной экономии энергии — процессор ограничен, баллы будут ниже. Поставьте сбалансированный или производительный: Параметры → Система → Питание → Режим питания.
   The Windows power mode is set to best power efficiency: the processor is limited and scores will be lower. Choose balanced or best performance: Settings → System → Power → Power mode.
+= режим «{0}»
+  “{0}” mode
 = схема неизвестна
   plan unknown
 = схема «{0}»
@@ -691,6 +699,8 @@
   threads
 = Две видеокарты
   Two graphics cards
+= В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: в меню приложений нажмите правой кнопкой на игру и выберите запуск на дискретной видеокарте.
+  The laptop has a built-in graphics card and a separate {0}. Games should run on the separate one: right-click the game in the application menu and choose to launch it on the discrete graphics card.
 = В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: Параметры → Система → Дисплей → Графика → выберите игру → «Высокая производительность».
   The laptop has an integrated card and a dedicated {0}. Games should run on the dedicated one: Settings → System → Display → Graphics → choose the game → “High performance”.
 = Режим питания ограничивает компьютер
@@ -729,6 +739,8 @@
   Turn on the XMP or EXPO profile in the motherboard BIOS.
 = Очень мало памяти
   Very little memory
+= Установлено {0} — для браузера с вкладками этого мало. Нужно хотя бы 8 GB, лучше 16 GB.
+  {0} installed: not enough for a browser with tabs. At least 8 GB is needed, 16 GB is better.
 = Установлено {0} — для Windows 10/11 и браузера этого мало. Нужно хотя бы 8 GB, лучше 16 GB.
   {0} installed, which is not enough for Windows 10/11 and a browser. At least 8 GB is needed, 16 GB is better.
 = 8 GB памяти — впритык
@@ -763,6 +775,8 @@
   Automatic cleanup: freed {0} · deleted {1} · skipped {2}
 = Освобождено {0}
   Freed {0}
+= Автоочистка OptiCore: удалено {0} {1}.
+  OptiCore automatic cleaning: {0} {1} deleted.
 = Автоочистка OptiCore: удалено {0} {1}. Нажмите, чтобы открыть.
   OptiCore automatic cleanup: deleted {0} {1}. Click to open.
 = Файлов нет.
@@ -785,6 +799,8 @@
   Cleanup
 = Удаляет кэши и временные файлы, в том числе те, что Windows не чистит.
   Deletes caches and temporary files, including those Windows does not clean.
+= Удаляет кэши программ и скачанные пакеты, которые больше не нужны.
+  Deletes caches of programs and downloaded packages that are no longer needed.
 = {0} свободно {1} ({2}%)
   {0} has {1} free ({2}%)
 = [ !! ] Мало места: {0}
@@ -893,6 +909,8 @@
   at
 = Только в OptiCore.exe
   Only in OptiCore.exe
+= Только в установленной программе
+  Only in the installed program
 = Настраиваю…
   Setting up…
 = Следующий раз: {0}
@@ -1173,6 +1191,30 @@
   Service “{0}” started again
 = Службу «{0}» запустить не удалось — Windows запустит её сама при следующей проверке обновлений
   Could not start service “{0}”, Windows will start it at the next check for updates
+= Кэш миниатюр
+  Thumbnail cache
+= Маленькие картинки файлов. Файловый менеджер нарисует их заново.
+  Small pictures of files. The file manager will draw them again.
+= Кэш приложений Flatpak
+  Flatpak app cache
+= Временные данные приложений из Flathub. Настройки и вход остаются, свежие файлы не трогаю.
+  Temporary data of apps from Flathub. Settings and sign-ins stay, fresh files are not touched.
+= Скачанные пакеты системы
+  Downloaded system packages
+= Установочные файлы программ и обновлений, которые уже стоят (apt, dnf, pacman, zypper). Понадобятся — скачаются снова.
+  Installation files of programs and updates that are already installed (apt, dnf, pacman, zypper). If needed, they are downloaded again.
+= Скачанные пакеты Snap
+  Downloaded Snap packages
+= Копии пакетов Snap, которые уже установлены.
+  Copies of Snap packages that are already installed.
+= Снимки памяти упавших программ
+  Memory dumps of crashed programs
+= Большие файлы, которые система сохраняет при сбоях. Нужны только разработчикам программ.
+  Large files the system saves when a program crashes. Only developers need them.
+= Выключено по умолчанию: вдруг там что-то лежит специально.
+  Off by default: something may be there on purpose.
+= Кэш шейдеров видеокарты
+  Graphics card shader cache
 = {0} файлов
   {0} files
 = ВСЁ
@@ -2293,6 +2335,8 @@
   Automatic sorting: moved %d %s (%s) · skipped %d · errors %d · %s
 = Разложено {0} {1} · {2}
   Sorted {0} {1} · {2}
+= Папка «{0}». Отменить можно в OptiCore, на экране «Сортировка».
+  Folder “{0}”. You can undo it in OptiCore, on the Sorting screen.
 = Папка «{0}». Нажмите, чтобы посмотреть или отменить.
   Folder “{0}”. Click to view or undo.
 = Лишние файлы

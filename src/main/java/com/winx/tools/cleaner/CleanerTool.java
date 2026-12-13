@@ -40,7 +40,7 @@ public final class CleanerTool implements Tool {
     @Override public String id() { return "cleaner"; }
     @Override public String title() { return tr("ОЧИСТКА"); }
     @Override public String screenTitle() { return tr("Очистка"); }
-    @Override public String description() { return tr("Удаляет кэши и временные файлы, в том числе те, что Windows не чистит."); }
+    @Override public String description() { return com.winx.core.Os.pick(tr("Удаляет кэши и временные файлы, в том числе те, что Windows не чистит."), tr("Удаляет кэши программ и скачанные пакеты, которые больше не нужны.")); }
     @Override public boolean requiresAdmin() { return false; }
     @Override public com.winx.tools.ToolSection section() { return com.winx.tools.ToolSection.OPTIMIZATION; }
 
@@ -73,7 +73,7 @@ public final class CleanerTool implements Tool {
     }
 
     static Cleaner cleaner(Settings.Cleaner s, boolean admin, Clock clock) {
-        return new Cleaner(Roots.environment(System.getenv()), admin, Roots.runningPrograms(),
+        return new Cleaner(Roots.current(), admin, Roots.runningPrograms(),
                 Duration.ofHours(s.minAgeHours), clock, Cleaner.RecycleBin.WINDOWS);
     }
 

@@ -2,6 +2,7 @@ package com.winx.tools.network.logic;
 
 import com.winx.core.AppLog;
 import com.winx.core.CancellationToken;
+import com.winx.core.Os;
 import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.WinReg;
 import oshi.SystemInfo;
@@ -24,6 +25,10 @@ public final class LocalNet {
 
     /** IPv4 address of the router, or null. */
     public static String gateway() {
+        if (Os.LINUX) {
+            LinuxNet.Route r = LinuxNet.route();
+            return r == null ? null : r.gateway();
+        }
         try {
             String g = new SystemInfo().getOperatingSystem().getNetworkParams().getIpv4DefaultGateway();
             return g == null || g.isBlank() || g.equals("0.0.0.0") ? null : g.trim();
@@ -35,7 +40,7 @@ public final class LocalNet {
 
     /** DNS servers (IPv4) set for the adapter by hand; empty when they come from the router. */
     public static List<String> manualDns(String alias) {
-        if (alias == null) return List.of();
+        if (alias == null || Os.LINUX) return List.of();
         String connections = "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}";
         try {
             for (String id : Advapi32Util.registryGetKeys(WinReg.HKEY_LOCAL_MACHINE, connections)) {
@@ -60,6 +65,7 @@ public final class LocalNet {
 
     /** DNS servers Windows uses now, IPv4 first. */
     public static List<String> dnsServers() {
+        if (Os.LINUX) return LinuxNet.dnsServers();
         try {
             List<String> v4 = new ArrayList<>();
             List<String> v6 = new ArrayList<>();
@@ -77,6 +83,10 @@ public final class LocalNet {
 
     /** Windows name of the busiest connected adapter ("Беспроводная сеть", "Ethernet"), or null. */
     public static String adapterAlias() {
+        if (Os.LINUX) {
+            LinuxNet.Route r = LinuxNet.route();
+            return r == null ? null : r.adapter();
+        }
         try {
             NetworkIF best = null;
             for (NetworkIF n : new SystemInfo().getHardware().getNetworkIFs(false)) {
@@ -111,6 +121,7 @@ public final class LocalNet {
     public static Double ping(InetAddress host, int timeoutMs) {
         long start = System.nanoTime();
         try {
+            if (Os.LINUX) return LinuxNet.ping(host, timeoutMs);
             return host.isReachable(timeoutMs) ? (System.nanoTime() - start) / 1_000_000.0 : null;
         } catch (IOException e) {
             return null;

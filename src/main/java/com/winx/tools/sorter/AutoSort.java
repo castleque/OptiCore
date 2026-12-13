@@ -78,6 +78,7 @@ public final class AutoSort {
     private static void notifyUser(Outcome o, Path folder) {
         com.winx.core.TrayNotice.show(
                 tr("Разложено {0} {1} · {2}", o.moved(), SorterTool.files(o.moved()), Format.bytes(o.bytes())),
-                tr("Папка «{0}». Нажмите, чтобы посмотреть или отменить.", folder.getFileName()), "sorter");
+                com.winx.core.Os.LINUX ? tr("Папка «{0}». Отменить можно в OptiCore, на экране «Сортировка».", folder.getFileName())
+                        : tr("Папка «{0}». Нажмите, чтобы посмотреть или отменить.", folder.getFileName()), "sorter");
     }
 }

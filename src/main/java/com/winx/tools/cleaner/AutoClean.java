@@ -57,7 +57,9 @@ public final class AutoClean {
             new ActionLog(paths.actionsLog()).append("cleaner", line);
             if (r.freedBytes() >= NOTIFY_FROM) {
                 TrayNotice.show(tr("Освобождено {0}", Format.bytes(r.freedBytes())),
-                        tr("Автоочистка OptiCore: удалено {0} {1}. Нажмите, чтобы открыть.", r.deletedFiles(), CleanerTool.files(r.deletedFiles())), "cleaner");
+                        // a notification on Linux cannot be clicked
+                        com.winx.core.Os.LINUX ? tr("Автоочистка OptiCore: удалено {0} {1}.", r.deletedFiles(), CleanerTool.files(r.deletedFiles()))
+                                : tr("Автоочистка OptiCore: удалено {0} {1}. Нажмите, чтобы открыть.", r.deletedFiles(), CleanerTool.files(r.deletedFiles())), "cleaner");
             }
         } catch (Exception e) {
             AppLog.error("Automatic cleaning failed", e);

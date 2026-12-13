@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.winx.core.AppLog;
 import com.winx.core.DeviceType;
+import com.winx.core.Os;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -61,7 +62,7 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
 
     /** About one PowerShell call (1–2 s) plus OSHI. Parts that fail are left empty. */
     public static HardwareReport read() {
-        String json = powershell(QUERY);
+        String json = Os.LINUX ? null : powershell(QUERY);
         oshi.hardware.HardwareAbstractionLayer hw = new oshi.SystemInfo().getHardware();
         var cpu = hw.getProcessor();
         List<String> gpus = new ArrayList<>();
@@ -74,14 +75,14 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
         double used = total == 0 ? 0 : 100.0 * (total - hw.getMemory().getAvailable()) / total;
         double free = -1;
         try {
-            java.nio.file.FileStore fs = java.nio.file.Files.getFileStore(java.nio.file.Path.of(System.getenv().getOrDefault("SystemDrive", "C:") + "\\"));
+            java.nio.file.FileStore fs = java.nio.file.Files.getFileStore(java.nio.file.Path.of(Os.systemRoot()));
             free = 100.0 * fs.getUsableSpace() / fs.getTotalSpace();
         } catch (Exception e) {
             AppLog.warn("System drive space unknown: " + e.getMessage());
         }
         HardwareReport base = parse(json == null ? "{}" : json);
         DeviceType device = base.device();
-        if (device == DeviceType.UNKNOWN) device = DeviceType.decide(new int[0], DeviceType.platformRole(), DeviceType.hasBattery());
+        if (device == DeviceType.UNKNOWN) device = DeviceType.detectFast();
         String model = base.model();
         if (model.isEmpty()) {
             try {
@@ -91,8 +92,43 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
             }
         }
         return new HardwareReport(cpu.getProcessorIdentifier().getName().strip(), cpu.getPhysicalProcessorCount(),
-                cpu.getLogicalProcessorCount(), base.modules(), base.slots(), total, used, base.disks(), List.copyOf(gpus),
+                cpu.getLogicalProcessorCount(), base.modules(), base.slots(), total, used, Os.LINUX ? linuxDisks() : base.disks(), List.copyOf(gpus),
                 free, device, model);
+    }
+
+    private static List<Disk> linuxDisks() {
+        String json = Os.output(10, "lsblk", "-J", "-b", "-o", "NAME,MODEL,SIZE,ROTA,TRAN,TYPE,MOUNTPOINT");
+        return json == null ? List.of() : parseLsblk(json);
+    }
+
+    /** Whole disks from {@code lsblk -J}; the system one has "/" somewhere below it. */
+    static List<Disk> parseLsblk(String json) {
+        List<Disk> out = new ArrayList<>();
+        try {
+            for (JsonElement e : array(JsonParser.parseString(json).getAsJsonObject().get("blockdevices"))) {
+                JsonObject d = e.getAsJsonObject();
+                if (!str(d, "type").equals("disk") || str(d, "name").startsWith("zram") || num(d, "size") == 0) continue;
+                String bus = switch (str(d, "tran")) {
+                    case "nvme" -> "NVMe";
+                    case "sata", "ata" -> "SATA";
+                    case "usb" -> "USB";
+                    default -> "";
+                };
+                boolean turns = str(d, "rota").equals("true") || str(d, "rota").equals("1");
+                String model = str(d, "model").strip();
+                // a virtual disk says it turns, so without a model the kind is not known
+                out.add(new Disk(model.isEmpty() ? str(d, "name") : model, model.isEmpty() ? "" : turns ? "HDD" : "SSD", bus, "", num(d, "size"), hasRoot(d)));
+            }
+        } catch (RuntimeException e) {
+            AppLog.warn("Disks unreadable: " + e.getMessage());
+        }
+        return List.copyOf(out);
+    }
+
+    private static boolean hasRoot(JsonObject d) {
+        if (str(d, "mountpoint").equals("/")) return true;
+        for (JsonElement c : array(d.get("children"))) if (hasRoot(c.getAsJsonObject())) return true;
+        return false;
     }
 
     static final String QUERY = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"

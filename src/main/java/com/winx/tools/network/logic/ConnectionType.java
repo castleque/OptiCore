@@ -16,6 +16,11 @@ public final class ConnectionType {
 
     /** "Ethernet", "Wi-Fi", or "" when it cannot be told. */
     public static String detect() {
+        if (com.winx.core.Os.LINUX) {
+            LinuxNet.Route r = LinuxNet.route();
+            if (r == null) return "";
+            return LinuxNet.wifi(r.adapter()) ? "Wi-Fi" : r.adapter().matches("e(n|th).*") ? "Ethernet" : "";
+        }
         try {
             NetworkIF best = null;
             for (NetworkIF n : new SystemInfo().getHardware().getNetworkIFs(false)) {

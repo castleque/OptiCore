@@ -27,6 +27,7 @@ public final class DownloadSource {
 
     /** Site of a downloaded file, e.g. "github.com", or null. */
     public static String site(Path file) {
+        if (com.winx.core.Os.LINUX) return linuxSite(file);
         // java.nio rejects ':' in paths; java.io opens the alternate data stream fine
         File stream = new File(file.toString() + ":Zone.Identifier");
         try (InputStream in = new FileInputStream(stream)) {
@@ -35,6 +36,23 @@ public final class DownloadSource {
         } catch (IOException | RuntimeException e) {
             return null;
         }
+    }
+
+    /** Browsers on Linux write the same into extended attributes of the file. */
+    private static String linuxSite(Path file) {
+        for (String name : new String[]{"xdg.referrer.url", "xdg.origin.url"}) {
+            try {
+                var view = java.nio.file.Files.getFileAttributeView(file, java.nio.file.attribute.UserDefinedFileAttributeView.class);
+                if (view == null || !view.list().contains(name)) continue;
+                java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(Math.min(MAX_BYTES, view.size(name)));
+                view.read(name, b);
+                String site = hostOf(new String(b.array(), 0, b.position(), StandardCharsets.UTF_8).strip());
+                if (site != null) return site;
+            } catch (IOException | RuntimeException e) {
+                return null; // the disk has no such attributes
+            }
+        }
+        return null;
     }
 
     /**

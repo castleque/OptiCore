@@ -1,6 +1,7 @@
 package com.winx.ui;
 
 import com.winx.core.AppLog;
+import com.winx.core.Os;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -11,6 +12,10 @@ public final class Desktop {
     private Desktop() {}
 
     public static void openFolder(Path folder) {
+        if (Os.LINUX) {
+            Os.start("xdg-open", folder.toAbsolutePath().toString());
+            return;
+        }
         try {
             new ProcessBuilder("explorer.exe", folder.toAbsolutePath().toString()).start();
         } catch (IOException e) {
@@ -37,6 +42,10 @@ public final class Desktop {
 
     /** Opens a web page in the user's browser. */
     public static void openLink(String url) {
+        if (Os.LINUX) {
+            Os.start("xdg-open", url);
+            return;
+        }
         try {
             com.sun.jna.platform.win32.Shell32.INSTANCE.ShellExecute(null, "open", url, null, null, com.sun.jna.platform.win32.WinUser.SW_SHOWNORMAL);
         } catch (RuntimeException | UnsatisfiedLinkError e) {
@@ -44,8 +53,21 @@ public final class Desktop {
         }
     }
 
+    /** Asks the file manager of the desktop to select the file; one that cannot only opens the folder. */
+    private static void showInFiles(Path file) {
+        // an array of addresses: a comma would end one
+        String uri = file.toUri().toASCIIString().replace(",", "%2C");
+        String answer = Os.output(5, "dbus-send", "--session", "--print-reply", "--dest=org.freedesktop.FileManager1", "--type=method_call",
+                "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", "array:string:" + uri, "string:");
+        if (answer == null || !answer.contains("method return")) openFolder(file.getParent());
+    }
+
     /** Opens the file's folder in Explorer with the file selected. */
     public static void showFile(Path file) {
+        if (Os.LINUX) {
+            Thread.startVirtualThread(() -> showInFiles(file.toAbsolutePath()));
+            return;
+        }
         try {
             new ProcessBuilder("explorer.exe", "/select,", file.toAbsolutePath().toString()).start();
         } catch (IOException e) {

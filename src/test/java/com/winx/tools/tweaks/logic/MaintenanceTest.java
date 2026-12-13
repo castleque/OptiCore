@@ -4,6 +4,8 @@ import com.winx.core.Elevated;
 import com.winx.tools.tweaks.logic.Maintenance.Mark;
 import com.winx.tools.tweaks.logic.Maintenance.Sfc;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -109,6 +111,7 @@ class MaintenanceTest {
 
     /** A harmless command in a real cmd: the output must reach a file with spaces and % in its path. */
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void outputGoesToTheFile() throws Exception {
         Path out = Files.createDirectory(dir.resolve("a b %TEMP% я")).resolve("o.txt");
         AdminScript real = new AdminScript(20_000, (line, ms) -> {

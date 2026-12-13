@@ -1,0 +1,60 @@
+# Tests OptiCore on Linux, builds the .tar.gz and the .deb, installs the .deb and looks at every screen.
+# Ubuntu 22.04 on purpose: a program built on a newer system would not start on older ones.
+name: Linux
+
+on:
+  workflow_call: {}
+  workflow_dispatch: {}
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - 'packaging/*linux*'
+      - 'packaging/winx-256.png'
+      - '.github/workflows/linux.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Virtual screen
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox xdotool imagemagick desktop-file-utils policykit-1 libgtk-3-0 libxtst6
+
+      - name: Tests
+        run: |
+          sudo loginctl enable-linger "$USER" && sleep 2
+          export XDG_RUNTIME_DIR=/run/user/$(id -u) OPTICORE_SYSTEMD=1
+          xvfb-run -a mvn -q -B test
+
+      - name: Build
+        run: bash packaging/build-linux.sh
+
+      - name: Install and look
+        run: bash packaging/check-linux.sh
+
+      - name: Newer and other systems
+        run: bash packaging/check-linux-systems.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-app
+          path: dist/OptiCore-*-linux-x64.*
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-check
+          path: linux-check

@@ -33,6 +33,10 @@ public final class TrayNotice {
      * @param openScreen tool id to open on click, e.g. "sorter"; null: clicking does nothing
      */
     public static void show(String title, String text, String openScreen) {
+        if (Os.LINUX) {
+            Os.start("notify-send", "-a", "OptiCore", title, text);
+            return;
+        }
         try {
             if (GraphicsEnvironment.isHeadless() || !SystemTray.isSupported()) return;
             SystemTray tray = SystemTray.getSystemTray();

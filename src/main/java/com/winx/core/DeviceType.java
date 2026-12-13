@@ -4,6 +4,10 @@ import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Structure;
 
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 
 import static com.winx.core.L.tr;
@@ -130,11 +134,38 @@ public enum DeviceType {
 
     /** Platform role and battery: a few microseconds, good for start-up. {@link #decide} with chassis is better. */
     public static DeviceType detectFast() {
+        if (Os.LINUX) return decide(linuxChassis(), 0, hasBattery());
         return decide(new int[0], platformRole(), hasBattery());
+    }
+
+    private static int[] linuxChassis() {
+        String code = read(Path.of("/sys/class/dmi/id/chassis_type"));
+        return code.matches("\\d{1,3}") ? new int[]{Integer.parseInt(code)} : new int[0];
+    }
+
+    /** A battery of the computer itself, not of a mouse or a headset. */
+    private static boolean linuxBattery() {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Path.of("/sys/class/power_supply"))) {
+            for (Path p : ds) {
+                if (read(p.resolve("type")).equals("Battery") && !read(p.resolve("scope")).equals("Device")) return true;
+            }
+        } catch (IOException e) {
+            // no such folder: no battery
+        }
+        return false;
+    }
+
+    private static String read(Path p) {
+        try {
+            return Files.readString(p).strip();
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     /** POWER_PLATFORM_ROLE_V2; 0 when unknown. */
     public static int platformRole() {
+        if (Os.LINUX) return 0;
         try {
             return Native.load("powrprof", PowrProf.class).PowerDeterminePlatformRoleEx(2);
         } catch (UnsatisfiedLinkError | RuntimeException e) {
@@ -144,6 +175,7 @@ public enum DeviceType {
 
     /** BatteryFlag 128 = no system battery, 255 = unknown. */
     public static boolean hasBattery() {
+        if (Os.LINUX) return linuxBattery();
         try {
             PowerStatus s = new PowerStatus();
             if (!Native.load("kernel32", Kernel32Ext.class).GetSystemPowerStatus(s)) return false;

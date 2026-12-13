@@ -323,7 +323,7 @@ final class TestPane extends VBox {
         Set<BenchTest> tests = selected();
         int threads = threadsBox.getSelectionModel().getSelectedIndex() <= 0 ? cpuThreads
                 : Integer.parseInt(threadsBox.getValue());
-        String disk = diskBox.getValue() == null ? "C:\\" : diskBox.getValue();
+        String disk = diskBox.getValue() == null ? com.winx.core.Os.systemRoot() : diskBox.getValue();
         int cool = switch (cooldownBox.getSelectionModel().getSelectedIndex()) {
             case 1 -> 15;
             case 2 -> 30;

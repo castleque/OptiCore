@@ -71,7 +71,7 @@ final class DiagnosePane extends VBox {
         g.setHgap(14);
         g.setVgap(8);
         g.addRow(0, flush, NetUi.text(tr("Если какой-то сайт перестал открываться или открывается старая версия. Безопасно, права администратора не нужны."), "muted"));
-        g.addRow(1, reset, NetUi.text(tr("Если интернета нет, хотя роутер работает, или после VPN и «ускорителей». Возвращает настройки Winsock и TCP/IP к стандартным. Нужны права администратора и перезагрузка."), "muted"));
+        if (!com.winx.core.Os.LINUX) g.addRow(1, reset, NetUi.text(tr("Если интернета нет, хотя роутер работает, или после VPN и «ускорителей». Возвращает настройки Winsock и TCP/IP к стандартным. Нужны права администратора и перезагрузка."), "muted"));
         return new Panel(tr("Быстрые исправления"), g, fixStatus);
     }
 

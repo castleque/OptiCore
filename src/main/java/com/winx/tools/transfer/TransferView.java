@@ -4,6 +4,7 @@ import com.winx.AppContext;
 import com.winx.core.Autostart;
 import com.winx.core.Background;
 import com.winx.core.Format;
+import com.winx.core.Os;
 import com.winx.core.Settings;
 import com.winx.tools.transfer.proto.Device;
 import com.winx.tools.transfer.proto.Transfer;
@@ -165,6 +166,7 @@ final class TransferView extends VBox {
             ctx.saveSettings();
         });
         FlowPane bottom = new FlowPane(22, 8, copy, links, on, start, app);
+        if (Os.LINUX) bottom.getChildren().removeAll(copy, on, start); // these live near the Windows clock
         bottom.setAlignment(Pos.CENTER_LEFT);
         bottom.setMinHeight(Region.USE_PREF_SIZE);
 

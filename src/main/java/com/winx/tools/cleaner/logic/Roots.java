@@ -1,5 +1,7 @@
 package com.winx.tools.cleaner.logic;
 
+import com.winx.core.Os;
+
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -32,15 +34,37 @@ public final class Roots {
         return m;
     }
 
+    /** The variables of this computer. On Linux: HOME, CACHE (~/.cache), CONFIG (~/.config) and DATA (~/.local/share). */
+    public static Map<String, String> current() {
+        Map<String, String> m = environment(System.getenv());
+        if (!Os.LINUX) return m;
+        String home = System.getProperty("user.home");
+        try {
+            home = Path.of(home).toRealPath().toString(); // /home is a link on some systems, and links are not followed
+        } catch (IOException e) {
+            // keep it as it is
+        }
+        m.put("HOME", home);
+        m.put("CACHE", folder(m.get("XDG_CACHE_HOME"), home + "/.cache"));
+        m.put("CONFIG", folder(m.get("XDG_CONFIG_HOME"), home + "/.config"));
+        m.put("DATA", folder(m.get("XDG_DATA_HOME"), home + "/.local/share"));
+        return m;
+    }
+
+    private static String folder(String set, String usual) {
+        return set != null && set.startsWith("/") ? set : usual;
+    }
+
     /** Existing, real (non-link) folders for the pattern; empty if a variable is unknown. */
     public static List<Path> expand(String pattern, Map<String, String> env) {
         String text = substitute(pattern, env);
         if (text == null) return List.of();
         String[] parts = text.split("\\\\+");
-        if (parts.length == 0 || parts[0].isEmpty()) return List.of();
+        if (parts.length == 0 || parts[0].isEmpty() != text.startsWith("\\")) return List.of();
 
         List<Path> current = new ArrayList<>();
-        Path start = Path.of(parts[0] + "\\");
+        if (parts[0].isEmpty() && !Os.LINUX) return List.of();
+        Path start = Path.of(parts[0].isEmpty() ? "/" : parts[0] + "\\");
         if (!isRealDir(start)) return List.of();
         current.add(start);
         for (int i = 1; i < parts.length; i++) {

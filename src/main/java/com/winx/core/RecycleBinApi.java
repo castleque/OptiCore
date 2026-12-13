@@ -1,6 +1,7 @@
 package com.winx.core;
 
 import java.awt.Desktop;
+import java.io.IOException;
 import java.nio.file.Path;
 
 import static com.winx.core.L.tr;
@@ -15,6 +16,14 @@ public final class RecycleBinApi {
 
     /** Null if Windows could not tell. */
     public static Info query() {
+        if (Os.LINUX) {
+            try {
+                return LinuxTrash.user().query();
+            } catch (IOException e) {
+                AppLog.warn("Trash size unknown: " + e.getMessage());
+                return null;
+            }
+        }
         try {
             Win32.RecycleBinInfo info = new Win32.RecycleBinInfo();
             int hr = Win32.Shell32Bin.INSTANCE.SHQueryRecycleBin(null, info);
@@ -27,6 +36,14 @@ public final class RecycleBinApi {
 
     /** Empties the Recycle Bin of every drive, silently. Returns true on success (also when it was empty). */
     public static boolean empty() {
+        if (Os.LINUX) {
+            try {
+                return LinuxTrash.user().empty();
+            } catch (IOException e) {
+                AppLog.error("Cannot empty the trash", e);
+                return false;
+            }
+        }
         try {
             int flags = Win32.Shell32Bin.SHERB_NOCONFIRMATION | Win32.Shell32Bin.SHERB_NOPROGRESSUI
                     | Win32.Shell32Bin.SHERB_NOSOUND;
@@ -41,6 +58,12 @@ public final class RecycleBinApi {
 
     /** Moves one file or folder to the Recycle Bin. False if it could not (busy, no access). */
     public static boolean moveToTrash(Path p) {
+        if (Os.LINUX) {
+            if (LinuxTrash.user().move(p)) return true;
+            // another disk has a trash of its own, and the desktop knows where
+            Os.output(60, "gio", "trash", p.toAbsolutePath().toString());
+            return !java.nio.file.Files.exists(p, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        }
         if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.MOVE_TO_TRASH)) {
             throw new IllegalStateException(tr("Корзина Windows недоступна: файлы не тронуты."));
         }

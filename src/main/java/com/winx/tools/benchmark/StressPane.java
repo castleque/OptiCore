@@ -2,6 +2,7 @@ package com.winx.tools.benchmark;
 
 import com.winx.AppContext;
 import com.winx.core.Format;
+import com.winx.core.Os;
 import com.winx.core.Privileges;
 import com.winx.core.ProgressListener;
 import com.winx.core.Settings;
@@ -436,12 +437,12 @@ final class StressPane extends VBox {
         if (r.diskAvgMBps() != null) row = line(g, row, tr("ДИСК В СРЕДНЕМ"), BenchmarkRunner.fmt(r.diskAvgMBps()) + " MB/s");
         if (r.minFreqMhz() != null) row = line(g, row, tr("ЧАСТОТА CPU"), BenchmarkTool.points(r.minFreqMhz()) + "–"
                 + BenchmarkTool.points(r.maxFreqMhz()) + " MHz");
-        row = line(g, row, tr("ТЕМПЕРАТУРА"), r.maxTempC() == null ? (ctx.admin()
+        row = line(g, row, tr("ТЕМПЕРАТУРА"), r.maxTempC() == null ? (ctx.admin() || Os.LINUX
                 ? tr("Windows не сообщает: датчик этого процессора недоступен программам без своего драйвера")
                 : tr("Windows не сообщает без прав администратора")) : tr("до {0} °C", Math.round(r.maxTempC())));
         if (r.problem() != null) line(g, row, tr("ЗАМЕЧАНИЕ"), r.problem());
         Panel panel = new Panel(tr("Итог нагрузки"), g);
-        if (r.maxTempC() == null && !ctx.admin()) panel.getChildren().add(adminRow());
+        if (r.maxTempC() == null && !ctx.admin() && !Os.LINUX) panel.getChildren().add(adminRow());
         resultBox.getChildren().setAll(panel);
     }
 

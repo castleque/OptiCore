@@ -18,7 +18,7 @@ public final class Autostart {
 
     /** Also corrects the path after the folder of OptiCore was moved. */
     public static void set(boolean on) {
-        if (!possible()) return;
+        if (Os.LINUX || !possible()) return;
         try {
             boolean there = Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, KEY, NAME);
             String line = "\"" + TaskScheduler.exePath().orElseThrow() + "\" " + FLAG;

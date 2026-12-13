@@ -116,6 +116,12 @@ public record SortSchedule(DayOfWeek day, LocalTime time) {
                 + "</Task>\n";
     }
 
+    /** The same schedule for a systemd timer: "Fri *-*-* 18:00:00". */
+    public String systemdCalendar() {
+        String at = "*-*-* " + time.format(HM) + ":00";
+        return day == null ? at : dayElement(day).substring(0, 3) + " " + at;
+    }
+
     private static String dayElement(DayOfWeek d) {
         String name = d.name();
         return name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT);

@@ -14,6 +14,10 @@ public final class ForegroundWindow {
     /** Windows does not let a background program do it unless it joins the window in front. Call after show(). */
     public static void take(Stage stage) {
         stage.toFront();
+        if (com.winx.core.Os.LINUX) {
+            stage.requestFocus();
+            return;
+        }
         try {
             User32 u = User32.INSTANCE;
             WinDef.HWND mine = u.FindWindow(null, stage.getTitle());

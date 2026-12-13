@@ -1,5 +1,7 @@
 package com.winx.tools.benchmark.logic;
 
+import com.winx.core.Os;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +42,8 @@ public final class UpgradeAdvisor {
                     .findFirst().orElse(null);
             if (strong != null) {
                 out.add(new Advice(Level.TIP, tr("Две видеокарты"),
-                        tr("В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: Параметры → Система → Дисплей → Графика → выберите игру → «Высокая производительность».", strong)));
+                        Os.LINUX ? tr("В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: в меню приложений нажмите правой кнопкой на игру и выберите запуск на дискретной видеокарте.", strong)
+                                : tr("В ноутбуке встроенная и отдельная {0}. Игры должны запускаться на отдельной: Параметры → Система → Дисплей → Графика → выберите игру → «Высокая производительность».", strong)));
             }
         }
         if (power != null && power.warning() != null) {
@@ -88,7 +91,8 @@ public final class UpgradeAdvisor {
             }
         }
         if (gb > 0 && gb <= 4.5) {
-            out.add(new Advice(Level.CRITICAL, tr("Очень мало памяти"), tr("Установлено {0} — для Windows 10/11 и браузера этого мало. Нужно хотя бы 8 GB, лучше 16 GB.", size(hw.ramTotalBytes()))));
+            out.add(new Advice(Level.CRITICAL, tr("Очень мало памяти"), Os.LINUX ? tr("Установлено {0} — для браузера с вкладками этого мало. Нужно хотя бы 8 GB, лучше 16 GB.", size(hw.ramTotalBytes()))
+                    : tr("Установлено {0} — для Windows 10/11 и браузера этого мало. Нужно хотя бы 8 GB, лучше 16 GB.", size(hw.ramTotalBytes()))));
         } else if (gb > 0 && gb <= 8.5) {
             out.add(new Advice(hw.ramUsedPct() >= 80 ? Level.IMPORTANT : Level.TIP, tr("8 GB памяти — впритык"),
                     tr("Сейчас занято {0}%. Для браузера с вкладками и игр комфортно 16 GB.", Math.round(hw.ramUsedPct()))));
@@ -120,7 +124,7 @@ public final class UpgradeAdvisor {
         if (last != null && sys != null && !sys.media().equals("HDD")) {
             BenchResult.TestResult read = last.get(BenchTest.DISK_READ);
             if (read != null && read.value() < 150 && last.disk() != null && last.disk().toUpperCase(Locale.ROOT)
-                    .startsWith(System.getenv().getOrDefault("SystemDrive", "C:").toUpperCase(Locale.ROOT))) {
+                    .startsWith(Os.systemRoot().toUpperCase(Locale.ROOT))) {
                 out.add(new Advice(Level.IMPORTANT, tr("Системный диск читает медленно"),
                         tr("В последнем тесте — {0} MB/s, для SSD это очень мало. Проверьте, не заполнен ли он почти полностью, и обновите драйвер контроллера дисков.", Math.round(read.value()))));
             }

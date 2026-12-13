@@ -7,6 +7,8 @@ import com.winx.tools.cleaner.logic.CleanCategory.Group;
 import com.winx.tools.cleaner.logic.CleanCategory.Kind;
 import com.winx.tools.cleaner.logic.CleanCategory.Preset;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -115,6 +117,7 @@ class CleanerTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void adminCategoryIsBlockedWithoutRights() throws IOException {
         Path f = file("win/x.log", 10, Duration.ofDays(5));
         Cleaner c = cleaner(false, Set.of(), new FakeBin());
@@ -182,6 +185,7 @@ class CleanerTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void junctionsAreNeverFollowed() throws Exception {
         Path root = Files.createDirectories(dir.resolve("cache"));
         Path outside = Files.createDirectories(dir.resolve("precious"));
@@ -205,6 +209,7 @@ class CleanerTest {
     // ------------------------------------------------------------ catalog
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void catalogNeverTouchesPersonalOrSystemData() {
         Set<String> ids = new HashSet<>();
         for (CleanCategory c : CleanCatalog.all()) {
@@ -231,6 +236,7 @@ class CleanerTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void temporaryFolderTemplateIsTheOnlyBareTemp() {
         // %TEMP% is the single root that is a bare variable: it is the user's temp folder itself
         assertEquals(List.of("%TEMP%"), CleanCatalog.find("temp-user").orElseThrow().roots());
@@ -289,6 +295,7 @@ class CleanerTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void windowsUpdateCacheIsInTheCatalog() {
         CleanCategory wu = CleanCatalog.find("windows-update").orElseThrow();
         assertEquals("Кэш Windows Update", wu.title());
@@ -298,6 +305,7 @@ class CleanerTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void everyProgramCategorySaysWhichProgramItIs() {
         for (CleanCategory c : CleanCatalog.all()) {
             if (c.group() == Group.SYSTEM) continue;
@@ -324,20 +332,20 @@ class CleanerTest {
 
     @Test
     void stoppingInTheMiddleStillTellsWhatWasDeleted() throws IOException {
-        for (int i = 0; i < 50; i++) file("cache/" + i + ".bin", 10, Duration.ofDays(3));
+        for (int i = 0; i < 3000; i++) file("cache/" + i + ".bin", 10, Duration.ofDays(3));
         CancellationToken stop = new CancellationToken();
         Cleaner c = cleaner(false, Set.of(), new FakeBin());
         List<Cleaner.CategoryScan> scan = c.scan(List.of(cat("a", "%TESTROOT%\\cache", null, false, false, List.of()),
                 cat("b", "%TESTROOT%\\cache", null, false, false, List.of())), ProgressListener.NONE, stop);
         Thread watcher = new Thread(() -> {
-            while (dir.resolve("cache").toFile().list().length == 50) Thread.onSpinWait();
+            while (dir.resolve("cache").toFile().list().length == 3000) Thread.onSpinWait();
             stop.cancel();
         });
         watcher.start();
         Cleaner.CleanResult r = c.clean(scan, ProgressListener.NONE, stop);
         assertTrue(r.cancelled());
         assertTrue(r.deletedFiles() > 0);
-        assertEquals(50 - dir.resolve("cache").toFile().list().length, r.deletedFiles());
+        assertEquals(3000 - dir.resolve("cache").toFile().list().length, r.deletedFiles());
         assertEquals(r.deletedFiles() * 10, r.freedBytes());
     }
 }

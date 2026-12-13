@@ -3,6 +3,8 @@ package com.winx.tools.benchmark.logic;
 import com.google.gson.Gson;
 import com.winx.core.DeviceType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -49,6 +51,7 @@ class BenchExtrasTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void powerWarnings() {
         assertNull(new PowerInfo("Сбалансированная", PowerInfo.Mode.BALANCED, false, false).warning());
         assertNull(new PowerInfo("Сбалансированная", null, false, false).warning());
@@ -155,6 +158,7 @@ class BenchExtrasTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void hddAndLittleMemoryAreCritical() {
         HardwareReport hw = hw(List.of(module(4, 2400, 2400), module(4, 2400, 2400)), 2, 8 * GB, 85,
                 List.of(new HardwareReport.Disk("WD", "HDD", "SATA", "Healthy", 1000 * GB, true)), List.of(), 50, false);

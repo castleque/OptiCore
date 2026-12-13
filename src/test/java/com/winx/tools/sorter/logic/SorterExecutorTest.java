@@ -4,6 +4,8 @@ import com.sun.nio.file.ExtendedOpenOption;
 import com.winx.core.CancellationToken;
 import com.winx.core.ProgressListener;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.channels.FileChannel;
@@ -85,6 +87,7 @@ class SorterExecutorTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void lockedFileIsSkippedNotFailed() throws Exception {
         Path locked = file(dir, "busy.pdf", 1);
         file(dir, "free.pdf", 1);

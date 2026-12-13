@@ -67,6 +67,7 @@ public final class AdminClean {
     }
 
     static Result start(AdminScript admin, String exe, CleanCategory c, int minAgeHours) throws IOException, InterruptedException {
+        if (com.winx.core.Os.LINUX) return startLinux(exe, c, minAgeHours);
         Path out = Files.createTempFile("opticore-clean-", ".txt");
         try {
             AdminScript.Result r = admin.runEach(List.of(AdminScript.toFile(command(exe, c, minAgeHours), out)));
@@ -74,6 +75,15 @@ public final class AdminClean {
         } finally {
             Files.deleteIfExists(out);
         }
+    }
+
+    /** Linux: the system asks for the password itself (polkit). */
+    private static Result startLinux(String exe, CleanCategory c, int minAgeHours) throws IOException, InterruptedException {
+        Process p = com.winx.core.Os.command("pkexec", exe, FLAG + c.id(), AGE + minAgeHours).redirectErrorStream(true).start();
+        String text = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        int code = p.waitFor();
+        boolean declined = code == 126 || code == 127; // the window was closed, or the password was wrong
+        return new Result(declined, declined ? null : parse(text));
     }
 
     static Report parse(String text) {

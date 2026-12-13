@@ -42,7 +42,7 @@ public final class SystemInfo {
 
         /** The system drive (usually C:\), or the first one found. */
         public Disk systemDisk() {
-            String sysDrive = System.getenv().getOrDefault("SystemDrive", "C:") + "\\";
+            String sysDrive = Os.systemRoot();
             return disks.stream().filter(d -> d.root().equalsIgnoreCase(sysDrive)).findFirst()
                     .orElse(disks.isEmpty() ? null : disks.get(0));
         }

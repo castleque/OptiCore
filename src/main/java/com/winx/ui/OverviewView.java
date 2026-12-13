@@ -2,6 +2,7 @@ package com.winx.ui;
 
 import com.winx.AppContext;
 import com.winx.core.Format;
+import com.winx.core.Os;
 import com.winx.core.SystemInfo;
 import com.winx.tools.OverviewCard;
 import com.winx.tools.Tool;
@@ -45,7 +46,7 @@ public final class OverviewView extends ScrollPane {
 
         // Logo and name sit on one line, the name centred on the logo; the name never shrinks.
         HBox mark = Logo.mark();
-        Label tagline = new Label("WINDOWS MAINTENANCE TERMINAL  ·  " + News.versionLabel());
+        Label tagline = new Label(Os.pick("WINDOWS", "LINUX") + " MAINTENANCE TERMINAL  ·  " + News.versionLabel());
         tagline.getStyleClass().addAll("muted", "small");
         tagline.setMinWidth(Region.USE_PREF_SIZE);
         VBox logo = new VBox(10, mark, tagline);
@@ -80,6 +81,7 @@ public final class OverviewView extends ScrollPane {
         lowSpace.getStyleClass().add("notice-row");
 
         VBox content = new VBox(22, top, recoveryNotice(), lowSpace, sections);
+        if (Os.LINUX) content.getChildren().remove(1); // restore points are a part of Windows
         content.getStyleClass().add("content");
         setContent(content);
 

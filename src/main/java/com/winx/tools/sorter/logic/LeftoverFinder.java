@@ -35,7 +35,8 @@ public final class LeftoverFinder {
 
     /** Installers are usually not needed a month after installing. */
     public static final Duration INSTALLER_AGE = Duration.ofDays(30);
-    public static final Set<String> INSTALLER_EXTENSIONS = Set.of("exe", "msi", "msix", "appx", "msixbundle");
+    public static final Set<String> INSTALLER_EXTENSIONS = com.winx.core.Os.pick(
+            Set.of("exe", "msi", "msix", "appx", "msixbundle"), Set.of("deb", "rpm", "flatpakref", "run"));
 
     /** Downloads → category → month/site: three levels are enough. */
     private static final int MAX_DEPTH = 3;

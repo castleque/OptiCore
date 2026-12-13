@@ -2,6 +2,8 @@ package com.winx.tools.tweaks.logic;
 
 import com.winx.core.Elevated;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -41,6 +43,7 @@ class UndoTest {
     // ------------------------------------------------------------ admin script
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void scriptReportsTheCodeOfEveryLine() throws Exception {
         AdminScript.Result r = plain().runEach(List.of("cmd /c exit 0", "cmd /c exit 5", "cmd /c exit 3010"));
         assertEquals(List.of(0, 5, 3010), r.codes());
@@ -52,6 +55,7 @@ class UndoTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void percentInANameStaysAsItIs() throws Exception {
         // would be empty (code 1) if cmd replaced the variable
         assertEquals(0, plain().run(List.of("powershell -NoProfile -Command \"if ('%WINDIR%' -eq ('%'+'WINDIR'+'%')) { exit 0 } else { exit 1 }\"")));
@@ -59,6 +63,7 @@ class UndoTest {
 
     /** Same command with the two Windows calls replaced: nothing is created on the computer running the tests. */
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void restorePointIsCheckedNotAssumed() throws Exception {
         String list = "$script:n=7; function Get-ComputerRestorePoint { [pscustomobject]@{SequenceNumber=$script:n} }; ";
         assertEquals(0, restorePoint(list + "function Checkpoint-Computer { $script:n=8 }; "));

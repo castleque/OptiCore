@@ -18,6 +18,7 @@ public final class WindowChrome {
 
     /** Call after {@code stage.show()}. The stage title must be unique at that moment. */
     public static void match(Stage stage) {
+        if (com.winx.core.Os.LINUX) return; // the desktop draws the title bar
         boolean light = Theme.isLight();
         try {
             WinDef.HWND hwnd = User32.INSTANCE.FindWindow(null, stage.getTitle());

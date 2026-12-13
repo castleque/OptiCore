@@ -140,6 +140,7 @@ public final class SettingsView extends ScrollPane {
         VBox content = new VBox(16,
                 new ViewHeader(tr("Настройки"), tr("Внешний вид, права и данные приложения.")),
                 uiPanel, rights, data, aboutPanel);
+        if (com.winx.core.Os.LINUX) content.getChildren().remove(rights); // the system asks for the password where it is needed
         content.getStyleClass().add("content");
         content.setMaxWidth(760);
         setContent(content);

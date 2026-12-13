@@ -5,6 +5,7 @@ import com.sun.jna.Native;
 import com.sun.jna.Structure;
 import com.sun.jna.platform.win32.Guid;
 import com.winx.core.AppLog;
+import com.winx.core.Os;
 
 import java.io.InputStream;
 import java.nio.charset.Charset;
@@ -48,6 +49,7 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
 
     /** A sentence for the screen when the settings slow the test down; null when they do not. */
     public String warning() {
+        if (Os.LINUX) return mode == Mode.EFFICIENCY ? tr("Включён режим экономии энергии — процессор ограничен, баллы будут ниже. Выберите сбалансированный или производительный режим в настройках питания.") : null;
         if (batterySaver) return tr("Включена экономия заряда — процессор ограничен, баллы будут заметно ниже. Выключите её на время теста.");
         if (saverPlan) return tr("Схема питания «Экономия энергии» ограничивает процессор — баллы будут ниже. Для теста выберите «Сбалансированная» или «Высокая производительность».");
         if (mode == Mode.EFFICIENCY) return tr("Режим питания Windows стоит на максимальной экономии энергии — процессор ограничен, баллы будут ниже. Поставьте сбалансированный или производительный: Параметры → Система → Питание → Режим питания.");
@@ -56,12 +58,14 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
 
     /** One line for the screen and the report. */
     public String label() {
+        if (Os.LINUX) return mode == null ? tr("неизвестно") : tr("режим «{0}»", mode.label());
         String p = plan == null ? tr("схема неизвестна") : tr("схема «{0}»", plan);
         return p + (mode == null ? "" : tr(", режим «{0}»", mode.label())) + (batterySaver ? tr(", экономия заряда") : "");
     }
 
     /** Asks Windows for the active power plan. */
     public static PowerInfo read() {
+        if (Os.LINUX) return new PowerInfo(null, linuxMode(), false, false);
         String guid = null;
         String name = null;
         try {
@@ -101,6 +105,27 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
             case HIGH_PLAN -> tr("Высокая производительность");
             case ULTIMATE_PLAN -> tr("Максимальная производительность");
             default -> windowsName == null || windowsName.isBlank() ? tr("своя") : windowsName;
+        };
+    }
+
+    private static Mode linuxMode() {
+        String s = Os.output(5, "powerprofilesctl", "get");
+        if (s == null || s.isBlank()) {
+            try {
+                s = java.nio.file.Files.readString(java.nio.file.Path.of("/sys/firmware/acpi/platform_profile"));
+            } catch (java.io.IOException e) {
+                return null;
+            }
+        }
+        return linuxMode(s);
+    }
+
+    static Mode linuxMode(String profile) {
+        return switch (profile.strip()) {
+            case "power-saver", "low-power", "quiet" -> Mode.EFFICIENCY;
+            case "balanced" -> Mode.BALANCED;
+            case "performance", "balanced-performance" -> Mode.PERFORMANCE;
+            default -> null;
         };
     }
 

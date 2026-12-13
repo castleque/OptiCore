@@ -19,11 +19,12 @@
   <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="JavaFX 21"></a>
   <a href="https://maven.apache.org/"><img src="https://img.shields.io/badge/build-Maven-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=apachemaven&logoColor=white" alt="Built with Maven"></a>
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Windows 10 and 11"></a>
+  <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Linux-x64-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=linux&logoColor=white" alt="Linux x64"></a>
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Android-10%2B-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=android&logoColor=white" alt="Android 10+"></a>
 </p>
 
 <p align="center">
-  <b>OptiCore keeps a Windows computer clean, fast and in order.</b><br>
+  <b>OptiCore keeps a Windows or Linux computer clean, fast and in order.</b><br>
   One program instead of a dozen small utilities, with a companion app for Android.<br>
   It shows what it is going to change and asks before it does.
 </p>
@@ -39,9 +40,16 @@
 </picture>
 </h2>
 
-Download `OptiCore-<version>-windows-x64.zip` (about 51 MB) from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)**.
+Take the file for your system from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)** (about 50 MB):
 
-There is no installer and no separate Java to set up: everything OptiCore needs is inside the folder.
+| System | File |
+|---|---|
+| Windows 10, 11 | `OptiCore-<version>-windows-x64.zip` |
+| Ubuntu, Debian, Linux Mint | `OptiCore-<version>-linux-x64.deb` |
+| Fedora, Arch and other Linux | `OptiCore-<version>-linux-x64.tar.gz` |
+| Android phone, for file transfer | `OptiCore-android.apk` |
+
+There is no separate Java to set up: everything OptiCore needs is inside.
 
 <h2>
 <picture>
@@ -49,6 +57,8 @@ There is no installer and no separate Java to set up: everything OptiCore needs 
   <img src="docs/how-to-install-light.png" alt="How to install" width="166">
 </picture>
 </h2>
+
+**Windows**
 
 1. Unpack the archive into any folder, for example into Documents.
 2. Run `OptiCore\OptiCore.exe`.
@@ -58,6 +68,23 @@ If Windows shows "Windows protected your PC", click **More info**, then **Run an
 
 To update, replace the folder with the new one. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
 
+**Linux**
+
+On Ubuntu, Debian and Mint open a terminal in the folder with the file and install it. OptiCore appears in the application menu:
+
+```bash
+sudo apt install ./OptiCore-*-linux-x64.deb
+```
+
+On other systems unpack the archive and start the program:
+
+```bash
+tar -xzf OptiCore-*-linux-x64.tar.gz
+./OptiCore/bin/OptiCore
+```
+
+To update, install the new file the same way. To remove it, run `sudo apt remove opticore` or delete the folder; settings and history are kept in `~/.config/OptiCore`.
+
 <h2>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/requirements-dark.png">
@@ -65,7 +92,7 @@ To update, replace the folder with the new one. To remove OptiCore, delete the f
 </picture>
 </h2>
 
-- Windows 10 or 11, 64-bit.
+- Windows 10 or 11, 64-bit; or Linux with a desktop, x64: Ubuntu 22.04 or newer, Debian 12 or 13, Mint 21 or newer, a recent Fedora.
 - About 100 MB of free disk space.
 - Languages: Kyrgyz, Russian and English. Dark and white theme.
 - Administrator rights only for some actions; OptiCore asks when it needs them.
@@ -116,6 +143,8 @@ The numbers and files in the pictures are examples.
 | **Internet** | Speed, ping under load, a game test, where the problem is, DNS comparison, monitoring. |
 | **Benchmark** | Processor, memory, disk and graphics scores, a stress test and hardware advice. |
 
+**On Linux** there are Cleanup, Sorting, Transfer, Internet and Benchmark. Cleanup knows the caches of browsers, programs and games, downloaded packages of the system and the trash. The other sections change Windows itself or work inside Explorer, so they are not there. DNS is compared but not changed, and the program works only while its window is open.
+
 Optimization changes nothing until you confirm it. OptiCore remembers the earlier values of Windows settings and can put them back. Removed apps, cleaned files and old update files do not come back this way: apps are installed again from Microsoft Store. Create a restore point before big changes; there is a button for it.
 
 The internet check exchanges test data with public servers such as Cloudflare. OptiCore does not send your settings, history or log anywhere.
@@ -143,10 +172,16 @@ Build `dist\OptiCore\OptiCore.exe` with its own Java inside (close OptiCore firs
 powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1
 ```
 
+On Linux this makes the `.deb` and the `.tar.gz` in `dist`:
+
+```bash
+bash packaging/build-linux.sh
+```
+
 `-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page. A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
 
 - Java 21, JavaFX 21. The package is still called `com.winx`, after the first name of the program, WINX.
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v11.7`
+Current version: `OPTICORE v11.8`

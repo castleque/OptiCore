@@ -1,6 +1,8 @@
 package com.winx.core;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,6 +28,7 @@ class HotkeyTest {
 
     /** Space while typing the name of a file, a held key and other combinations do nothing. */
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void watchedKeyFiresOncePerPress() throws Exception {
         int[] n = new int[1];
         try (NativeLoop loop = new NativeLoop()) {

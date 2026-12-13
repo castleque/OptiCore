@@ -81,8 +81,12 @@ class TransferTest {
     }
 
     private static void until(String what, BooleanSupplier ready) throws InterruptedException {
-        for (int i = 0; i < 3000 && !ready.getAsBoolean(); i++) Thread.sleep(10);
-        assertTrue(ready.getAsBoolean(), what);
+        boolean ok = ready.getAsBoolean(); // once true, not asked again: asking may itself connect
+        for (int i = 0; i < 3000 && !ok; i++) {
+            Thread.sleep(10);
+            ok = ready.getAsBoolean();
+        }
+        assertTrue(ok, what);
     }
 
     private void pair() throws Exception {

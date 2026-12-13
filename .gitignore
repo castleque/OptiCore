@@ -3,7 +3,6 @@ target/
 .idea/
 .vscode/
 dist/
-packaging/winx-256.png
 
 android/.gradle/
 android/build/

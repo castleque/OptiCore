@@ -4,6 +4,8 @@ import com.winx.tools.cleaner.logic.CleanCategory;
 import com.winx.tools.cleaner.logic.Cleaner;
 import com.winx.tools.cleaner.logic.Roots;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -24,6 +26,7 @@ class AdminCleanTest {
     @TempDir Path dir;
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void onlyKnownAdminCategories() {
         assertNotNull(AdminClean.category("temp-windows"));
         assertNull(AdminClean.category("temp-user"), "cleaned in the window itself");
@@ -35,6 +38,7 @@ class AdminCleanTest {
 
     /** %WINDIR% points at a test folder: the fresh file stays, the old one goes, and the report says so. */
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void cleansWindowsTempByTheSameRules() throws Exception {
         Path temp = Files.createDirectories(dir.resolve("Temp"));
         Path old = Files.write(temp.resolve("old.log"), new byte[1000]);

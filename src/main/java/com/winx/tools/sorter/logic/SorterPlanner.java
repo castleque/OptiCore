@@ -101,6 +101,9 @@ public final class SorterPlanner {
         if (attrs instanceof DosFileAttributes dos && (dos.isHidden() || dos.isSystem())) {
             return SortPlan.Reason.HIDDEN;
         }
+        if (com.winx.core.Os.LINUX && name.startsWith(".")) {
+            return SortPlan.Reason.HIDDEN;
+        }
         if (name.startsWith("~$")) {
             return SortPlan.Reason.OFFICE_LOCK;
         }

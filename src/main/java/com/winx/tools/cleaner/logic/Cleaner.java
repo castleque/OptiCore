@@ -98,7 +98,7 @@ public final class Cleaner {
          */
         public boolean present() {
             return !roots.isEmpty() || category.kind() == CleanCategory.Kind.RECYCLE_BIN
-                    || blocked && category.group() == CleanCategory.Group.SYSTEM;
+                    || blocked && !com.winx.core.Os.LINUX && category.group() == CleanCategory.Group.SYSTEM;
         }
     }
 
@@ -157,7 +157,9 @@ public final class Cleaner {
             return new CategoryScan(c, List.of(), false, items, bytes, 0, List.of(), false);
         }
         List<Path> roots = roots(c);
-        if (c.admin() && !admin) {
+        boolean blocked = c.admin() && !admin;
+        // on Linux these folders can be looked at without rights, so the size is known
+        if (blocked && !com.winx.core.Os.LINUX) {
             return new CategoryScan(c, roots, true, 0, 0, 0, List.of(), appRunning, install(c));
         }
         long[] count = new long[3]; // files, bytes, kept
@@ -179,7 +181,7 @@ public final class Cleaner {
         }
         List<FileEntry> biggest = new ArrayList<>(top);
         biggest.sort(Comparator.comparingLong(FileEntry::size).reversed());
-        return new CategoryScan(c, roots, false, count[0], count[1], count[2], List.copyOf(biggest), appRunning, install(c));
+        return new CategoryScan(c, roots, blocked, count[0], count[1], count[2], List.copyOf(biggest), appRunning, install(c));
     }
 
     // ================================================================== clean

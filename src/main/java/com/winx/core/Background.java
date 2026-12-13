@@ -32,6 +32,8 @@ public final class Background {
     }
 
     public static synchronized void set(String toolId, boolean on) {
+        // many Linux desktops have no icons near the clock: a program without a window could not be found again
+        if (Os.LINUX) return;
         if (on ? ACTIVE.add(toolId) : ACTIVE.remove(toolId)) {
             tray();
             onChange.run();
@@ -43,6 +45,7 @@ public final class Background {
     }
 
     private static void tray() {
+        if (Os.LINUX) return;
         try {
             if (!SystemTray.isSupported()) return;
             if (ACTIVE.isEmpty()) {
@@ -68,7 +71,8 @@ public final class Background {
 
     /** A Windows notification from the icon; nothing when there is no icon. */
     public static synchronized void notice(String title, String text) {
-        if (icon != null) icon.displayMessage(title, text, TrayIcon.MessageType.NONE);
+        if (Os.LINUX) Os.start("notify-send", "-a", "OptiCore", title, text);
+        else if (icon != null) icon.displayMessage(title, text, TrayIcon.MessageType.NONE);
     }
 
     public static synchronized void close() {

@@ -5,6 +5,7 @@ import com.winx.core.AppLog;
 import com.winx.core.AppPaths;
 import com.winx.core.Background;
 import com.winx.core.NativeLoop;
+import com.winx.core.Os;
 import com.winx.core.Settings;
 import com.winx.tools.OverviewCard;
 import com.winx.tools.ResidentTool;
@@ -116,6 +117,7 @@ public final class TransferTool implements ResidentTool {
 
     /** Makes the saved switch of the shared clipboard work. */
     void applyClipboard() {
+        if (Os.LINUX) return; // it does not tell other programs that something was copied
         if (ctx.settings().transfer.clipboard) {
             start();
             NativeLoop.shared().clipboard(id(), () -> work.schedule(this::copied, 120, TimeUnit.MILLISECONDS));
@@ -171,8 +173,8 @@ public final class TransferTool implements ResidentTool {
                 s.id = Hub.newId();
                 ctx.saveSettings();
             }
-            String name = System.getenv("COMPUTERNAME");
-            hub = new Hub(s.id, name == null ? "Windows" : name, new DeviceStore(ctx.paths().dataDir().resolve("transfer")),
+            String name = computerName();
+            hub = new Hub(s.id, name, new DeviceStore(ctx.paths().dataDir().resolve("transfer")),
                     new FolderSink(this::folder), new FromHub());
             work.scheduleWithFixedDelay(this::announce, 2, 2, TimeUnit.SECONDS);
         }
@@ -183,6 +185,18 @@ public final class TransferTool implements ResidentTool {
                 AppLog.error("Search for the phone does not start", e);
             }
         }
+    }
+
+    private static String computerName() {
+        String name = System.getenv("COMPUTERNAME");
+        if (Os.LINUX) {
+            try {
+                name = java.nio.file.Files.readString(Path.of("/etc/hostname")).strip();
+            } catch (IOException e) {
+                name = null;
+            }
+        }
+        return name == null || name.isEmpty() ? Os.pick("Windows", "Linux") : name;
     }
 
     Path folder() {

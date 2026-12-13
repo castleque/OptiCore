@@ -6,6 +6,7 @@ import com.winx.core.AppPaths;
 import com.winx.core.Autostart;
 import com.winx.core.Background;
 import com.winx.core.L;
+import com.winx.core.Os;
 import com.winx.core.Privileges;
 import com.winx.core.Settings;
 import com.winx.core.SettingsStore;
@@ -99,20 +100,8 @@ public final class App extends Application {
             createContext();
         }
 
-        com.winx.tools.clipboard.ClipboardTool clipboard = new com.winx.tools.clipboard.ClipboardTool(ctx);
         com.winx.tools.transfer.TransferTool transfer = new com.winx.tools.transfer.TransferTool(ctx);
-        transfer.onText(clipboard::keep);
-        ToolRegistry tools = new ToolRegistry()
-                // Оптимизация
-                .register(new com.winx.tools.cleaner.CleanerTool(ctx))
-                .register(com.winx.tools.tweaks.TweaksTool.all(ctx))
-                // Инструменты
-                .register(new SorterTool(ctx))
-                .register(new com.winx.tools.preview.PreviewTool(ctx))
-                .register(clipboard)
-                .register(transfer)
-                .register(new com.winx.tools.network.NetworkTool(ctx))
-                .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
+        ToolRegistry tools = Os.LINUX ? linuxTools(transfer) : windowsTools(transfer);
 
         window = new MainWindow(stage, ctx, tools);
         for (com.winx.tools.Tool t : tools.all()) if (t instanceof com.winx.tools.ResidentTool r) r.begin();
@@ -125,6 +114,32 @@ public final class App extends Application {
         singleInstance.listen(() -> Platform.runLater(window::activate));
 
         AppLog.info("Started in " + (System.nanoTime() - startNanos) / 1_000_000 + " ms, admin=" + ctx.admin());
+    }
+
+    private ToolRegistry windowsTools(com.winx.tools.transfer.TransferTool transfer) {
+        com.winx.tools.clipboard.ClipboardTool clipboard = new com.winx.tools.clipboard.ClipboardTool(ctx);
+        transfer.onText(clipboard::keep);
+        return new ToolRegistry()
+                // Оптимизация
+                .register(new com.winx.tools.cleaner.CleanerTool(ctx))
+                .register(com.winx.tools.tweaks.TweaksTool.all(ctx))
+                // Инструменты
+                .register(new SorterTool(ctx))
+                .register(new com.winx.tools.preview.PreviewTool(ctx))
+                .register(clipboard)
+                .register(transfer)
+                .register(new com.winx.tools.network.NetworkTool(ctx))
+                .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
+    }
+
+    /** Without what is made of Windows itself: its settings, Explorer and the history of its clipboard. */
+    private ToolRegistry linuxTools(com.winx.tools.transfer.TransferTool transfer) {
+        return new ToolRegistry()
+                .register(new com.winx.tools.cleaner.CleanerTool(ctx))
+                .register(new SorterTool(ctx))
+                .register(transfer)
+                .register(new com.winx.tools.network.NetworkTool(ctx))
+                .register(new com.winx.tools.benchmark.BenchmarkTool(ctx));
     }
 
     /** With a tool on that works without the window, closing the window is not the end. */
@@ -162,6 +177,7 @@ public final class App extends Application {
                 } catch (RuntimeException e) {
                     // our own window cannot open in a broken state: Windows can always show its own
                     AppLog.error("Error dialog failed", e);
+                    if (Os.LINUX) return;
                     Thread t = new Thread(() -> com.sun.jna.Function.getFunction("user32", "MessageBoxW").invokeInt(new Object[]{null,
                             new com.sun.jna.WString(text), new com.sun.jna.WString("OptiCore · " + title), 0x10 /* MB_ICONERROR */}), "error-message");
                     t.setDaemon(true);

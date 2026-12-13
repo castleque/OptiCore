@@ -4,6 +4,8 @@ import java.io.FileInputStream;
 import com.winx.core.CancellationToken;
 import com.winx.core.ProgressListener;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -87,6 +89,7 @@ class SortUndoTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void busyFileStaysUndoable() throws Exception {
         file(dir, "a.pdf", 1);
         file(dir, "b.pdf", 1);

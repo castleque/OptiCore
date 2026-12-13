@@ -18,16 +18,16 @@ import static com.winx.core.L.tr;
  */
 public final class CleanCatalog {
 
-    private static final String BROWSER_ABOUT =
+    static final String BROWSER_ABOUT =
             tr("Только кэш страниц и картинок. Пароли, вход на сайты, история и закладки не трогаются.");
-    private static final String SHADER_ABOUT =
+    static final String SHADER_ABOUT =
             tr("Готовые шейдеры игр. Пересоберутся сами: первый запуск игры будет чуть дольше.");
 
     // install folders, before ALL: static fields are set in order
     private static final String[] STEAM = {"%PROGRAMFILES(X86)%\\Steam", "%PROGRAMFILES%\\Steam", "%LOCALAPPDATA%\\Steam"};
     private static final String[] NVIDIA = {"%PROGRAMFILES%\\NVIDIA Corporation", "%LOCALAPPDATA%\\NVIDIA"};
     private static final String[] AMD = {"%PROGRAMFILES%\\AMD", "%LOCALAPPDATA%\\AMD"};
-    private static final List<CleanCategory> ALL = build();
+    private static final List<CleanCategory> ALL = com.winx.core.Os.LINUX ? LinuxCatalog.build() : build();
 
     private CleanCatalog() {}
 
@@ -39,7 +39,7 @@ public final class CleanCatalog {
         return ALL.stream().filter(c -> c.id().equals(id)).findFirst();
     }
 
-    private static List<CleanCategory> build() {
+    static List<CleanCategory> build() {
         List<CleanCategory> l = new ArrayList<>();
 
         // ---------------------------------------------------------------- system
@@ -223,11 +223,11 @@ public final class CleanCatalog {
         return new String[]{base + "\\Cache", base + "\\Code Cache", base + "\\GPUCache"};
     }
 
-    private static Builder c(String id, Group group, String title, String about) {
+    static Builder c(String id, Group group, String title, String about) {
         return new Builder(id, group, title, about);
     }
 
-    private static final class Builder {
+    static final class Builder {
         private final String id;
         private final Group group;
         private final String title;

@@ -14,6 +14,15 @@ public final class NetFixes {
 
     /** Empties the Windows DNS cache; this needs no administrator rights. */
     public static boolean flushDns() throws InterruptedException {
+        if (com.winx.core.Os.LINUX) {
+            try {
+                Process p = com.winx.core.Os.command("resolvectl", "flush-caches").redirectErrorStream(true)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+                return p.waitFor(15, TimeUnit.SECONDS) && p.exitValue() == 0;
+            } catch (java.io.IOException e) {
+                return true; // no such service: this system keeps no DNS cache
+            }
+        }
         try {
             Process p = new ProcessBuilder("ipconfig", "/flushdns").redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();

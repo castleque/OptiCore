@@ -3,6 +3,7 @@ package com.winx.tools.network;
 import com.winx.AppContext;
 import com.winx.core.AppLog;
 import com.winx.core.Elevated;
+import com.winx.core.Os;
 import com.winx.core.ProgressListener;
 import com.winx.core.TaskRunner;
 import com.winx.tools.network.logic.DnsBench;
@@ -62,6 +63,7 @@ final class DnsPane extends VBox {
         status.managedProperty().bind(status.textProperty().isNotEmpty());
         status.visibleProperty().bind(status.managedProperty());
         FlowPane row = new FlowPane(10, 8, start, stop, auto, mine);
+        if (Os.LINUX) row.getChildren().removeAll(auto, mine); // there DNS is changed in the settings of the desktop
         getChildren().addAll(NetUi.notice(tr("[ i ]  DNS превращает адрес сайта в IP. Быстрый DNS ускоряет открытие новых сайтов, на скорость загрузки и пинг в играх не влияет. Проверка занимает 10–20 секунд и ничего не меняет.")),
                 current, row, status, result);
         refreshCurrent();
@@ -171,7 +173,7 @@ final class DnsPane extends VBox {
             Label failed = NetUi.label(tr("{0} из {1}", row.failed(), row.asked()), row.failed() > 0 ? "rating-bad" : "muted");
             Label note = NetUi.label(row.server().note(), "muted");
             g.addRow(y++, place, name, ip, median, cold, warm, failed, note);
-            if (!row.current() && row.server().secondary() != null) {
+            if (!Os.LINUX && !row.current() && row.server().secondary() != null) {
                 Button use = new Button(tr("[ ПОСТАВИТЬ ]"));
                 use.setMinWidth(Region.USE_PREF_SIZE);
                 use.setDisable(alias == null);

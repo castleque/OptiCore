@@ -18,6 +18,7 @@ public final class Privileges {
     private Privileges() {}
 
     public static boolean isAdmin() {
+        if (Os.LINUX) return "root".equals(System.getProperty("user.name"));
         try {
             return Win32.Shell32Ext.INSTANCE.IsUserAnAdmin() != 0;
         } catch (RuntimeException | UnsatisfiedLinkError e) {
@@ -33,6 +34,7 @@ public final class Privileges {
      *         false if the user declined the UAC prompt or it failed
      */
     public static boolean relaunchAsAdmin() {
+        if (Os.LINUX) return false; // a window with root rights is not opened there
         String exe = ProcessHandle.current().info().command().orElse(null);
         if (exe == null) {
             return false;

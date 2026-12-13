@@ -78,6 +78,8 @@ public final class GpuRamp {
             Class<?> gp = Class.forName("com.sun.prism.GraphicsPipeline");
             Object pipeline = gp.getMethod("getPipeline").invoke(null);
             if (pipeline == null || !pipeline.getClass().getName().equals("com.sun.prism.d3d.D3DPipeline")) {
+                if (pipeline != null && pipeline.getClass().getName().equals("com.sun.prism.es2.ES2Pipeline")) return "OpenGL";
+                if (pipeline != null && com.winx.core.Os.LINUX) return tr("процессор, без видеокарты");
                 return pipeline == null ? null : tr("программная отрисовка или не DirectX ({0})", pipeline.getClass().getSimpleName());
             }
             Class<?> screen = Class.forName("com.sun.glass.ui.Screen");

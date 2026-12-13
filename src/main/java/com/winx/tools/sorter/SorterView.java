@@ -433,7 +433,7 @@ final class SorterView extends VBox {
         if (com.winx.core.TaskScheduler.exePath().isEmpty()) {
             autoCheck.setDisable(true);
             refreshScheduleControls();
-            scheduleStatus.setText(tr("Только в OptiCore.exe"));
+            scheduleStatus.setText(com.winx.core.Os.pick(tr("Только в OptiCore.exe"), tr("Только в установленной программе")));
         } else if (sch.enabled) {
             // re-register on every start: keeps the task pointing at this OptiCore.exe
             applySchedule();
@@ -462,8 +462,9 @@ final class SorterView extends VBox {
         refreshScheduleControls();
         if (enable) scheduleStatus.setText(tr("Настраиваю…"));
         Thread.ofVirtual().name("schedule").start(() -> {
-            String error = enable
-                    ? com.winx.core.TaskScheduler.register(SortSchedule.TASK_NAME, schedule.taskXml(exe.get(), java.time.LocalDate.now()))
+            String error = enable && com.winx.core.Os.LINUX
+                    ? com.winx.core.TaskScheduler.registerTimer(SortSchedule.TASK_NAME, schedule.systemdCalendar(), exe.get(), SortSchedule.AUTO_SORT_FLAG)
+                    : enable ? com.winx.core.TaskScheduler.register(SortSchedule.TASK_NAME, schedule.taskXml(exe.get(), java.time.LocalDate.now()))
                     : com.winx.core.TaskScheduler.remove(SortSchedule.TASK_NAME);
             Platform.runLater(() -> {
                 if (error != null && enable) {

@@ -1,4 +1,10 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.8 | 13.12.2026 | OptiCore for Linux
+- OptiCore now runs on Linux too: the download page has a .deb file for Ubuntu, Debian and Mint and a .tar.gz archive for other systems. No Java needed
+- On Linux there is cleanup, sorting of downloads, file transfer to a phone, the internet check and the benchmark
+- Cleanup on Linux knows the caches of browsers, programs and games, downloaded system packages and the trash. Passwords, history and documents are not touched
+- Windows optimization, quick look and the clipboard stay on Windows only: they are built on its own parts
+
 ## 11.7 | 13.12.2026 | Fixes: the menu near the clock, undoing a sorting, cleanup
 - The menu near the clock: "Open OptiCore" and "Exit" work every time again
 - Sorting: it can be undone even if the program was closed or the power went off in the middle. Files in use by another program can be brought back by undoing again

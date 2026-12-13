@@ -72,7 +72,7 @@ final class CategoryFilesDialog {
     /** Path inside its root, so long cache paths stay readable. */
     private static String shortPath(Cleaner.CategoryScan s, Path p) {
         for (Path r : s.roots()) {
-            if (p.startsWith(r)) return r.getFileName() + "\\" + r.relativize(p);
+            if (p.startsWith(r)) return r.getFileName() + java.io.File.separator + r.relativize(p);
         }
         return p.toString();
     }

@@ -77,7 +77,8 @@ public final class SorterRules {
         m.put(folder("Музыка"), List.of("mp3", "wav", "flac", "ogg", "m4a", "aac", "wma", "opus"));
         m.put(folder("Документы"), List.of("pdf", "doc", "docx", "txt", "rtf", "odt", "xls", "xlsx", "csv", "ppt", "pptx", "md", "epub"));
         m.put(folder("Архивы"), List.of("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso"));
-        m.put(folder("Программы"), List.of("exe", "msi", "msix", "appx", "bat", "cmd"));
+        m.put(folder("Программы"), com.winx.core.Os.pick(List.of("exe", "msi", "msix", "appx", "bat", "cmd"),
+                List.of("deb", "rpm", "appimage", "flatpakref", "flatpak", "snap", "run", "sh", "exe", "msi")));
         m.put(folder("Код"), List.of("java", "py", "js", "ts", "html", "css", "json", "xml", "c", "cpp", "cs", "sql", "jar"));
         m.put(folder("Торренты"), List.of("torrent"));
         return m;

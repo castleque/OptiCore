@@ -6,9 +6,9 @@
 
     <groupId>com.winx</groupId>
     <artifactId>winx</artifactId>
-    <version>11.7</version>
+    <version>11.8</version>
     <name>OptiCore</name>
-    <description>Windows maintenance toolkit</description>
+    <description>Maintenance toolkit for Windows and Linux</description>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

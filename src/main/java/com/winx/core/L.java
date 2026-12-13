@@ -62,7 +62,13 @@ public final class L {
 
     /** The text in the chosen language, with {0}, {1}… replaced by the arguments. */
     public static String tr(String russian, Object... args) {
-        return fill(dictionary.getOrDefault(russian, russian), args);
+        return fill(forSystem(dictionary.getOrDefault(russian, russian)), args);
+    }
+
+    /** Texts are written for Windows; where nothing else differs, Linux only needs its own name in them. */
+    private static String forSystem(String text) {
+        if (!Os.LINUX) return text;
+        return text.replace("Windows", "Linux").replace("WINDOWS", "LINUX").replace("Recycle Bin", "Trash").replace("recycle bin", "trash");
     }
 
     /** The form that goes with a number: 1 файл, 2 файла, 5 файлов; 1 file, 2 files. The forms are already translated. */

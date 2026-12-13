@@ -22,11 +22,29 @@ public final class AppPaths {
 
     /** Uses {@code %APPDATA%\OptiCore}; moves an old {@code %APPDATA%\WINX} there first. */
     public static AppPaths fromEnvironment() {
+        if (Os.LINUX) return new AppPaths(linuxConfig().resolve(APP_DIR_NAME));
         String appData = System.getenv("APPDATA");
         Path base = appData != null && !appData.isBlank()
                 ? Path.of(appData)
                 : Path.of(System.getProperty("user.home"), "AppData", "Roaming");
         return new AppPaths(dataDirIn(base));
+    }
+
+    private static Path linuxConfig() {
+        String dir = System.getenv("XDG_CONFIG_HOME");
+        return dir != null && dir.startsWith("/") ? Path.of(dir) : Path.of(System.getProperty("user.home"), ".config");
+    }
+
+    /** {@code XDG_DOWNLOAD_DIR="$HOME/Загрузки"} from user-dirs.dirs; null when it is not there. */
+    static Path xdgDownloads(String userDirs, String home) {
+        for (String line : userDirs.split("\n")) {
+            String s = line.trim();
+            if (!s.startsWith("XDG_DOWNLOAD_DIR=")) continue;
+            String p = s.substring(s.indexOf('=') + 1).replace("\"", "").replace("$HOME", home);
+            while (p.length() > 1 && p.endsWith("/")) p = p.substring(0, p.length() - 1);
+            return p.startsWith("/") && !p.equals(home) ? Path.of(p) : null; // the home folder itself means "not set"
+        }
+        return null;
     }
 
     /**
@@ -71,6 +89,16 @@ public final class AppPaths {
 
     /** The user's Downloads folder, which may have been moved to another drive. */
     public static Path downloadsDir() {
+        if (Os.LINUX) {
+            String home = System.getProperty("user.home");
+            try {
+                Path p = xdgDownloads(Files.readString(linuxConfig().resolve("user-dirs.dirs")), home);
+                if (p != null) return p;
+            } catch (IOException e) {
+                // no such file: the usual name
+            }
+            return Path.of(home, "Downloads");
+        }
         try {
             String p = Shell32Util.getKnownFolderPath(KnownFolders.FOLDERID_Downloads);
             if (p != null && !p.isBlank()) {

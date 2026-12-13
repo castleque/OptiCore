@@ -2,6 +2,7 @@ package com.winx.tools.cleaner;
 
 import com.winx.AppContext;
 import com.winx.core.Format;
+import com.winx.core.Os;
 import com.winx.core.Privileges;
 import com.winx.core.ProgressListener;
 import com.winx.core.RecycleBinApi;
@@ -113,7 +114,7 @@ final class CleanerView extends VBox {
             state.setMinHeight(Region.USE_PREF_SIZE);
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
-            Label size = new Label(scan.blocked() ? "—" : Format.bytes(scan.bytes()));
+            Label size = new Label(scan.blocked() && scan.bytes() == 0 ? "—" : Format.bytes(scan.bytes()));
             size.getStyleClass().add("summary-total");
             size.setMinWidth(90);
             size.setAlignment(Pos.CENTER_RIGHT);
@@ -418,7 +419,7 @@ final class CleanerView extends VBox {
         if (TaskScheduler.exePath().isEmpty()) {
             autoCheck.setDisable(true);
             refreshScheduleControls();
-            scheduleStatus.setText(tr("Только в OptiCore.exe"));
+            scheduleStatus.setText(Os.pick(tr("Только в OptiCore.exe"), tr("Только в установленной программе")));
         } else if (sch.enabled) {
             applySchedule(); // keeps the task pointing at this OptiCore.exe
         } else {
@@ -445,7 +446,9 @@ final class CleanerView extends VBox {
         if (enable) scheduleStatus.setText(tr("Настраиваю…"));
         String xml = CleanerTool.taskXml(sch, exe.get());
         Thread.ofVirtual().name("schedule").start(() -> {
-            String error = enable ? TaskScheduler.register(AutoClean.TASK_NAME, xml) : TaskScheduler.remove(AutoClean.TASK_NAME);
+            String error = !enable ? TaskScheduler.remove(AutoClean.TASK_NAME)
+                    : Os.LINUX ? TaskScheduler.registerTimer(AutoClean.TASK_NAME, SortSchedule.of(sch.day, sch.time).systemdCalendar(), exe.get(), AutoClean.FLAG)
+                    : TaskScheduler.register(AutoClean.TASK_NAME, xml);
             Platform.runLater(() -> {
                 if (error != null && enable) {
                     scheduleSyncing = true;
@@ -540,7 +543,7 @@ final class CleanerView extends VBox {
         addNote(nothing, tr("Установлено, но чистить нечего: "));
         addNote(noFolders, tr("Папок для очистки нет: "));
         addNote(notInstalled, tr("Не установлено на этом компьютере: "));
-        boolean showAdmin = blocked > 0 && !ctx.admin();
+        boolean showAdmin = blocked > 0 && !ctx.admin() && !Os.LINUX; // there each line has its own button
         adminRow.setManaged(showAdmin);
         adminRow.setVisible(showAdmin);
         adminText.setText(tr("[ ADMIN ] Ещё {0} {1} только с правами администратора: системные временные файлы, обновления, установщики драйверов.", blocked, blocked == 1 ? tr("категория доступна") : tr("категорий доступны")));
@@ -677,6 +680,7 @@ final class CleanerView extends VBox {
             String line = tr("{0} · освобождено {1}", c.title(), Format.bytes(rep.freed())) + (rep.skipped() > 0 ? tr(" · занято {0}", rep.skipped()) : "");
             ctx.actionLog().append("cleaner", line);
             resultLine.setText("[ OK ] " + line);
+            if (Os.LINUX) rescan(); // its size was on the screen
         });
     }
 

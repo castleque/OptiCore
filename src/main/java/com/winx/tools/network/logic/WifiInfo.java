@@ -37,6 +37,7 @@ public record WifiInfo(String ssid, int signalPct, Integer rssi, Double bandGhz,
 
     /** Null when there is no Wi-Fi, it is not connected, or Windows does not tell. */
     public static WifiInfo read() {
+        if (com.winx.core.Os.LINUX) return LinuxNet.wifiInfo();
         try {
             Process p = new ProcessBuilder("netsh", "wlan", "show", "interfaces").redirectErrorStream(true).start();
             byte[] out;

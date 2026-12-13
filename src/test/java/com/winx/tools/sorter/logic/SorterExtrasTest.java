@@ -3,6 +3,8 @@ package com.winx.tools.sorter.logic;
 import com.winx.core.CancellationToken;
 import com.winx.core.ProgressListener;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -89,6 +91,7 @@ class SorterExtrasTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void readsMarkOfTheWebFromTheFile() throws Exception {
         Path f = file(dir, "setup.zip", 3);
         // java.nio refuses ':' in a path; java.io writes the alternate stream (NTFS)
@@ -158,6 +161,7 @@ class SorterExtrasTest {
     }
 
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void findsOnlyOldInstallers() throws Exception {
         file(dir, "old-setup.exe", 10, NOW.minus(Duration.ofDays(45)));
         file(dir, "new-setup.msi", 10, NOW.minus(Duration.ofDays(3)));
