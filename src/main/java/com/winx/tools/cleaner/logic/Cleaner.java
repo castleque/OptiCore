@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 
 import static com.winx.core.L.tr;
 
@@ -101,8 +102,9 @@ public final class Cleaner {
         }
     }
 
+    /** @param cancelled stopped by the user: the numbers are what was deleted before that */
     public record CleanResult(long freedBytes, long deletedFiles, long skippedFiles, long refused,
-                              Map<String, Long> freedByCategory, Duration took) {}
+                              Map<String, Long> freedByCategory, Duration took, boolean cancelled) {}
 
     private final Map<String, String> env;
     private final boolean admin;
@@ -186,9 +188,11 @@ public final class Cleaner {
         Instant start = clock.instant();
         long[] total = new long[4]; // freed, deleted, skipped, refused
         Map<String, Long> byCategory = new LinkedHashMap<>();
+        boolean cancelled = false;
 
         for (int i = 0; i < chosen.size(); i++) {
-            if (t.isCancelled()) {
+            if (cancelled || t.isCancelled()) {
+                cancelled = true;
                 l.log(Level.WARN, tr("Остановлено. Уже удалённое не вернуть, остальное не тронуто."));
                 break;
             }
@@ -215,6 +219,8 @@ public final class Cleaner {
                 List<String> stopped = stopServices(c, l);
                 try {
                     cleanCategory(c, s.appRunning(), l, t, total);
+                } catch (CancellationException e) {
+                    cancelled = true; // what is already deleted still counts
                 } finally {
                     startServices(stopped, l);
                 }
@@ -224,7 +230,7 @@ public final class Cleaner {
             l.log(Level.INFO, tr("{0} · освобождено {1}", c.title(), Format.bytes(freed)));
         }
         l.progress(1, "");
-        return new CleanResult(total[0], total[1], total[2], total[3], byCategory, Duration.between(start, clock.instant()));
+        return new CleanResult(total[0], total[1], total[2], total[3], byCategory, Duration.between(start, clock.instant()), cancelled);
     }
 
     private void cleanCategory(CleanCategory c, boolean appRunning, ProgressListener l, CancellationToken t, long[] total) {
@@ -278,6 +284,7 @@ public final class Cleaner {
                 stopped.add(name);
                 l.log(Level.INFO, tr("Служба «{0}» остановлена на время очистки", serviceName(name)));
             } else {
+                if (!services.isRunning(name)) stopped.add(name); // stopped later than we waited: start it again all the same
                 l.log(Level.WARN, tr("Службу «{0}» остановить не удалось — занятые файлы пропущу", serviceName(name)));
             }
         }
@@ -380,6 +387,7 @@ public final class Cleaner {
 
                 @Override
                 public FileVisitResult visitFile(Path p, BasicFileAttributes a) {
+                    t.throwIfCancelled(); // a folder may hold thousands of files
                     if (!a.isRegularFile() || a.isSymbolicLink() || a.isOther()) return FileVisitResult.CONTINUE;
                     if (match != null && !match.matches(p.getFileName())) return FileVisitResult.CONTINUE;
                     if (cutoff != Instant.MAX && a.lastModifiedTime().toInstant().isAfter(cutoff)) {

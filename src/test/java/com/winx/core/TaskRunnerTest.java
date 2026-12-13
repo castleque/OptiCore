@@ -72,4 +72,36 @@ class TaskRunnerTest {
     private void waitIdle() throws InterruptedException {
         for (int i = 0; i < 100 && runner.current().isPresent(); i++) Thread.sleep(10);
     }
+
+    @Test
+    void nextTaskCanStartRightFromTheResult() throws Exception {
+        for (int i = 0; i < 200; i++) {
+            CompletableFuture<Boolean> second = new CompletableFuture<>();
+            runner.submit("a", false, (l, t) -> 1, ProgressListener.NONE).whenComplete((v, e) -> {
+                try {
+                    runner.submit("b", false, (l, t) -> 2, ProgressListener.NONE).thenAccept(x -> second.complete(true));
+                } catch (TaskRunner.BusyException ex) {
+                    second.complete(false);
+                }
+            });
+            assertTrue(second.get(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void closingWaitsForTheTaskToFinishItsWork() throws Exception {
+        TaskRunner r = new TaskRunner();
+        CountDownLatch started = new CountDownLatch(1);
+        var saved = new java.util.concurrent.atomic.AtomicBoolean();
+        r.submit("sort", false, (l, token) -> {
+            started.countDown();
+            while (!token.isCancelled()) Thread.sleep(5);
+            Thread.sleep(200); // writes the journal
+            saved.set(true);
+            return null;
+        }, ProgressListener.NONE);
+        assertTrue(started.await(5, TimeUnit.SECONDS));
+        r.close();
+        assertTrue(saved.get());
+    }
 }

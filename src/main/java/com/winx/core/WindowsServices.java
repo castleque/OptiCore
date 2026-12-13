@@ -36,7 +36,17 @@ public final class WindowsServices {
             h.service.startService();
             return true;
         } catch (RuntimeException e) {
+            if (isStarting(name)) return true; // it only takes longer than we waited
             AppLog.warn("Cannot start service " + name + ": " + e.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean isStarting(String name) {
+        try (Handle h = open(name, Winsvc.SERVICE_QUERY_STATUS)) {
+            int state = h.service.queryStatus().dwCurrentState;
+            return state == Winsvc.SERVICE_RUNNING || state == Winsvc.SERVICE_START_PENDING;
+        } catch (RuntimeException e) {
             return false;
         }
     }

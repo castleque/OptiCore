@@ -10,6 +10,7 @@ import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.LinkedList;
 import java.util.List;
 
 import static com.winx.core.L.tr;
@@ -21,7 +22,8 @@ import static com.winx.core.L.tr;
  */
 public final class SortUndo {
 
-    public record Result(int restored, int skipped, int errors, int removedDirs, boolean cancelled) {}
+    /** @param left files that are busy now; the sorting can be undone again to bring them back too */
+    public record Result(int restored, int skipped, int errors, int removedDirs, boolean cancelled, int left) {}
 
     /** Puts the files back from the last one to the first. A taken name gets a number; nothing is overwritten. */
     public Result undo(Path journalFile, ProgressListener listener, CancellationToken token) throws IOException {
@@ -34,6 +36,7 @@ public final class SortUndo {
         int skipped = 0;
         int errors = 0;
         boolean cancelled = false;
+        LinkedList<SortJournal.Move> left = new LinkedList<>();
 
         for (int i = moves.size() - 1; i >= 0; i--) {
             if (token.isCancelled()) {
@@ -59,9 +62,11 @@ public final class SortUndo {
                 listener.log(Level.OK, name + " ← " + now.getParent().getFileName());
             } catch (FileSystemException e) {
                 skipped++;
+                left.addFirst(m);
                 listener.log(Level.SKIP, tr("{0} — занят другой программой или нет доступа", name));
             } catch (IOException e) {
                 errors++;
+                left.addFirst(m);
                 listener.log(Level.ERROR, name + " — " + e.getMessage());
             }
         }
@@ -79,11 +84,11 @@ public final class SortUndo {
                     listener.log(Level.SKIP, tr("Папку «{0}» не удалось удалить", dir.getFileName()));
                 }
             }
-            journal.markUndone().save(journalFile);
+            (left.isEmpty() ? journal.markUndone() : journal.withMoves(List.copyOf(left))).save(journalFile);
         }
         listener.progress(1, "");
         listener.log(errors > 0 ? Level.WARN : Level.OK,
                 tr("Возвращено {0} · пропущено {1} · ошибок {2}", restored, skipped, errors));
-        return new Result(restored, skipped, errors, removedDirs, cancelled);
+        return new Result(restored, skipped, errors, removedDirs, cancelled, left.size());
     }
 }

@@ -321,4 +321,23 @@ class CleanerTest {
                 false, false, List.of(), Kind.FILES, List.of());
         assertEquals(CleanCategory.Install.UNKNOWN, cl.install(unknown));
     }
+
+    @Test
+    void stoppingInTheMiddleStillTellsWhatWasDeleted() throws IOException {
+        for (int i = 0; i < 50; i++) file("cache/" + i + ".bin", 10, Duration.ofDays(3));
+        CancellationToken stop = new CancellationToken();
+        Cleaner c = cleaner(false, Set.of(), new FakeBin());
+        List<Cleaner.CategoryScan> scan = c.scan(List.of(cat("a", "%TESTROOT%\\cache", null, false, false, List.of()),
+                cat("b", "%TESTROOT%\\cache", null, false, false, List.of())), ProgressListener.NONE, stop);
+        Thread watcher = new Thread(() -> {
+            while (dir.resolve("cache").toFile().list().length == 50) Thread.onSpinWait();
+            stop.cancel();
+        });
+        watcher.start();
+        Cleaner.CleanResult r = c.clean(scan, ProgressListener.NONE, stop);
+        assertTrue(r.cancelled());
+        assertTrue(r.deletedFiles() > 0);
+        assertEquals(50 - dir.resolve("cache").toFile().list().length, r.deletedFiles());
+        assertEquals(r.deletedFiles() * 10, r.freedBytes());
+    }
 }

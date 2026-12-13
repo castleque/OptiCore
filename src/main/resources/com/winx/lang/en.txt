@@ -927,6 +927,8 @@
   SELECTED  {0} of {1}  ·  {2}
 = [ ОЧИСТИТЬ {0} ]
   [ CLEAN {0} ]
+= [ .. ] Сейчас идёт: {0}. Поищу мусор, когда закончится.
+  [ .. ] Running now: {0}. I will look for junk when it finishes.
 = Ищу мусор
   Looking for junk
 = Поиск мусора
@@ -949,6 +951,10 @@
   Deleting junk
 = Освобождено {0} · удалено {1} {2} · пропущено {3} · {4}
   Freed {0} · deleted {1} {2} · skipped {3} · {4}
+=  (остановлено)
+   (stopped)
+= [ -- ] Остановлено. Освобождено {0} · удалено {1} {2}
+  [ -- ] Stopped. Freed {0} · deleted {1} {2}
 = [ OK ] Освобождено {0} · удалено {1} {2}{3}  ·  диск {4} {5} → {6}
   [ OK ] Freed {0} · deleted {1} {2}{3}  ·  disk {4} {5} → {6}
 =  · занято {0}
@@ -1399,6 +1405,8 @@
   [ CHECK DNS ]
 = [ ВЕРНУТЬ АВТОМАТИЧЕСКИЙ DNS ]
   [ BACK TO AUTOMATIC DNS ]
+= [ ВЕРНУТЬ ПРЕЖНИЙ DNS ]
+  [ BACK TO THE PREVIOUS DNS ]
 = [ i ]  DNS превращает адрес сайта в IP. Быстрый DNS ускоряет открытие новых сайтов, на скорость загрузки и пинг в играх не влияет. Проверка занимает 10–20 секунд и ничего не меняет.
   [ i ]  DNS turns a site's address into an IP. A fast DNS opens new sites quicker; it does not affect download speed or ping in games. The check takes 10–20 seconds and changes nothing.
 = Сейчас: {0}{1}
@@ -1407,6 +1415,8 @@
   could not find out
 =   ·  адаптер «{0}»
     ·  adapter “{0}”
+= прежний DNS
+  the previous DNS
 = Проверка DNS
   DNS check
 = [ .. ] Спрашиваю серверы… {0}%
@@ -1431,12 +1441,18 @@
   “New name” is the first request for a site (the server may have to look it up), “from cache” is a repeated one. The answer is the median of all {0} requests.
 = автоматический DNS (от роутера или провайдера)
   automatic DNS (from the router or provider)
+= Вернуть прежний DNS
+  Back to the previous DNS
+= Вернуть автоматический DNS
+  Back to automatic DNS
 = Вернуть автоматический DNS?
   Go back to automatic DNS?
+= Вернуть прежний DNS?
+  Go back to the previous DNS?
 = Поставить DNS {0}?
   Use DNS {0}?
-= Адаптер «{0}» получит {1}. Это действует для всех сетей этого адаптера.\n\nWindows попросит права администратора. Вернуть как было можно кнопкой «Вернуть автоматический DNS».
-  Adapter “{0}” will get {1}. This applies to all networks of this adapter.\n\nWindows will ask for administrator rights. To undo it, use the “Back to automatic DNS” button.
+= Адаптер «{0}» получит {1}. Это действует для всех сетей этого адаптера.\n\nWindows попросит права администратора. Вернуть как было можно кнопкой «{2}».
+  Adapter “{0}” will get {1}. This applies to all networks of this adapter.\n\nWindows will ask for administrator rights. To undo it, use the “{2}” button.
 = ВЕРНУТЬ
   GO BACK
 = ПОСТАВИТЬ
@@ -1525,6 +1541,8 @@
   no answer
 = обрыв {0} с{1}
   drop of {0} s{1}
+=  — где проблема, не видно: роутер не отвечает на проверку
+   — the cause is unclear: the router does not answer the check
 =  — роутер тоже не отвечал: проблема дома (Wi-Fi или роутер)
    — the router did not answer either: the problem is at home (Wi-Fi or the router)
 =  — роутер отвечал: проблема у провайдера
@@ -2417,6 +2435,8 @@
   [ SORT {0} {1} ]
 = Папки «{0}» нет. Нажмите [ ИЗМЕНИТЬ ].
   There is no folder “{0}”. Press [ CHANGE ].
+= Сейчас идёт: {0}. Посмотрю папку, когда закончится.
+  Running now: {0}. I will look at the folder when it finishes.
 = Смотрю папку…
   Looking at the folder…
 = Сканирование
@@ -2431,14 +2451,14 @@
   Moved %d %s (%s) · skipped %d · errors %d
 = {0}{1}. Вернуть — [ ОТМЕНИТЬ ПРОШЛУЮ ].
   {0}{1}. To undo: [ UNDO THE LAST ONE ].
-=  (остановлено)
-   (stopped)
 = Возвращаю файлы на место
   Putting files back
 = Отмена сортировки
   Undoing the sorting
 = Возвращено {0} {1} · пропущено {2} · ошибок {3}
   Returned {0} {1} · skipped {2} · errors {3}
+= . Остались занятые файлы: закройте их и нажмите [ ОТМЕНИТЬ ПРОШЛУЮ ] ещё раз.
+  . Some files are in use: close them and press [ UNDO THE LAST ONE ] again.
 = Отменена сортировка от {0}: {1}
   Undid the sorting of {0}: {1}
 = Ищу дубликаты и старые установщики
@@ -2509,10 +2529,14 @@
   Wizard: sorting undone, returned {0} {1}
 = {0} возвращено
   {0} returned
+= Вернулось не всё
+  Not everything came back
 = Всё как было
   Everything is as it was
 = Не вернулось: {0}
   Not returned: {0}
+= . Закройте программы, где открыты эти файлы, и отмените сортировку ещё раз.
+  . Close the programs that have these files open and undo the sorting again.
 = Какую папку разобрать
   Which folder to sort
 = {0}  ШАГ {1} ИЗ 3

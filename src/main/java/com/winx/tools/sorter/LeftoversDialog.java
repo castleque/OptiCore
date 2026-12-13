@@ -61,7 +61,7 @@ final class LeftoversDialog {
             if (lines++ >= MAX_LINES) break;
             long days = Duration.between(f.modified(), now).toDays();
             CheckBox cb = new CheckBox(tr("{0}  ·  {1}  ·  {2} дн.", rel(folder, f.path()), Format.bytes(f.size()), days));
-            cb.setSelected(!checks.containsValue(f));
+            cb.setSelected(!checks.containsValue(f) && !result.lastCopy(f));
             if (checks.containsValue(f)) cb.setDisable(true); // already listed as a duplicate
             oldBox.getChildren().add(cb);
             checks.putIfAbsent(cb, f);

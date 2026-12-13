@@ -24,9 +24,10 @@ public final class ConnectionMonitor {
     /** @param netMs null: the internet did not answer; @param routerMs null: no answer or no router */
     public record Sample(double sec, Double netMs, Double routerMs) {}
 
-    /** @param routerToo the router was silent too: the drop was at home, not at the provider */
+    /** @param routerToo the router was silent too: the drop was at home, not at the provider (if the router answers pings at all) */
     public record Outage(double startSec, double lengthSec, boolean routerToo) {}
 
+    /** @param routerLossPct null when the router is unknown or ignores pings: then nobody can be blamed for a drop */
     public record Result(String time, double durationSec, int sent, int lost, double lossPct, Double medianMs, Double p95Ms,
                          Double maxMs, int spikes, List<Outage> outages, Double routerLossPct, String connection,
                          boolean stoppedByUser) {
@@ -101,8 +102,17 @@ public final class ConnectionMonitor {
         return summarize(samples, router != null, connection, byUser);
     }
 
+    /**
+     * The router never answered although the internet did: it ignores pings, so it cannot tell
+     * whose fault a drop is.
+     */
+    static boolean ignoresPings(List<Sample> samples) {
+        return samples.stream().allMatch(s -> s.routerMs() == null) && samples.stream().anyMatch(s -> s.netMs() != null);
+    }
+
     /** Counts losses, jumps and breaks, and decides whether the router or the provider is to blame. */
-    public static Result summarize(List<Sample> samples, boolean hadRouter, String connection, boolean byUser) {
+    public static Result summarize(List<Sample> samples, boolean routerFound, String connection, boolean byUser) {
+        boolean hadRouter = routerFound && !ignoresPings(samples);
         List<Double> answers = new ArrayList<>();
         int lost = 0;
         int routerLost = 0;

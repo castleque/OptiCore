@@ -27,7 +27,7 @@ import static com.winx.core.L.tr;
 /** JavaFX entry point. */
 public final class App extends Application {
 
-    private static final long RELAUNCH_WAIT_MS = 5000;
+    private static final long RELAUNCH_WAIT_MS = 20_000;
     /** "--open=sorter" opens that screen right away (from the automatic sort notification). */
     public static final String OPEN_FLAG = "--open=";
 
@@ -154,8 +154,20 @@ public final class App extends Application {
     private static void installCrashHandler() {
         Thread.UncaughtExceptionHandler handler = (thread, error) -> {
             AppLog.error("Uncaught exception in " + thread.getName(), error);
-            Runnable show = () -> WinxDialog.info(null, tr("Что-то пошло не так"),
-                    tr("[ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).", error.getClass().getSimpleName(), error.getMessage()));
+            String title = tr("Что-то пошло не так");
+            String text = tr("[ ERR ] {0}: {1}\n\nПодробности записаны в opticore0.log (Настройки → Данные).", error.getClass().getSimpleName(), error.getMessage());
+            Runnable show = () -> {
+                try {
+                    WinxDialog.info(null, title, text);
+                } catch (RuntimeException e) {
+                    // our own window cannot open in a broken state: Windows can always show its own
+                    AppLog.error("Error dialog failed", e);
+                    Thread t = new Thread(() -> com.sun.jna.Function.getFunction("user32", "MessageBoxW").invokeInt(new Object[]{null,
+                            new com.sun.jna.WString(text), new com.sun.jna.WString("OptiCore · " + title), 0x10 /* MB_ICONERROR */}), "error-message");
+                    t.setDaemon(true);
+                    t.start();
+                }
+            };
             if (Platform.isFxApplicationThread()) show.run();
             else Platform.runLater(show);
         };

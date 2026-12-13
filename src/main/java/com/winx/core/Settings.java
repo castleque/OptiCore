@@ -99,6 +99,8 @@ public final class Settings {
         public int monitorMinutes = 5;
         /** Own site added to the site check; empty = none. */
         public String customSite = "";
+        /** The user's own DNS servers before OptiCore changed them: adapter name → addresses with commas, empty = automatic. */
+        public java.util.Map<String, String> dnsBefore = new java.util.LinkedHashMap<>();
     }
 
     /** Advanced launch of the internet test; limits are applied in {@link #normalized()}. */
@@ -240,6 +242,7 @@ public final class Settings {
         a.streams = clamp(a.streams, 1, 16);
         a.speedSeconds = clamp(a.speedSeconds, 5, 30);
         if (!java.util.List.of(0, 1, 5, 15, 30, 60).contains(network.monitorMinutes)) network.monitorMinutes = 5;
+        if (network.dnsBefore == null) network.dnsBefore = new java.util.LinkedHashMap<>();
         if (network.customSite == null) network.customSite = "";
         if (network.customSite.length() > 200) network.customSite = "";
         if (network.server == null || !network.server.matches("https?://[^\\s]+")) network.server = new Network().server;

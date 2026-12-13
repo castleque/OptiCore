@@ -256,8 +256,9 @@ final class SorterWizard extends VBox {
             big.getStyleClass().add("big-number");
             HBox number = new HBox(14, big, text(tr("{0} возвращено", SorterTool.files(r.restored()))));
             number.setAlignment(Pos.CENTER_LEFT);
-            show(question(tr("Всё как было")), number,
-                    muted(r.skipped() + r.errors() > 0 ? tr("Не вернулось: {0}", r.skipped() + r.errors()) : ""),
+            show(question(r.left() > 0 ? tr("Вернулось не всё") : tr("Всё как было")), number,
+                    muted(r.skipped() + r.errors() > 0 ? tr("Не вернулось: {0}", r.skipped() + r.errors())
+                            + (r.left() > 0 ? tr(". Закройте программы, где открыты эти файлы, и отмените сортировку ещё раз.") : "") : ""),
                     row(bigPrimary(tr("[ ГОТОВО ]"), onExit)));
         }, this::stepFolder);
     }

@@ -66,6 +66,7 @@ final class MonitorPane extends VBox {
     private int lostRun;
     private double lostSince;
     private boolean routerSilentInRun;
+    private boolean routerAnswers;
     private int durationSec;
 
     MonitorPane(AppContext ctx, NetHistory history, Consumer<Boolean> busyChanged, Runnable saved) {
@@ -135,6 +136,7 @@ final class MonitorPane extends VBox {
         tracker = new ConnectionMonitor.Spikes();
         sent = lostCount = spikeCount = outageCount = lostRun = 0;
         routerSilentInRun = true;
+        routerAnswers = false;
         graph.reset(durationSec > 0 ? durationSec : 60, "ms");
         events.getChildren().clear();
         result.getChildren().clear();
@@ -144,6 +146,7 @@ final class MonitorPane extends VBox {
     /** Updates the live numbers and notices breaks: several lost answers in a row, with or without the router. */
     private void onSample(ConnectionMonitor.Sample s) {
         sent++;
+        if (s.routerMs() != null) routerAnswers = true;
         elapsed.setText(NetUi.duration(s.sec()));
         router.setText(s.routerMs() == null ? tr("нет ответа") : NetUi.ms(s.routerMs()));
         if (s.netMs() == null) {
@@ -160,7 +163,7 @@ final class MonitorPane extends VBox {
             if (lostRun >= ConnectionMonitor.OUTAGE_SECONDS) {
                 outageCount++;
                 double len = s.sec() - lostSince;
-                event("[ XX ]", tr("обрыв {0} с{1}", Math.round(len), routerSilentInRun
+                event("[ XX ]", tr("обрыв {0} с{1}", Math.round(len), !routerAnswers ? tr(" — где проблема, не видно: роутер не отвечает на проверку") : routerSilentInRun
                         ? tr(" — роутер тоже не отвечал: проблема дома (Wi-Fi или роутер)")
                         : tr(" — роутер отвечал: проблема у провайдера")), lostSince, "rating-bad");
             }
@@ -226,7 +229,7 @@ final class MonitorPane extends VBox {
     static String verdict(ConnectionMonitor.Result r) {
         long home = r.outages().stream().filter(ConnectionMonitor.Outage::routerToo).count();
         if (!r.outages().isEmpty()) {
-            return tr("Обрывов: {0}{1}", r.outages().size(), home == r.outages().size() ? tr(" — дома (Wi-Fi или роутер)")
+            return tr("Обрывов: {0}{1}", r.outages().size(), r.routerLossPct() == null ? tr(" — где проблема, не видно: роутер не отвечает на проверку") : home == r.outages().size() ? tr(" — дома (Wi-Fi или роутер)")
                     : home == 0 ? tr(" — у провайдера") : tr(", из них дома {0}", home));
         }
         if (r.lossPct() >= 2) return tr("Связь теряет пакеты");

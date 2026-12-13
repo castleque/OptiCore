@@ -2,6 +2,8 @@ package com.winx.tools.network.logic;
 
 import com.winx.core.AppLog;
 import com.winx.core.CancellationToken;
+import com.sun.jna.platform.win32.Advapi32Util;
+import com.sun.jna.platform.win32.WinReg;
 import oshi.SystemInfo;
 import oshi.hardware.NetworkIF;
 
@@ -10,6 +12,7 @@ import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** The home network part: the router (default gateway), the adapter and its DNS servers. */
 public final class LocalNet {
@@ -28,6 +31,31 @@ public final class LocalNet {
             AppLog.warn("Gateway unknown: " + e.getMessage());
             return null;
         }
+    }
+
+    /** DNS servers (IPv4) set for the adapter by hand; empty when they come from the router. */
+    public static List<String> manualDns(String alias) {
+        if (alias == null) return List.of();
+        String connections = "SYSTEM\\CurrentControlSet\\Control\\Network\\{4D36E972-E325-11CE-BFC1-08002BE10318}";
+        try {
+            for (String id : Advapi32Util.registryGetKeys(WinReg.HKEY_LOCAL_MACHINE, connections)) {
+                String key = connections + "\\" + id + "\\Connection";
+                if (!Advapi32Util.registryKeyExists(WinReg.HKEY_LOCAL_MACHINE, key)
+                        || !Advapi32Util.registryValueExists(WinReg.HKEY_LOCAL_MACHINE, key, "Name")
+                        || !alias.equals(Advapi32Util.registryGetStringValue(WinReg.HKEY_LOCAL_MACHINE, key, "Name"))) continue;
+                String ip = "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\" + id;
+                if (!Advapi32Util.registryValueExists(WinReg.HKEY_LOCAL_MACHINE, ip, "NameServer")) return List.of();
+                return addresses(Advapi32Util.registryGetStringValue(WinReg.HKEY_LOCAL_MACHINE, ip, "NameServer"));
+            }
+        } catch (RuntimeException | LinkageError e) {
+            AppLog.warn("Manual DNS unknown: " + e.getMessage());
+        }
+        return List.of();
+    }
+
+    /** "1.1.1.1,1.0.0.1" → the addresses; anything that is not IPv4 is left out. */
+    static List<String> addresses(String s) {
+        return s == null ? List.of() : Stream.of(s.split("[,\\s]+")).filter(a -> a.matches("\\d{1,3}(\\.\\d{1,3}){3}")).toList();
     }
 
     /** DNS servers Windows uses now, IPv4 first. */

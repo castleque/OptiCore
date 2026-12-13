@@ -64,6 +64,11 @@ public final class LeftoverFinder {
         public boolean isEmpty() {
             return duplicates.isEmpty() && oldInstallers.isEmpty();
         }
+
+        /** The one copy that stays when its duplicates go: deleting it too would leave nothing. */
+        public boolean lastCopy(FileInfo f) {
+            return duplicates.stream().anyMatch(g -> g.keep().equals(f));
+        }
     }
 
     private final Clock clock;

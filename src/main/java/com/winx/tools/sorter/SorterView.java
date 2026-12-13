@@ -72,6 +72,8 @@ import static com.winx.core.L.tr;
  */
 final class SorterView extends VBox {
 
+    private static final double BOTH_OPEN_HEIGHT = 560;
+
     private static final DateTimeFormatter MODIFIED = DateTimeFormatter.ofPattern("dd.MM.yy HH:mm");
     private static final DateTimeFormatter SHORT_WHEN = DateTimeFormatter.ofPattern("dd.MM HH:mm");
     private static final int MAX_SKIP_LINES = 200;
@@ -144,6 +146,8 @@ final class SorterView extends VBox {
     private SortPlan plan;
     private boolean busy;
     private boolean undoable;
+    /** Another task is running; the folder is read when it ends. */
+    private boolean waiting;
     /** The automatic sort already announced, so it is said once. */
     private Path announcedAuto;
 
@@ -182,8 +186,10 @@ final class SorterView extends VBox {
         console.setMinHeight(100);
         console.managedProperty().bind(consoleToggle.selectedProperty());
         console.visibleProperty().bind(consoleToggle.selectedProperty());
-        consoleToggle.selectedProperty().addListener((o, a, on) ->
-                consoleToggle.setText(on ? tr("[ ПОДРОБНЕЕ ▴ ]") : tr("[ ПОДРОБНЕЕ ▾ ]")));
+        consoleToggle.selectedProperty().addListener((o, a, on) -> {
+            consoleToggle.setText(on ? tr("[ ПОДРОБНЕЕ ▴ ]") : tr("[ ПОДРОБНЕЕ ▾ ]"));
+            foldOther(on, settingsToggle);
+        });
 
         fullScreen = List.of(invite, folderRow(), drawer, resultLine, main, progress, bottomBar(), footer(), console);
         getChildren().setAll(fullScreen);
@@ -193,12 +199,23 @@ final class SorterView extends VBox {
         showFolder();
         clearPlan("");
         // Check the folder whenever the screen is shown: files arrive all the time.
+        // another screen may be working: look again as soon as it has finished
+        ctx.taskRunner().addListener(now -> {
+            if (now.isEmpty()) Platform.runLater(() -> {
+                if (waiting && getScene() != null) rescan();
+            });
+        });
         sceneProperty().addListener((o, a, scene) -> {
             if (scene != null) onShown();
         });
     }
 
     // ================================================================== layout
+
+    /** In a low window there is no room for the settings and the details at once: opening one closes the other. */
+    private void foldOther(boolean opened, ToggleButton other) {
+        if (opened && getHeight() > 0 && getHeight() < BOTH_OPEN_HEIGHT) other.setSelected(false);
+    }
 
     /** Step-by-step offer, shown only to someone who has never sorted. */
     private Panel buildInvite() {
@@ -230,8 +247,10 @@ final class SorterView extends VBox {
         changeFolder.setOnAction(e -> chooseFolder());
         leftoversButton.setOnAction(e -> findLeftovers());
         leftoversButton.setTooltip(new Tooltip(tr("Найти дубликаты и старые установщики.")));
-        settingsToggle.selectedProperty().addListener((o, a, on) ->
-                settingsToggle.setText(on ? tr("[ НАСТРОЙКИ ▴ ]") : tr("[ НАСТРОЙКИ ▾ ]")));
+        settingsToggle.selectedProperty().addListener((o, a, on) -> {
+            settingsToggle.setText(on ? tr("[ НАСТРОЙКИ ▴ ]") : tr("[ НАСТРОЙКИ ▾ ]"));
+            foldOther(on, consoleToggle);
+        });
         for (Region r : List.of(caption, folderName, changeFolder, leftoversButton, settingsToggle)) {
             r.setMinWidth(Region.USE_PREF_SIZE);
         }
@@ -622,6 +641,12 @@ final class SorterView extends VBox {
             clearPlan(tr("Папки «{0}» нет. Нажмите [ ИЗМЕНИТЬ ].", folder));
             return;
         }
+        var other = ctx.taskRunner().current();
+        waiting = other.isPresent();
+        if (waiting) {
+            clearPlan(tr("Сейчас идёт: {0}. Посмотрю папку, когда закончится.", other.get().name()));
+            return;
+        }
         clearPlan(tr("Смотрю папку…"));
         run(tr("Сканирование"), false, progressAdapter(), (l, t) -> {
             SortPlan p = SorterTool.planner(settings).scan(folder, l, t);
@@ -675,7 +700,8 @@ final class SorterView extends VBox {
         progress.start(tr("Возвращаю файлы на место"), n);
         run(tr("Отмена сортировки"), true, progressAdapter(), (l, t) -> new SortUndo().undo(chosen.file(), l, t), r -> {
             String line = tr("Возвращено {0} {1} · пропущено {2} · ошибок {3}", r.restored(), SorterTool.files(r.restored()), r.skipped(), r.errors());
-            resultLine.setText((r.errors() > 0 ? "[ !! ] " : "[ OK ] ") + line);
+            resultLine.setText((r.errors() + r.left() > 0 ? "[ !! ] " : "[ OK ] ") + line
+                    + (r.left() > 0 ? tr(". Остались занятые файлы: закройте их и нажмите [ ОТМЕНИТЬ ПРОШЛУЮ ] ещё раз.") : ""));
             ctx.actionLog().append("sorter", tr("Отменена сортировка от {0}: {1}", when, line));
             rescan();
         });

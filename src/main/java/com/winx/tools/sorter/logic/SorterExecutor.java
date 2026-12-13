@@ -83,46 +83,54 @@ public final class SorterExecutor {
         int errors = 0;
         long bytes = 0;
         boolean cancelled = false;
+        if (items.isEmpty()) return new Result(0, 0, 0, 0, false, Duration.ZERO, null);
+        Path journalFile = newJournalFile(start);
+        // without the notes there would be no way back, so an error here stops before the first move
+        MoveLog notes = new MoveLog(notesOf(journalFile), folder.toString(), start.toString());
+        try (notes) {
+            for (int i = 0; i < items.size(); i++) {
+                if (token.isCancelled()) {
+                    cancelled = true;
+                    listener.log(Level.WARN, tr("Остановлено пользователем. Уже перемещённые файлы можно вернуть."));
+                    break;
+                }
+                SortPlan.Item item = items.get(i);
+                listener.progress((double) i / items.size(), item.fileName() + "  →  " + item.category());
 
-        for (int i = 0; i < items.size(); i++) {
-            if (token.isCancelled()) {
-                cancelled = true;
-                listener.log(Level.WARN, tr("Остановлено пользователем. Уже перемещённые файлы можно вернуть."));
-                break;
+                Path targetDir = targetDir(folder, item);
+                try {
+                    createDirectories(folder, targetDir, createdDirs, notes);
+                    Path target = FileNames.freeTarget(targetDir, item.fileName());
+                    notes.moving(item.source(), target);
+                    Files.move(item.source(), target);
+                    moves.add(new SortJournal.Move(item.source().toString(), target.toString()));
+                    bytes += item.size();
+                    String shown = folder.relativize(target).toString();
+                    listener.log(Level.OK, item.fileName() + " → " + shown);
+                } catch (NoSuchFileException e) {
+                    skipped++;
+                    listener.log(Level.SKIP, tr("{0} — файл исчез", item.fileName()));
+                } catch (FileAlreadyExistsException e) {
+                    // a file appeared with the same name between the check and the move
+                    skipped++;
+                    listener.log(Level.SKIP, tr("{0} — имя занято, файл не тронут", item.fileName()));
+                } catch (FileSystemException e) {
+                    // on Windows a file open in another program fails here
+                    skipped++;
+                    listener.log(Level.SKIP, tr("{0} — занят другой программой или нет доступа", item.fileName()));
+                } catch (IOException e) {
+                    errors++;
+                    listener.log(Level.ERROR, item.fileName() + " — " + e.getMessage());
+                }
             }
-            SortPlan.Item item = items.get(i);
-            listener.progress((double) i / items.size(), item.fileName() + "  →  " + item.category());
 
-            Path targetDir = targetDir(folder, item);
-            try {
-                createDirectories(folder, targetDir, createdDirs);
-                Path target = FileNames.freeTarget(targetDir, item.fileName());
-                Files.move(item.source(), target);
-                moves.add(new SortJournal.Move(item.source().toString(), target.toString()));
-                bytes += item.size();
-                String shown = folder.relativize(target).toString();
-                listener.log(Level.OK, item.fileName() + " → " + shown);
-            } catch (NoSuchFileException e) {
-                skipped++;
-                listener.log(Level.SKIP, tr("{0} — файл исчез", item.fileName()));
-            } catch (FileAlreadyExistsException e) {
-                // a file appeared with the same name between the check and the move
-                skipped++;
-                listener.log(Level.SKIP, tr("{0} — имя занято, файл не тронут", item.fileName()));
-            } catch (FileSystemException e) {
-                // on Windows a file open in another program fails here
-                skipped++;
-                listener.log(Level.SKIP, tr("{0} — занят другой программой или нет доступа", item.fileName()));
-            } catch (IOException e) {
-                errors++;
-                listener.log(Level.ERROR, item.fileName() + " — " + e.getMessage());
-            }
         }
-
         Path journal = null;
         if (!moves.isEmpty()) {
-            journal = writeJournal(folder, start, createdDirs, moves);
+            new SortJournal(folder.toString(), start.toString(), createdDirs, moves, false).save(journalFile);
+            journal = journalFile;
         }
+        notes.delete();
         listener.progress(1, "");
         Duration took = Duration.between(start, clock.instant());
         listener.log(errors > 0 ? Level.WARN : Level.OK, String.format(tr("Перемещено %d (%s) · пропущено %d · ошибок %d"),
@@ -139,12 +147,13 @@ public final class SorterExecutor {
     }
 
     /** Creates {@code dir} under {@code root}, remembering every folder that did not exist. */
-    private static void createDirectories(Path root, Path dir, List<String> created) throws IOException {
+    private static void createDirectories(Path root, Path dir, List<String> created, MoveLog notes) throws IOException {
         Deque<Path> missing = new ArrayDeque<>();
         for (Path p = dir; p != null && !p.equals(root) && !Files.exists(p, LinkOption.NOFOLLOW_LINKS); p = p.getParent()) {
             missing.push(p);
         }
         for (Path p : missing) {
+            notes.created(p);
             Files.createDirectory(p);
             created.add(p.toString());
         }
@@ -153,16 +162,19 @@ public final class SorterExecutor {
         }
     }
 
-    /** Saves the journal under a free name with the date. Two sortings within one second do not mix. */
-    private Path writeJournal(Path folder, Instant start, List<String> createdDirs, List<SortJournal.Move> moves)
-            throws IOException {
+    /** A free name with the date for the journal. Two sortings within one second do not mix. */
+    private Path newJournalFile(Instant start) throws IOException {
         Files.createDirectories(journalDir);
         String base = JOURNAL_NAME.format(start.atZone(ZoneId.systemDefault()));
         Path file = journalDir.resolve(base + SortJournal.SUFFIX);
-        for (int n = 1; Files.exists(file); n++) {
+        for (int n = 1; Files.exists(file) || Files.exists(notesOf(file)); n++) {
             file = journalDir.resolve(base + "-" + n + SortJournal.SUFFIX);
         }
-        new SortJournal(folder.toString(), start.toString(), createdDirs, moves, false).save(file);
         return file;
+    }
+
+    private static Path notesOf(Path journalFile) {
+        String name = journalFile.getFileName().toString();
+        return journalFile.resolveSibling(name.substring(0, name.length() - SortJournal.SUFFIX.length()) + MoveLog.SUFFIX);
     }
 }

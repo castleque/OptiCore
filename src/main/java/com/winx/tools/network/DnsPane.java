@@ -11,11 +11,11 @@ import com.winx.tools.network.logic.NetFixes;
 import com.winx.ui.components.Panel;
 import com.winx.ui.components.WinxDialog;
 import javafx.application.Platform;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
@@ -36,10 +36,13 @@ final class DnsPane extends VBox {
     private final Button start = new Button(tr("[ ПРОВЕРИТЬ DNS ]"));
     private final Button stop = new Button(tr("[ ОСТАНОВИТЬ ]"));
     private final Button auto = new Button(tr("[ ВЕРНУТЬ АВТОМАТИЧЕСКИЙ DNS ]"));
+    private final Button mine = new Button(tr("[ ВЕРНУТЬ ПРЕЖНИЙ DNS ]"));
     private final Label current = NetUi.text("", "secondary");
     private final Label status = NetUi.text("", "result-line");
     private final VBox result = new VBox(10);
     private String alias;
+    /** The addresses the user has set by hand, read from Windows. */
+    private List<String> manual = List.of();
     private boolean busy;
 
     DnsPane(AppContext ctx, Consumer<Boolean> busyChanged) {
@@ -52,24 +55,65 @@ final class DnsPane extends VBox {
         stop.setManaged(false);
         stop.setVisible(false);
         auto.setOnAction(e -> apply(null));
-        for (Button b : new Button[]{start, stop, auto}) b.setMinWidth(Region.USE_PREF_SIZE);
+        mine.setOnAction(e -> apply(before()));
+        mine.managedProperty().bind(mine.visibleProperty());
+        mine.setVisible(false);
+        for (Button b : new Button[]{start, stop, auto, mine}) b.setMinWidth(Region.USE_PREF_SIZE);
         status.managedProperty().bind(status.textProperty().isNotEmpty());
         status.visibleProperty().bind(status.managedProperty());
-        HBox row = new HBox(10, start, stop, auto);
-        row.setAlignment(Pos.CENTER_LEFT);
+        FlowPane row = new FlowPane(10, 8, start, stop, auto, mine);
         getChildren().addAll(NetUi.notice(tr("[ i ]  DNS превращает адрес сайта в IP. Быстрый DNS ускоряет открытие новых сайтов, на скорость загрузки и пинг в играх не влияет. Проверка занимает 10–20 секунд и ничего не меняет.")),
                 current, row, status, result);
         refreshCurrent();
     }
 
     private void refreshCurrent() {
-        CompletableFuture.supplyAsync(() -> new Object[]{LocalNet.dnsServers(), LocalNet.adapterAlias()})
-                .thenAccept(a -> Platform.runLater(() -> {
-                    @SuppressWarnings("unchecked") List<String> servers = (List<String>) a[0];
-                    alias = (String) a[1];
+        record Now(List<String> servers, String alias, List<String> manual) {}
+        CompletableFuture.supplyAsync(() -> {
+            String a = LocalNet.adapterAlias();
+            return new Now(LocalNet.dnsServers(), a, LocalNet.manualDns(a));
+        }).thenAccept(now -> Platform.runLater(() -> {
+                    List<String> servers = now.servers();
+                    alias = now.alias();
+                    manual = now.manual();
                     current.setText(tr("Сейчас: {0}{1}", servers.isEmpty() ? tr("не удалось узнать") : String.join(", ", servers), alias == null ? "" : tr("  ·  адаптер «{0}»", alias)));
                     auto.setDisable(busy || alias == null);
+                    showMine();
                 }));
+    }
+
+    /** The user's own servers as they were before OptiCore changed them, or null. */
+    private DnsBench.Server before() {
+        String s = alias == null ? null : ctx.settings().network.dnsBefore.get(alias);
+        return s == null || s.isEmpty() ? null : mine(List.of(s.split(",")));
+    }
+
+    static DnsBench.Server mine(List<String> addresses) {
+        return addresses.isEmpty() ? null : new DnsBench.Server(tr("прежний DNS"), addresses.get(0), addresses.size() > 1 ? addresses.get(1) : null, "");
+    }
+
+    private void showMine() {
+        DnsBench.Server b = before();
+        mine.setVisible(b != null);
+        mine.setDisable(busy);
+        if (b != null) mine.setTooltip(new Tooltip(addresses(b)));
+    }
+
+    private static String addresses(DnsBench.Server s) {
+        return s.secondary() == null ? s.primary() : s.primary() + ", " + s.secondary();
+    }
+
+    private static String compact(DnsBench.Server s) {
+        return addresses(s).replace(" ", "");
+    }
+
+    /** Own servers are remembered before the first change and forgotten when they are back. */
+    private void remember(List<String> was, DnsBench.Server now) {
+        var saved = ctx.settings().network.dnsBefore;
+        DnsBench.Server own = mine(was);
+        saved.putIfAbsent(alias, own == null ? "" : compact(own)); // "" = it was automatic
+        if ((now == null ? "" : compact(now)).equals(saved.get(alias))) saved.remove(alias);
+        ctx.saveSettings();
     }
 
     /** Asks several DNS servers the same names and compares how fast they answer. */
@@ -105,6 +149,7 @@ final class DnsPane extends VBox {
         busy = b;
         start.setDisable(b);
         auto.setDisable(b || alias == null);
+        mine.setDisable(b);
         stop.setManaged(b);
         stop.setVisible(b);
         busyChanged.accept(b);
@@ -142,9 +187,11 @@ final class DnsPane extends VBox {
     private void apply(DnsBench.Server server) {
         if (alias == null) return;
         String what = server == null ? tr("автоматический DNS (от роутера или провайдера)")
-                : server.name() + " (" + server.primary() + ", " + server.secondary() + ")";
-        if (!WinxDialog.confirm(window(), server == null ? tr("Вернуть автоматический DNS?") : tr("Поставить DNS {0}?", server.name()),
-                tr("Адаптер «{0}» получит {1}. Это действует для всех сетей этого адаптера.\n\nWindows попросит права администратора. Вернуть как было можно кнопкой «Вернуть автоматический DNS».", alias, what),
+                : server.name() + " (" + addresses(server) + ")";
+        List<String> was = manual;
+        String back = before() != null || !was.isEmpty() && !ctx.settings().network.dnsBefore.containsKey(alias) ? tr("Вернуть прежний DNS") : tr("Вернуть автоматический DNS");
+        if (!WinxDialog.confirm(window(), server == null ? tr("Вернуть автоматический DNS?") : server.equals(before()) ? tr("Вернуть прежний DNS?") : tr("Поставить DNS {0}?", server.name()),
+                tr("Адаптер «{0}» получит {1}. Это действует для всех сетей этого адаптера.\n\nWindows попросит права администратора. Вернуть как было можно кнопкой «{2}».", alias, what, back),
                 server == null ? tr("ВЕРНУТЬ") : tr("ПОСТАВИТЬ"), false)) {
             return;
         }
@@ -163,6 +210,7 @@ final class DnsPane extends VBox {
                 status.setText(tr("[ -- ] DNS не изменён: права администратора не получены."));
             } else if (code == 0) {
                 status.setText(tr("[ OK ] Готово: {0}.", what));
+                remember(was, server);
                 ctx.actionLog().append("network", tr("DNS адаптера «{0}»: {1}", alias, what));
             } else {
                 status.setText(tr("[ ERR ] Windows не смогла сменить DNS (код {0}).", code));

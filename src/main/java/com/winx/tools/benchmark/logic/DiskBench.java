@@ -6,6 +6,7 @@ import com.winx.core.CancellationToken;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
@@ -26,6 +27,7 @@ public final class DiskBench implements AutoCloseable {
     public static final long MB = 1024 * 1024;
     /** Free space that must stay after the test file is written (FR-B05). */
     public static final long RESERVE = 1024 * MB;
+    private static final String FOLDER = "OptiCore-bench";
     static final int SEQ_BLOCK = (int) MB;
     static final int RANDOM_BLOCK = 4096;
 
@@ -51,7 +53,7 @@ public final class DiskBench implements AutoCloseable {
     public static Path folderFor(String root) {
         String sys = System.getenv().getOrDefault("SystemDrive", "C:") + "\\";
         if (root.equalsIgnoreCase(sys)) return Path.of(System.getProperty("java.io.tmpdir"));
-        return Path.of(root, "OptiCore-bench");
+        return Path.of(root, FOLDER);
     }
 
     /** Enough room for the file plus 1 GB reserve? */
@@ -194,6 +196,10 @@ public final class DiskBench implements AutoCloseable {
     public void close() {
         try {
             Files.deleteIfExists(file);
+            Path dir = file.getParent();
+            if (dir.getFileName() != null && dir.getFileName().toString().equals(FOLDER)) Files.deleteIfExists(dir); // ours
+        } catch (DirectoryNotEmptyException e) {
+            // another test is using it
         } catch (IOException e) {
             AppLog.warn("Cannot delete benchmark file " + file + ": " + e.getMessage());
         }

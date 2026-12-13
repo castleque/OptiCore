@@ -397,4 +397,26 @@ class NetDiagnoseTest {
         s.normalized();
         assertEquals(0, s.network.monitorMinutes, "until stopped is allowed");
     }
+
+    @Test
+    void routerThatIgnoresPingsIsNotBlamed() {
+        List<ConnectionMonitor.Sample> list = new ArrayList<>();
+        for (int i = 1; i <= 40; i++) list.add(s(i, i > 20 && i < 26 ? null : 50.0, null));
+        ConnectionMonitor.Result r = ConnectionMonitor.summarize(list, true, "Wi-Fi", false);
+        assertEquals(1, r.outages().size());
+        assertFalse(r.outages().get(0).routerToo());
+        assertNull(r.routerLossPct());
+
+        list.replaceAll(x -> s(x.sec(), null, null)); // nothing answers at all: Wi-Fi is off
+        assertTrue(ConnectionMonitor.summarize(list, true, "Wi-Fi", false).outages().get(0).routerToo());
+    }
+
+    @Test
+    void manualDnsAddresses() {
+        assertEquals(List.of("1.1.1.1", "1.0.0.1"), LocalNet.addresses("1.1.1.1,1.0.0.1"));
+        assertEquals(List.of("9.9.9.9"), LocalNet.addresses("9.9.9.9 & calc"));
+        assertEquals(List.of(), LocalNet.addresses(""));
+        assertEquals(List.of(), LocalNet.addresses(null));
+        assertEquals(List.of(), LocalNet.manualDns("no such adapter"));
+    }
 }

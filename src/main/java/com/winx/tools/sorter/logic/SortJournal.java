@@ -48,6 +48,11 @@ public record SortJournal(String folder, String createdAt, List<String> createdD
         return new SortJournal(folder, createdAt, createdDirs, moves, true, auto);
     }
 
+    /** The same sorting with only these moves left to undo. */
+    SortJournal withMoves(List<Move> left) {
+        return new SortJournal(folder, createdAt, createdDirs, left, undone, auto);
+    }
+
     public SortJournal markAuto() {
         return new SortJournal(folder, createdAt, createdDirs, moves, undone, true);
     }
@@ -118,6 +123,7 @@ public record SortJournal(String folder, String createdAt, List<String> createdD
         if (!Files.isDirectory(actionsDir)) {
             return result;
         }
+        MoveLog.recover(actionsDir); // a sorting cut short by a power cut can be undone too
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(actionsDir, "*" + SUFFIX)) {
             ds.forEach(result::add);
         } catch (IOException ignored) {

@@ -151,6 +151,8 @@ class SorterExtrasTest {
         assertEquals(1, r.duplicates().size());
         LeftoverFinder.DuplicateGroup g = r.duplicates().get(0);
         assertEquals(dir.resolve("Документы/report.pdf"), g.keep().path());
+        assertTrue(r.lastCopy(g.keep()), "deleting it too would leave nothing");
+        assertFalse(r.lastCopy(g.extra().get(0)));
         assertEquals(List.of(dir.resolve("report (1).pdf")), g.extra().stream().map(LeftoverFinder.FileInfo::path).toList());
         assertEquals(12, g.extraBytes());
     }

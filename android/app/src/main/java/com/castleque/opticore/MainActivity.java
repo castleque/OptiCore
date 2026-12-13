@@ -16,7 +16,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.text.format.Formatter;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -359,8 +358,16 @@ public final class MainActivity extends Activity implements Core.Screen {
         }
     }
 
-    private String size(long bytes) {
-        return Formatter.formatShortFileSize(this, bytes);
+    /** The same way as OptiCore on the computer, so that one file has one size on both screens. */
+    static String size(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double v = bytes;
+        int unit = 0;
+        while (v >= 1024 && unit < 4) {
+            v /= 1024;
+            unit++;
+        }
+        return String.format(java.util.Locale.ROOT, "%.1f %s", v, new String[]{"B", "KB", "MB", "GB", "TB"}[unit]);
     }
 
     /** What is happening to the file, in words: size, speed or the reason of a failure. */

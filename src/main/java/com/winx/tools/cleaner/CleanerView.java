@@ -65,6 +65,8 @@ import static com.winx.core.L.tr;
  */
 final class CleanerView extends VBox {
 
+    private static final double BOTH_OPEN_HEIGHT = 560;
+
     /** Same order as {@link java.time.DayOfWeek}, index 0 = every day. */
     private static final List<String> DAY_CHOICES = List.of(tr("каждый день"), tr("по понедельникам"), tr("по вторникам"),
             tr("по средам"), tr("по четвергам"), tr("по пятницам"), tr("по субботам"), tr("по воскресеньям"));
@@ -107,6 +109,8 @@ final class CleanerView extends VBox {
             Label state = new Label(stateText());
             state.getStyleClass().add(scan.blocked() || scan.appRunning() ? "secondary" : "muted");
             state.setMinWidth(0);
+            state.setWrapText(true);
+            state.setMinHeight(Region.USE_PREF_SIZE);
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
             Label size = new Label(scan.blocked() ? "—" : Format.bytes(scan.bytes()));
@@ -154,6 +158,9 @@ final class CleanerView extends VBox {
 
     // top
     private final Label resultLine = new Label();
+    /** Another task is running; the search starts when it ends. */
+    private boolean waiting;
+    private String waitText = "";
     private final Label foundLabel = new Label();
     private final Button quickButton = new Button(tr("[ БЫСТРО ]"));
     private final Button deepButton = new Button(tr("[ ТЩАТЕЛЬНО ]"));
@@ -217,19 +224,32 @@ final class CleanerView extends VBox {
         console.setMinHeight(100);
         console.managedProperty().bind(consoleToggle.selectedProperty());
         console.visibleProperty().bind(consoleToggle.selectedProperty());
-        consoleToggle.selectedProperty().addListener((o, a, on) ->
-                consoleToggle.setText(on ? tr("[ ПОДРОБНЕЕ ▴ ]") : tr("[ ПОДРОБНЕЕ ▾ ]")));
+        consoleToggle.selectedProperty().addListener((o, a, on) -> {
+            consoleToggle.setText(on ? tr("[ ПОДРОБНЕЕ ▴ ]") : tr("[ ПОДРОБНЕЕ ▾ ]"));
+            foldOther(on, settingsToggle);
+        });
 
         getChildren().setAll(headerRow(), diskRow(), drawer, adminRow, resultLine, listScroll, progress,
                 bottomBar(), footer(), console);
         showDisk(null);
         updateTotal();
+        // another screen may be working: look again as soon as it has finished
+        ctx.taskRunner().addListener(now -> {
+            if (now.isEmpty()) Platform.runLater(() -> {
+                if (waiting && getScene() != null) rescan();
+            });
+        });
         sceneProperty().addListener((o, a, scene) -> {
             if (scene != null) onShown();
         });
     }
 
     // ================================================================== layout
+
+    /** In a low window there is no room for the settings and the details at once: opening one closes the other. */
+    private void foldOther(boolean opened, ToggleButton other) {
+        if (opened && getHeight() > 0 && getHeight() < BOTH_OPEN_HEIGHT) other.setSelected(false);
+    }
 
     private HBox headerRow() {
         Label caption = new Label(tr("МОЖНО ОСВОБОДИТЬ"));
@@ -239,8 +259,10 @@ final class CleanerView extends VBox {
         deepButton.setTooltip(new Tooltip(tr("Всё, кроме Корзины и того, что долго скачивать заново\n(кэш шейдеров Steam, Gradle, Maven, NuGet).")));
         quickButton.setOnAction(e -> applyPreset(false));
         deepButton.setOnAction(e -> applyPreset(true));
-        settingsToggle.selectedProperty().addListener((o, a, on) ->
-                settingsToggle.setText(on ? tr("[ НАСТРОЙКИ ▴ ]") : tr("[ НАСТРОЙКИ ▾ ]")));
+        settingsToggle.selectedProperty().addListener((o, a, on) -> {
+            settingsToggle.setText(on ? tr("[ НАСТРОЙКИ ▴ ]") : tr("[ НАСТРОЙКИ ▾ ]"));
+            foldOther(on, consoleToggle);
+        });
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         for (Region r : List.of(caption, foundLabel, quickButton, deepButton, settingsToggle)) {
@@ -257,9 +279,10 @@ final class CleanerView extends VBox {
         caption.getStyleClass().add("muted");
         caption.setMinWidth(Region.USE_PREF_SIZE);
         diskBar.setPrefWidth(300);
+        diskBar.setMinWidth(100);
         diskBar.setMaxWidth(360);
         diskLabel.getStyleClass().add("secondary");
-        diskLabel.setMinWidth(0);
+        diskLabel.setMinWidth(Region.USE_PREF_SIZE); // the squares give way, not the numbers
         HBox row = new HBox(10, caption, diskBar, diskLabel);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -288,6 +311,7 @@ final class CleanerView extends VBox {
         adminText.getStyleClass().add("secondary");
         adminText.setWrapText(true);
         adminText.setMinWidth(0);
+        adminText.setMinHeight(Region.USE_PREF_SIZE);
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox row = new HBox(10, adminText, spacer, elevate);
@@ -580,6 +604,16 @@ final class CleanerView extends VBox {
     }
 
     private void rescan() {
+        var other = ctx.taskRunner().current();
+        waiting = other.isPresent();
+        if (waiting) {
+            if (resultLine.getText().isEmpty()) {
+                waitText = tr("[ .. ] Сейчас идёт: {0}. Поищу мусор, когда закончится.", other.get().name());
+                resultLine.setText(waitText);
+            }
+            return;
+        }
+        if (resultLine.getText().equals(waitText)) resultLine.setText("");
         progress.start(tr("Ищу мусор"), 0);
         Cleaner cleaner = CleanerTool.cleaner(settings, ctx.admin(), Clock.systemDefaultZone());
         run(tr("Поиск мусора"), progressAdapter(), (l, t) -> cleaner.scan(CleanCatalog.all(), l, t), this::showScan);
@@ -615,8 +649,8 @@ final class CleanerView extends VBox {
             long freeAfter = DiskSpace.system().free();
             new CleanHistory(ctx.paths().historyFile()).add(CleanerTool.entry(r, false, freeBefore, freeAfter));
             String line = tr("Освобождено {0} · удалено {1} {2} · пропущено {3} · {4}", Format.bytes(r.freedBytes()), r.deletedFiles(), CleanerTool.files(r.deletedFiles()), r.skippedFiles(), Format.duration(r.took()));
-            ctx.actionLog().append("cleaner", line);
-            resultLine.setText(tr("[ OK ] Освобождено {0} · удалено {1} {2}{3}  ·  диск {4} {5} → {6}", Format.bytes(r.freedBytes()), r.deletedFiles(), CleanerTool.files(r.deletedFiles()), r.skippedFiles() > 0 ? tr(" · занято {0}", r.skippedFiles()) : "", DiskSpace.system().drive(), Format.bytes(freeBefore), Format.bytes(freeAfter)));
+            ctx.actionLog().append("cleaner", line + (r.cancelled() ? tr(" (остановлено)") : ""));
+            resultLine.setText(r.cancelled() ? tr("[ -- ] Остановлено. Освобождено {0} · удалено {1} {2}", Format.bytes(r.freedBytes()), r.deletedFiles(), CleanerTool.files(r.deletedFiles())) : tr("[ OK ] Освобождено {0} · удалено {1} {2}{3}  ·  диск {4} {5} → {6}", Format.bytes(r.freedBytes()), r.deletedFiles(), CleanerTool.files(r.deletedFiles()), r.skippedFiles() > 0 ? tr(" · занято {0}", r.skippedFiles()) : "", DiskSpace.system().drive(), Format.bytes(freeBefore), Format.bytes(freeAfter)));
             rescan();
         });
     }

@@ -23,6 +23,7 @@ public final class TrayMenu {
     private final Stage owner = new Stage(StageStyle.UTILITY);
     private final Stage stage = new Stage(StageStyle.UNDECORATED);
     private final VBox root = new VBox();
+    private boolean hiding;
 
     /** The menu near the clock. An invisible owner keeps it out of the taskbar. */
     public TrayMenu(Runnable open, Runnable exit) {
@@ -93,8 +94,15 @@ public final class TrayMenu {
         return b;
     }
 
+    /** Closing takes the focus away, and that calls this method again: the second call must not close the owner too early. */
     private void hide() {
-        if (stage.isShowing()) stage.hide();
-        if (owner.isShowing()) owner.hide();
+        if (hiding) return;
+        hiding = true;
+        try {
+            if (stage.isShowing()) stage.hide();
+            if (owner.isShowing()) owner.hide();
+        } finally {
+            hiding = false;
+        }
     }
 }

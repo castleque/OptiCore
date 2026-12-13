@@ -1,4 +1,12 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.7 | 13.12.2026 | Fixes: the menu near the clock, undoing a sorting, cleanup
+- The menu near the clock: "Open OptiCore" and "Exit" work every time again
+- Sorting: it can be undone even if the program was closed or the power went off in the middle. Files in use by another program can be brought back by undoing again
+- Cleanup: after a stop you see how much was deleted. "Extra files" no longer ticks the last copy of an installer
+- Screens no longer show the "Wait" window: the search starts by itself when the other task ends
+- Internet: monitoring does not blame a router that ignores the check. Your own DNS comes back with one button
+- Texts fit into a narrow window, and the computer and the phone show the same file size
+
 ## 11.6 | 13.12.2026 | HTML in Quick look: 3D and everything a browser can do
 - Quick look: pages are shown by the engine of Microsoft Edge that comes with Windows. WebGL2, 3D, games and modern styles work
 - Click the page and the keys go to it: you can type and play. Esc closes the window

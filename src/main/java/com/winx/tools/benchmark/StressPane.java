@@ -24,6 +24,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -204,7 +205,7 @@ final class StressPane extends VBox {
 
     /** Buttons that fill in all the options of a typical check at once. */
     private VBox presetRow() {
-        HBox row = new HBox(8);
+        FlowPane row = new FlowPane(8, 8); // long names go to the next line in a narrow window
         row.setAlignment(Pos.CENTER_LEFT);
         Label caption = new Label(tr("ГОТОВЫЕ ПРОВЕРКИ"));
         caption.getStyleClass().add("muted");
