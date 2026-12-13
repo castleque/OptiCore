@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 11.6 | 13.12.2026 | HTML in Quick look: 3D and everything a browser can do
+- Quick look: pages are shown by the engine of Microsoft Edge that comes with Windows. WebGL2, 3D, games and modern styles work
+- Click the page and the keys go to it: you can type and play. Esc closes the window
+- The program is smaller again, by about 33 MB
+
 ## 11.5 | 13.12.2026 | HTML opens as a page in Quick look
 - Quick look: HTML files are shown as in a browser, with pictures and styles. The buttons "Page" and "Code" switch the view
 - Scripts of the page are off until you turn them on. Links to sites open in your browser

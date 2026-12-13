@@ -132,6 +132,11 @@ public final class PreviewWindow {
         return isShowing() && stage.isFocused();
     }
 
+    /** Keys go to the page inside the window. */
+    boolean typing() {
+        return shown != null && shown.node() instanceof HtmlView h && h.typing();
+    }
+
     public Path file() {
         return file;
     }
@@ -150,7 +155,7 @@ public final class PreviewWindow {
         Theme.apply(scene);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::key);
         stage.setScene(scene);
-        stage.setOnHidden(e -> letGo());
+        stage.setOnHiding(e -> letGo()); // a page needs its window while it is closed
     }
 
     private void key(KeyEvent e) {

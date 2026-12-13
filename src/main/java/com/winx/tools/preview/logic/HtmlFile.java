@@ -39,11 +39,20 @@ public final class HtmlFile implements AutoCloseable {
             Map.entry("ttf", "font/ttf"), Map.entry("otf", "font/otf"), Map.entry("mp3", "audio/mpeg"), Map.entry("ogg", "audio/ogg"),
             Map.entry("wav", "audio/wav"), Map.entry("mp4", "video/mp4"), Map.entry("webm", "video/webm"));
 
+    /** Data that scripts of a page read: models, shaders, levels. Given only from the folder of the page. */
+    private static final Map<String, String> DATA = Map.ofEntries(
+            Map.entry("json", "application/json"), Map.entry("wasm", "application/wasm"), Map.entry("glb", "model/gltf-binary"),
+            Map.entry("gltf", "model/gltf+json"), Map.entry("bin", "application/octet-stream"), Map.entry("obj", "text/plain"),
+            Map.entry("mtl", "text/plain"), Map.entry("hdr", "application/octet-stream"), Map.entry("ktx2", "image/ktx2"),
+            Map.entry("glsl", "text/plain"), Map.entry("vert", "text/plain"), Map.entry("frag", "text/plain"));
+
     /** What to do with a click on a link. */
     public enum Link { INSIDE, BROWSER, NOTHING }
 
-    /** Secret part of the address → the disk of the page. */
-    private static final Map<String, Path> OPEN = new ConcurrentHashMap<>();
+    private record Place(Path disk, Path folder) {}
+
+    /** Secret part of the address → where the page lies. */
+    private static final Map<String, Place> OPEN = new ConcurrentHashMap<>();
     private static HttpServer server;
 
     private final String key = UUID.randomUUID().toString();
@@ -53,7 +62,7 @@ public final class HtmlFile implements AutoCloseable {
         Path p = page.toAbsolutePath().normalize();
         Path root = p.getRoot();
         address = "http://127.0.0.1:" + port() + "/" + key + "/" + encoded(root.relativize(p).toString().replace('\\', '/'));
-        OPEN.put(key, root);
+        OPEN.put(key, new Place(root, p.getParent()));
     }
 
     /** Where the preview finds the page. */
@@ -120,7 +129,7 @@ public final class HtmlFile implements AutoCloseable {
                 x.sendResponseHeaders(404, -1);
                 return;
             }
-            String type = TYPES.get(FileKind.extension(p));
+            String type = TYPES.getOrDefault(FileKind.extension(p), DATA.get(FileKind.extension(p)));
             x.getResponseHeaders().set("Content-Type", type.contains("html") ? type + charset(p) : type);
             x.getResponseHeaders().set("Referrer-Policy", "no-referrer"); // sites do not learn where the page lies
             x.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
@@ -137,12 +146,15 @@ public final class HtmlFile implements AutoCloseable {
     static Path find(String path) {
         if (path == null || path.length() < 2) return null;
         int end = path.indexOf('/', 1);
-        Path root = end < 0 ? null : OPEN.get(path.substring(1, end));
-        if (root == null) return null;
+        Place place = end < 0 ? null : OPEN.get(path.substring(1, end));
+        if (place == null) return null;
+        Path root = place.disk();
         try {
             Path p = root.resolve(path.substring(end + 1)).normalize();
             // checked before the disk is touched: the name may lead to another computer
-            return p.startsWith(root) && TYPES.containsKey(FileKind.extension(p)) && Files.isRegularFile(p) ? p : null;
+            String kind = FileKind.extension(p);
+            boolean given = p.startsWith(root) && (TYPES.containsKey(kind) || DATA.containsKey(kind) && p.startsWith(place.folder()));
+            return given && Files.isRegularFile(p) ? p : null;
         } catch (InvalidPathException e) {
             return null;
         }

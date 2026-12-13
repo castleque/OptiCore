@@ -34,12 +34,16 @@ class HtmlFileTest {
         Path p = page("<p>Привет", StandardCharsets.UTF_8);
         Files.write(dir.resolve("a b.png"), new byte[]{1, 2, 3});
         Files.writeString(dir.resolve("пароли.txt"), "secret");
+        Files.writeString(dir.resolve("other.json"), "{}");
+        Files.writeString(dir.resolve("сайт 1/level.json"), "{}");
         try (HtmlFile f = new HtmlFile(p)) {
             assertArrayEquals(Files.readAllBytes(p), get(f.address()).body());
             assertEquals("text/html; charset=UTF-8", get(f.address()).headers().firstValue("content-type").orElse(""));
             URI here = URI.create(f.address());
             assertArrayEquals(new byte[]{1, 2, 3}, get(here.resolve("../a%20b.png").toString()).body());
             assertEquals(404, get(here.resolve("../%D0%BF%D0%B0%D1%80%D0%BE%D0%BB%D0%B8.txt").toString()).statusCode(), "not a web file");
+            assertEquals(200, get(here.resolve("level.json").toString()).statusCode());
+            assertEquals(404, get(here.resolve("../other.json").toString()).statusCode(), "data from another folder");
             assertEquals(404, get(here.resolve("/a%20b.png").toString()).statusCode(), "without the secret part");
         }
     }

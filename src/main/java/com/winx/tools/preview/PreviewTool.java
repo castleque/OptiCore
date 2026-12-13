@@ -69,7 +69,7 @@ public final class PreviewTool implements ResidentTool {
     private void pressed() {
         Platform.runLater(() -> {
             if (window != null && window.isFocused()) {
-                window.close();
+                if (!window.typing()) window.close();
                 return;
             }
             if (!ExplorerSelection.inFront()) return;

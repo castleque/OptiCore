@@ -2143,14 +2143,18 @@
   GAME
 = {0} ГГц
   {0} GHz
+= Открываю…
+  Opening…
 = [ СТРАНИЦА ]
   [ PAGE ]
 = [ КОД ]
   [ CODE ]
-= Скрипты выключены: страница может выглядеть не полностью
-  Scripts are off: the page may look incomplete
 = [ ВКЛЮЧИТЬ СКРИПТЫ ]
   [ RUN SCRIPTS ]
+= Скрипты выключены: страница может выглядеть не полностью
+  Scripts are off: the page may look incomplete
+= Страницу показать не удалось: нужен Microsoft Edge WebView2. Кнопка «Открыть» покажет её в браузере
+  The page could not be shown: Microsoft Edge WebView2 is needed. The button "Open" shows it in the browser
 = Громкость
   Volume
 = [ ПАУЗА ]
@@ -2265,8 +2269,6 @@
   [ OPEN ]
 = [ В ПАПКЕ ]
   [ IN FOLDER ]
-= Открываю…
-  Opening…
 = Не удалось показать этот файл: он повреждён, защищён паролем или занят другой программой.
   This file cannot be shown: it is damaged, protected with a password or used by another program.
 = Автосортировка: перемещено %d %s (%s) · пропущено %d · ошибок %d · %s

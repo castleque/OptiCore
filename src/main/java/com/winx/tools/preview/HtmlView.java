@@ -1,26 +1,29 @@
 package com.winx.tools.preview;
 
+import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef;
 import com.winx.core.AppLog;
+import com.winx.tools.preview.logic.EdgePage;
 import com.winx.tools.preview.logic.HtmlFile;
 import com.winx.tools.preview.logic.TextFile;
 import com.winx.ui.Desktop;
 import javafx.application.Platform;
-import javafx.concurrent.Worker;
+import javafx.beans.InvalidationListener;
+import javafx.event.EventHandler;
+import javafx.geometry.Bounds;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.web.WebEngine;
-import javafx.scene.web.WebView;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.events.Event;
-import org.w3c.dom.events.EventTarget;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -31,75 +34,74 @@ import static com.winx.core.L.tr;
  * A web page as a browser shows it, with its code one click away. Scripts wait for the user: looking at
  * a downloaded page must not run anything. Links of the internet open in the real browser.
  */
-final class HtmlView extends BorderPane {
+final class HtmlView extends BorderPane implements EdgePage.Owner {
 
     private static final Dimension2D SIZE = new Dimension2D(1240, 800);
 
     private final HtmlFile file;
-    private final WebView web = new WebView();
-    private final WebEngine engine = web.getEngine();
+    private final Path memory;
     private final PreviewLoader.Ready code;
+    /** The window of the engine lies over this place. */
+    private final StackPane place = new StackPane(PreviewWindow.message(tr("Открываю…")));
     private final Button asPage = button(tr("[ СТРАНИЦА ]"));
     private final Button asCode = button(tr("[ КОД ]"));
+    private final Button run = button(tr("[ ВКЛЮЧИТЬ СКРИПТЫ ]"));
+    private final Label note = new Label();
+    private final InvalidationListener fit = o -> fit();
+    private final InvalidationListener moved = o -> moved();
+    private final EventHandler<MouseEvent> back = e -> takeKeys();
     private PreviewWindow.Shown codeShown;
+    private EdgePage page;
+    private Stage stage;
+    private WinDef.HWND window;
+    private boolean inside;
+    private boolean stopped;
 
     static PreviewLoader.Ready load(Path p, PreviewLoader.Ready code, Path memory) throws IOException {
         boolean scripts = HtmlFile.hasScripts(TextFile.read(p).lines());
+        boolean engine = EdgePage.engine() != null;
         HtmlFile file = new HtmlFile(p);
         return () -> {
-            HtmlView v = new HtmlView(file, code, scripts, memory);
+            HtmlView v = new HtmlView(file, code, scripts, memory, engine);
             return new PreviewWindow.Shown(v, "HTML", SIZE, v::stop);
         };
     }
 
-    private HtmlView(HtmlFile file, PreviewLoader.Ready code, boolean scripts, Path memory) {
+    private HtmlView(HtmlFile file, PreviewLoader.Ready code, boolean hasScripts, Path memory, boolean engine) {
         this.file = file;
         this.code = code;
-        engine.setJavaScriptEnabled(false);
-        engine.setUserDataDirectory(memory.toFile());
-        engine.setCreatePopupHandler(f -> null);
-        web.setContextMenuEnabled(false);
-        web.setMinSize(0, 0);
-
+        this.memory = memory;
+        place.setMinSize(0, 0);
         asPage.setOnAction(e -> page());
         asCode.setOnAction(e -> code());
-        Label note = new Label(tr("Скрипты выключены: страница может выглядеть не полностью"));
         note.getStyleClass().addAll("muted", "small");
         note.setMinWidth(0);
-        Button run = button(tr("[ ВКЛЮЧИТЬ СКРИПТЫ ]"));
         run.setOnAction(e -> {
-            engine.setJavaScriptEnabled(true);
-            note.setVisible(false);
+            page.scripts(true);
+            note.setText("");
             run.setVisible(false);
             page();
-            open();
+            page.go(file.address());
         });
-        note.setVisible(scripts);
-        run.setVisible(scripts);
+        run.setVisible(false);
+        run.managedProperty().bind(run.visibleProperty());
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox bar = new HBox(8, asPage, asCode, gap, note, run);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("html-bar");
         setTop(bar);
-
-        engine.getLoadWorker().stateProperty().addListener((o, a, s) -> {
-            if (s == Worker.State.SUCCEEDED) links(engine.getDocument());
-            if (s == Worker.State.FAILED) {
-                AppLog.warn("Page is not shown: " + engine.getLoadWorker().getException());
-                code();
-            }
-        });
-        // a page may send itself to a site: without the address on the screen it could pass for anything
-        engine.locationProperty().addListener((o, a, to) -> {
-            if (to == null || to.isEmpty() || to.startsWith("about:") || file.own(to)) return;
-            Platform.runLater(() -> {
-                stop();
-                code();
-            });
-        });
+        if (!engine) {
+            failed("no WebView2");
+            return;
+        }
+        if (hasScripts) {
+            note.setText(tr("Скрипты выключены: страница может выглядеть не полностью"));
+            run.setVisible(true);
+            run.setDisable(true); // until there is a page
+        }
         page();
-        open();
+        sceneProperty().addListener(o -> Platform.runLater(this::open));
     }
 
     private static Button button(String text) {
@@ -109,15 +111,102 @@ final class HtmlView extends BorderPane {
         return b;
     }
 
+    // ---------- the window of the engine ----------
+
     private void open() {
-        engine.load(file.address());
+        Scene s = getScene();
+        if (stopped || page != null || asPage.isDisabled() || s == null || !(s.getWindow() instanceof Stage w) || !w.isShowing()) return;
+        stage = w;
+        window = User32.INSTANCE.FindWindow(null, w.getTitle());
+        if (window == null) {
+            failed("no window");
+            return;
+        }
+        s.addEventFilter(MouseEvent.MOUSE_PRESSED, back);
+        place.layoutBoundsProperty().addListener(fit);
+        place.localToSceneTransformProperty().addListener(fit);
+        stage.outputScaleXProperty().addListener(fit);
+        stage.xProperty().addListener(moved);
+        stage.yProperty().addListener(moved);
+        EdgePage p = EdgePage.open(window, memory, this);
+        if (!asPage.isDisabled()) page = p; // else it has failed already
     }
 
+    private void fit() {
+        if (page == null || stopped) return;
+        Bounds b = place.localToScene(place.getLayoutBounds());
+        double k = stage.getOutputScaleX();
+        int x = (int) Math.round(b.getMinX() * k);
+        int y = (int) Math.round(b.getMinY() * k);
+        page.place(x, y, (int) Math.round(b.getMaxX() * k) - x, (int) Math.round(b.getMaxY() * k) - y);
+    }
+
+    private void moved() {
+        if (page != null && !stopped) page.moved();
+    }
+
+    /** A click outside the page: keys are for the window again. */
+    private void takeKeys() {
+        if (inside && window != null) User32.INSTANCE.SetFocus(window);
+    }
+
+    /** The user clicked into the page: Space and arrows belong to it, not to the quick look. */
+    boolean typing() {
+        return inside;
+    }
+
+    @Override
+    public void ready(EdgePage p) {
+        page = p;
+        fit();
+        p.visible(getCenter() == place);
+        run.setDisable(false);
+        p.go(file.address());
+    }
+
+    @Override
+    public boolean mayGo(String address, boolean byUser) {
+        if (address.startsWith("about:")) return true;
+        HtmlFile.Link what = file.link(address);
+        if (what == HtmlFile.Link.BROWSER && byUser) Platform.runLater(() -> Desktop.openLink(address));
+        // a page that sends itself to a site stays where it is: without the address on the screen it could pass for anything
+        return what == HtmlFile.Link.INSIDE;
+    }
+
+    @Override
+    public void failed(String why) {
+        AppLog.warn("Page is not shown: " + why);
+        if (page != null) page.close();
+        page = null;
+        inside = false;
+        asPage.setDisable(true);
+        run.setVisible(false);
+        note.setText(tr("Страницу показать не удалось: нужен Microsoft Edge WebView2. Кнопка «Открыть» покажет её в браузере"));
+        code();
+    }
+
+    @Override
+    public void escape() {
+        Platform.runLater(() -> {
+            if (!stopped && stage != null) stage.hide();
+        });
+    }
+
+    @Override
+    public void focus(boolean in) {
+        inside = in;
+    }
+
+    // ---------- page or code ----------
+
     private void page() {
-        show(web, asPage, asCode);
+        if (page != null) page.visible(true);
+        show(place, asPage, asCode);
     }
 
     private void code() {
+        takeKeys();
+        if (page != null) page.visible(false);
         if (codeShown == null) codeShown = code.show();
         show(codeShown.node(), asCode, asPage);
     }
@@ -126,41 +215,21 @@ final class HtmlView extends BorderPane {
         setCenter(n);
         other.getStyleClass().remove("primary");
         if (!now.getStyleClass().contains("primary")) now.getStyleClass().add("primary");
-        Platform.runLater(n::requestFocus); // arrows scroll at once
-    }
-
-    private void links(Document d) {
-        if (d == null) return;
-        ((EventTarget) d).addEventListener("click", this::clicked, true);
-        ((EventTarget) d).addEventListener("submit", Event::preventDefault, true); // nothing is sent from a quick look
-    }
-
-    private void clicked(Event e) {
-        for (org.w3c.dom.Node n = (org.w3c.dom.Node) e.getTarget(); n != null; n = n.getParentNode()) {
-            if (!(n instanceof Element x) || !x.hasAttribute("href")) continue;
-            String target;
-            try {
-                String from = file.own(engine.getLocation()) ? engine.getLocation() : file.address();
-                String href = x.getAttribute("href").strip();
-                target = href.startsWith("#") ? from.replaceFirst("#.*", "") + href : java.net.URI.create(from).resolve(href.replace(" ", "%20")).toString();
-            } catch (IllegalArgumentException bad) {
-                target = null;
-            }
-            HtmlFile.Link what = file.link(target);
-            if (what != HtmlFile.Link.INSIDE) e.preventDefault();
-            if (what == HtmlFile.Link.BROWSER) {
-                String address = target;
-                Platform.runLater(() -> Desktop.openLink(address));
-            }
-            return;
-        }
+        Platform.runLater(n::requestFocus);
     }
 
     /** Sound and scripts must not go on behind the closed window. */
     private void stop() {
-        engine.getLoadWorker().cancel();
-        engine.setJavaScriptEnabled(false);
-        engine.loadContent("");
+        if (stopped) return;
+        takeKeys();
+        stopped = true;
+        if (page != null) page.close();
+        if (stage != null) {
+            stage.getScene().removeEventFilter(MouseEvent.MOUSE_PRESSED, back);
+            stage.outputScaleXProperty().removeListener(fit);
+            stage.xProperty().removeListener(moved);
+            stage.yProperty().removeListener(moved);
+        }
         file.close();
         if (codeShown != null) codeShown.close().run();
     }
