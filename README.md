@@ -1,13 +1,13 @@
-<p align="center">
-  <img src="docs/banner.png" alt="OptiCore on a computer finds 5.9 GB of junk; the app on an Android phone receives a file over Wi-Fi" width="100%">
-</p>
-
 <h1 align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
   <img src="docs/logo-light.png" alt="OptiCore" width="520">
 </picture>
 </h1>
+
+<p align="center">
+  <img src="docs/banner.png" alt="OptiCore on a computer finds 5.9 GB of junk; the app on an Android phone receives a file over Wi-Fi" width="100%">
+</p>
 
 <p align="center">
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/github/v/release/castleque/OptiCore?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Latest release"></a>
