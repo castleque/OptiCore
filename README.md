@@ -1,5 +1,12 @@
+<p align="center">
+  <img src="docs/banner.png" alt="OptiCore on a computer finds 5.9 GB of junk; the app on an Android phone receives a file over Wi-Fi" width="100%">
+</p>
+
 <h1 align="center">
-  <img src="docs/banner.png" alt="OptiCore: Windows maintenance terminal. The program on a computer and the app on an Android phone" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+  <img src="docs/logo-light.png" alt="OptiCore" width="520">
+</picture>
 </h1>
 
 <p align="center">
@@ -70,6 +77,27 @@ To update, replace the folder with the new one. To remove OptiCore, delete the f
   <img src="docs/features-light.png" alt="What it does" width="142">
 </picture>
 </h2>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screen-cleanup.png" alt="Cleanup: Shows how much space can be freed before anything is deleted"><br><b>Cleanup</b><br>Shows how much space can be freed before anything is deleted</td>
+    <td width="50%" valign="top"><img src="docs/screen-privacy.png" alt="Windows optimization: Every setting explained, with its current state"><br><b>Windows optimization</b><br>Every setting explained, with its current state</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screen-sorting.png" alt="Sorting: Downloads go into folders; any sorting can be undone"><br><b>Sorting</b><br>Downloads go into folders; any sorting can be undone</td>
+    <td width="50%" valign="top"><img src="docs/screen-quick-look.png" alt="Quick look: Space in Explorer opens a file at once"><br><b>Quick look</b><br>Space in Explorer opens a file at once</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screen-clipboard.png" alt="Clipboard: Everything you copied, in tabs and with search"><br><b>Clipboard</b><br>Everything you copied, in tabs and with search</td>
+    <td width="50%" valign="top"><img src="docs/screen-transfer.png" alt="Transfer: Files go straight to the phone, without the internet"><br><b>Transfer</b><br>Files go straight to the phone, without the internet</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screen-internet.png" alt="Internet: Speed, ping and whether it is enough for games and calls"><br><b>Internet</b><br>Speed, ping and whether it is enough for games and calls</td>
+    <td width="50%" valign="top"><img src="docs/screen-benchmark.png" alt="Benchmark: Scores for the processor, memory and disk"><br><b>Benchmark</b><br>Scores for the processor, memory and disk</td>
+  </tr>
+</table>
+
+The numbers and files in the pictures are examples.
 
 | Section | What is in it |
 |---|---|
