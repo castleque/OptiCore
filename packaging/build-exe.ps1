@@ -30,6 +30,8 @@ if (-not $version) { throw "No version found in $newsFile" }
 Write-Host "> version $version" -ForegroundColor Gray
 
 Write-Host '> mvn package' -ForegroundColor Gray
+# Libraries the program no longer uses stay here from older builds.
+if (Test-Path (Join-Path $root 'target\app')) { Remove-Item -Recurse -Force (Join-Path $root 'target\app') }
 & mvn -q -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw 'Maven build failed' }
 
