@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The common queue: one job at a time, cancelling, and recovery after a failure. */
 class TaskRunnerTest {
 
     private final TaskRunner runner = new TaskRunner();

@@ -101,6 +101,7 @@ public final class ClipboardTool implements ResidentTool {
         }
     }
 
+    /** Opens the saved history in the background: decrypting it may take a moment. */
     private void open() {
         work.execute(() -> {
             if (store != null) return;
@@ -113,6 +114,7 @@ public final class ClipboardTool implements ResidentTool {
         });
     }
 
+    /** Takes what has just been copied. Called each time the clipboard changes. */
     private void take() {
         ClipStore h = store;
         if (h == null || !ctx.settings().clipboard.enabled) return;

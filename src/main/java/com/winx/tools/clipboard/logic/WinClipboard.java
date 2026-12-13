@@ -130,6 +130,7 @@ public final class WinClipboard {
         return b != null && b.length >= 4 && b[0] == 0;
     }
 
+    /** Names of the copied files. Windows gives the length first, then the name itself. */
     private static List<String> files(Pointer drop) {
         List<String> out = new ArrayList<>();
         if (drop == null) return out;
@@ -142,6 +143,7 @@ public final class WinClipboard {
         return out;
     }
 
+    /** Copies the data out of the clipboard memory, or returns null when it is too big. */
     private static byte[] bytes(Pointer h, long max) {
         if (h == null) return null;
         long size = K.INSTANCE.GlobalSize(h).longValue();
@@ -200,6 +202,7 @@ public final class WinClipboard {
         return (User32.INSTANCE.GetAsyncKeyState(vk) & 0x8000) != 0;
     }
 
+    /** Presses or releases a key the way a keyboard does. Used to paste into another program. */
     private static void key(int vk, boolean up) {
         WinUser.INPUT in = new WinUser.INPUT();
         in.type = new WinDef.DWORD(WinUser.INPUT.INPUT_KEYBOARD);

@@ -45,6 +45,7 @@ final class ComparePane extends VBox {
                 new Panel(tr("Нагрузка · последние 5"), stressEmpty, stress));
     }
 
+    /** Draws the saved runs again, newest first, each with the difference from the comparable run before it. */
     void refresh() {
         List<BenchResult> all = history.latestRuns(100);
         runs.getChildren().clear();

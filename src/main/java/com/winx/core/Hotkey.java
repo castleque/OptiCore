@@ -71,6 +71,7 @@ public record Hotkey(int mods, int vk) {
         return (mods & ~SHIFT) == 0 && (vk >= '0' && vk <= 'Z' || vk == 0xC0 || vk == 0x20);
     }
 
+    /** The way the combination is shown and saved, for example "Ctrl+Alt+V". */
     @Override
     public String toString() {
         List<String> p = new ArrayList<>();

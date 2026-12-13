@@ -43,6 +43,7 @@ final class DebloatPane extends VBox {
         tc.load(Debloat::installed, this::show);
     }
 
+    /** Shows only the known extra programs that are really installed. */
     private void show(Set<String> installed) {
         if (installed == null) {
             note.setText(tr("Не удалось получить список приложений."));
@@ -61,6 +62,7 @@ final class DebloatPane extends VBox {
         showOneDrive();
     }
 
+    /** The removed programs, each with a link to the Microsoft Store to get it back. */
     private void showRemoved(List<Debloat.App> apps) {
         removedBox.getChildren().clear();
         if (apps.isEmpty()) return;
@@ -75,6 +77,7 @@ final class DebloatPane extends VBox {
                 Ui.muted(tr("Чтобы вернуть приложение, установите его из Microsoft Store."))));
     }
 
+    /** Removes the programs whose mark was taken off. OptiCore cannot return them, so it asks first. */
     private void remove(Map<Debloat.App, Boolean> wanted) {
         List<Debloat.App> gone = wanted.entrySet().stream().filter(e -> !e.getValue()).map(Map.Entry::getKey).toList();
         if (gone.isEmpty()) return;
@@ -97,6 +100,7 @@ final class DebloatPane extends VBox {
         });
     }
 
+    /** OneDrive is not a Store app, so it has its own button. Files in its folder stay on the disk. */
     private void showOneDrive() {
         oneDrive.getChildren().clear();
         File exe = Debloat.oneDrive();

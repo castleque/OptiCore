@@ -26,6 +26,7 @@ public final class GameTest {
     /** More packets than this waiting for an answer: the line is choking, the tick counts as lost. */
     static final int MAX_IN_FLIGHT = 256;
 
+    /** What the game test sends. Values outside the limits are moved to the nearest allowed one. */
     public record Config(int tickRate, int packetBytes, boolean randomSize, int durationSec) {
         public static final Config DEFAULT = new Config(64, 1000, false, 10);
 

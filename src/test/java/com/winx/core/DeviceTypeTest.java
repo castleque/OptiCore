@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** A laptop or a desktop, and the name of the model without the placeholders of makers. */
 class DeviceTypeTest {
 
     @Test

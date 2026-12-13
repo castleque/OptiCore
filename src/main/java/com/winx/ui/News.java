@@ -40,6 +40,7 @@ public final class News {
 
     private News() {}
 
+    /** The list of changes in the current language, read once. */
     public static synchronized List<Entry> all() {
         if (cache == null) {
             try (InputStream in = News.class.getResourceAsStream(RESOURCE)) {

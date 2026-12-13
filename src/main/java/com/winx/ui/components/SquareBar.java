@@ -54,6 +54,7 @@ public final class SquareBar extends Region {
         return CELL;
     }
 
+    /** Shows as many squares as fit into the width. */
     @Override
     protected void layoutChildren() {
         int n = (int) Math.max(MIN_CELLS, Math.min(MAX_CELLS, Math.floor((getWidth() + GAP) / (CELL + GAP))));

@@ -24,6 +24,7 @@ public final class LogView extends VBox {
     private final StackPane body = new StackPane();
     private final EmptyState empty = new EmptyState("log", tr("Журнал пуст. Здесь появится всё, что OptiCore изменит на компьютере."));
 
+    /** The screen of the log: what OptiCore has done, for the user and not for the programmer. */
     public LogView(AppContext ctx) {
         super(16);
         this.ctx = ctx;
@@ -44,6 +45,7 @@ public final class LogView extends VBox {
         refresh();
     }
 
+    /** Reads the latest lines again and scrolls to the newest one. */
     public void refresh() {
         List<String> lines = ctx.actionLog().readLast(MAX_LINES);
         if (lines.isEmpty()) {

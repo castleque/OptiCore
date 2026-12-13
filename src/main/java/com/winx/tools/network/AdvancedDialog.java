@@ -49,6 +49,7 @@ final class AdvancedDialog {
         return new AdvancedDialog(settings).open(owner);
     }
 
+    /** Builds the window and waits for it. Edits a copy, so "Cancel" leaves the settings as they were. */
     private boolean open(Window owner) {
         Stage stage = Dialogs.stage(owner, tr("Расширенный запуск"));
         copy(target, draft);
@@ -180,6 +181,7 @@ final class AdvancedDialog {
         return s;
     }
 
+    /** A row with a name, a control and an [ i ] mark that explains it. */
     private void addRow(String name, Node control, String about) {
         Label n = new Label(name);
         n.getStyleClass().add("secondary");
@@ -208,6 +210,7 @@ final class AdvancedDialog {
         estimate.setText(tr("Тест займёт около {0} с{1}.", sec, packets));
     }
 
+    /** Copies all the fields from one set of options to another. */
     static void copy(Settings.NetworkAdvanced from, Settings.NetworkAdvanced to) {
         to.pings = from.pings;
         to.bufferbloat = from.bufferbloat;

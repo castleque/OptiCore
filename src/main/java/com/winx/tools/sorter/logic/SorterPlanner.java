@@ -93,6 +93,7 @@ public final class SorterPlanner {
         }
     }
 
+    /** Why a file has to stay where it is, or null when it may be moved. */
     private SortPlan.Reason skipReason(String name, BasicFileAttributes attrs, Instant tooNew) {
         if (attrs.isSymbolicLink() || attrs.isOther()) {
             return SortPlan.Reason.LINK;

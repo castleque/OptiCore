@@ -18,6 +18,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The part of the cleaner that runs with administrator rights touches only the known folders. */
 class AdminCleanTest {
 
     @TempDir Path dir;

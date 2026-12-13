@@ -24,6 +24,7 @@ final class CategoryFilesDialog {
 
     private CategoryFilesDialog() {}
 
+    /** Shows the biggest files of one category before they are deleted. */
     static void show(Window owner, Cleaner.CategoryScan s) {
         Stage stage = Dialogs.stage(owner, s.category().title());
 

@@ -59,6 +59,7 @@ final class TweakListPane extends VBox {
         revertAll.setManaged(revertAll.isVisible());
     }
 
+    /** The small print under a switch: its state now, what it needs and what it changes. */
     private Node details(Tweak t) {
         FlowPane tags = new FlowPane(6, 4);
         Tweak.State s = tc.engine.state(t);
@@ -82,6 +83,7 @@ final class TweakListPane extends VBox {
         return new VBox(4, tags, about);
     }
 
+    /** Shows what will change, asks, and applies it. The old values are saved first. */
     private void apply(Map<Tweak, Boolean> wanted) {
         if (wanted.isEmpty()) return;
         StringBuilder msg = new StringBuilder();
@@ -116,6 +118,7 @@ final class TweakListPane extends VBox {
         apply(m);
     }
 
+    /** Tells what was done, what was not, and whether a restart or a new sign-in is needed. */
     private void report(TweakEngine.Outcome r) {
         List<String> parts = new ArrayList<>();
         if (!r.done().isEmpty()) parts.add(tr("[ OK ] Готово: {0}", r.done().size()));

@@ -99,6 +99,7 @@ final class Link implements Closeable {
         t.start();
     }
 
+    /** Adds files to the queue. If the connection has just closed, they go back to wait for the next one. */
     void send(List<Transfer> list) {
         synchronized (lock) {
             if (!closed) {
@@ -263,6 +264,7 @@ final class Link implements Closeable {
         }
     }
 
+    /** Handles one message of the other side. The sender is paired, but its data is still checked. */
     private void message(int type) throws IOException {
         if (type == PING) return;
         if (type == DATA) {
@@ -296,6 +298,7 @@ final class Link implements Closeable {
         }
     }
 
+    /** A file begins. Its name is made safe before anything is created on the disk. */
     private void begin(int id, String path, long size, long modified) throws IOException {
         if (current != null) throw new IOException("file inside a file");
         current = new Transfer(id, SafeName.path(path), size);
@@ -323,6 +326,7 @@ final class Link implements Closeable {
         if (current.moved(channel.length())) events.changed(current);
     }
 
+    /** A file has ended. It counts as received only when its size is right and it is saved. */
     private void finish(int id) {
         Transfer t = current;
         if (t == null || t.id != id) return;
@@ -354,6 +358,7 @@ final class Link implements Closeable {
         if (x != null) x.abort();
     }
 
+    /** The other side has answered about a file: only now it counts as sent. */
     private void saved(int id, int problem) {
         Transfer t;
         synchronized (lock) {
@@ -368,6 +373,7 @@ final class Link implements Closeable {
         }
     }
 
+    /** Closes the connection once. Files that were not confirmed go back to be sent again. */
     @Override
     public void close() {
         List<Transfer> unsent = new ArrayList<>();

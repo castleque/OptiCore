@@ -48,6 +48,7 @@ public final class StatusBar extends HBox {
     private String stateText = "READY";
     private boolean cursorOn = true;
 
+    /** The line at the bottom: network, rights, load and the state with a blinking cursor. */
     public StatusBar(CompletableFuture<SystemInfo> systemInfo, boolean admin, int periodSec) {
         this.systemInfo = systemInfo;
         this.periodSec = periodSec;
@@ -121,6 +122,7 @@ public final class StatusBar extends HBox {
         blink.stop();
     }
 
+    /** Reads the load in the background and shows it. Nothing is drawn while the window is hidden. */
     private void poll() {
         SystemInfo si = systemInfo.getNow(null);
         if (si == null) {

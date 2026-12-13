@@ -57,6 +57,7 @@ public final class Logo {
         return draw(size, Color.WHITE, Color.web("#0A0A0A"));
     }
 
+    /** Draws the asterisk by pixels, so that it stays sharp at any size. */
     private static Image draw(int size, Color ink, Color paper) {
         WritableImage img = new WritableImage(size, size);
         PixelWriter pw = img.getPixelWriter();

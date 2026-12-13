@@ -153,6 +153,7 @@ public final class SorterExecutor {
         }
     }
 
+    /** Saves the journal under a free name with the date. Two sortings within one second do not mix. */
     private Path writeJournal(Path folder, Instant start, List<String> createdDirs, List<SortJournal.Move> moves)
             throws IOException {
         Files.createDirectories(journalDir);

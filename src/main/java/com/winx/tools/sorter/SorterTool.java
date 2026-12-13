@@ -43,6 +43,7 @@ public final class SorterTool implements Tool {
         return new SorterView(ctx);
     }
 
+    /** The card on the overview: how many files wait to be sorted and the latest sorting. */
     @Override
     public OverviewCard overviewCard() {
         Settings.Sorter s = ctx.settings().sorter;

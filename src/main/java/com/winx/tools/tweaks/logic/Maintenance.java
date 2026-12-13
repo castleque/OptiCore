@@ -57,6 +57,7 @@ public final class Maintenance {
         }
     }
 
+    /** Cleans the WinSxS folder and compares the free space before and after. */
     public static Verdict cleanStore(AdminScript admin, LongSupplier freeBytes, Consumer<String> step)
             throws IOException, InterruptedException {
         Path dir = Files.createTempDirectory("opticore-store-");
@@ -84,6 +85,7 @@ public final class Maintenance {
                 : tr("Готово. Свободного места стало больше примерно на {0}.", Format.bytes(freed)));
     }
 
+    /** Turns the codes of DISM and SFC into one conclusion in plain words. */
     static Verdict verdict(boolean storeOk, int storeCode, Sfc sfc) {
         Verdict v = switch (sfc) {
             case CLEAN -> new Verdict(Mark.OK, tr("Системные файлы в порядке, повреждений нет."));

@@ -115,6 +115,7 @@ public final class EdgePage implements AutoCloseable {
         return p;
     }
 
+    /** The engine has started. Asks it for a page in private mode, so that nothing is left on the disk. */
     private void environment(Pointer hr, Pointer env, WinDef.HWND parent) {
         Com.check((int) Pointer.nativeValue(hr));
         if (closed) return;
@@ -242,6 +243,7 @@ public final class EdgePage implements AutoCloseable {
         return newer;
     }
 
+    /** Subscribes to an event of the engine. An error in our code must not reach the engine. */
     private void on(Com source, int method, Consumer<Com> what) {
         Memory token = new Memory(8);
         Ours.lend(Ours.UNKNOWN, (sender, args) -> {
@@ -283,6 +285,7 @@ public final class EdgePage implements AutoCloseable {
         return b.getValue() != 0;
     }
 
+    /** Reads a text property. The engine gives the memory away, so it is freed here. */
     private static String text(Com args, int method) {
         PointerByReference p = new PointerByReference();
         args.must(method, p);

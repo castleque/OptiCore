@@ -102,6 +102,7 @@ final class PreviewView extends ScrollPane {
     static final class BackgroundPanel {
         private BackgroundPanel() {}
 
+        /** The switch "start together with Windows". It matters only while some tool works in the background. */
         static Panel create(AppContext ctx) {
             CheckBox start = new CheckBox(tr("Запускать вместе с Windows, без окна"));
             start.setSelected(ctx.settings().autostart);

@@ -161,6 +161,7 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
         return disks.stream().filter(Disk::system).findFirst().orElse(null);
     }
 
+    /** Number of the memory type in the SMBIOS tables → its name. */
     static String memoryType(int smbios) {
         return switch (smbios) {
             case 20 -> "DDR";
@@ -186,6 +187,7 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
         };
     }
 
+    /** PowerShell gives the bus as a name or as a number, depending on the version of Windows. */
     static String bus(String s) {
         return switch (s) {
             case "NVMe", "17" -> "NVMe";
@@ -219,6 +221,7 @@ public record HardwareReport(String cpu, int cores, int threads, List<Module> mo
         }
     }
 
+    /** Runs a PowerShell command and returns its text, or null when it did not answer in time. */
     private static String powershell(String command) {
         try {
             Process p = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",

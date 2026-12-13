@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Three languages: plurals, arguments, and no text of the code left without a translation. */
 class LTest {
 
     @AfterEach

@@ -72,6 +72,7 @@ final class ScalingPane extends VBox {
         this.logical = logical;
     }
 
+    /** Measures the score with a growing number of threads and draws every step as soon as it is ready. */
     private void start() {
         live.clear();
         TaskRunner.Job<ScalingTest.Result> job = (l, t) -> ScalingTest.run(cores, logical, 400, t,
@@ -116,6 +117,7 @@ final class ScalingPane extends VBox {
         stop.setVisible(on);
     }
 
+    /** Draws the score, the speed-up and the efficiency for each number of threads. */
     private void show(List<ScalingTest.Step> steps, String verdict) {
         GridPane g = new GridPane();
         g.setHgap(16);

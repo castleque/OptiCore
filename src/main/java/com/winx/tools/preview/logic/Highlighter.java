@@ -77,6 +77,7 @@ public final class Highlighter {
         return out;
     }
 
+    /** Splits one line into coloured pieces. A comment or a text that goes on to the next line is kept in state. */
     private static List<Piece> line(String s, Language l, boolean[] state) {
         List<Piece> out = new ArrayList<>();
         int i = 0;

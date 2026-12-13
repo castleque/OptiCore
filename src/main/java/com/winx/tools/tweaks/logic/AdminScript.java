@@ -56,6 +56,7 @@ public final class AdminScript implements TweakEngine.AdminRunner {
         return runEach(commandLines).code();
     }
 
+    /** Runs all the commands in one script, so that Windows asks for rights once. Returns the code of each command. */
     public Result runEach(List<String> commandLines) throws InterruptedException {
         Path script = null;
         Path out = null;

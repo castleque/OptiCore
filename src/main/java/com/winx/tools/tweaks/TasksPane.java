@@ -38,6 +38,7 @@ final class TasksPane extends VBox {
         tc.load(() -> Tasks.shown(Tasks.list()), this::show);
     }
 
+    /** Shows the known tasks that collect data; the rest are kept for the full list. */
     private void show(List<Tasks.Task> shown) {
         if (shown == null) {
             note.setText(tr("Не удалось прочитать планировщик заданий."));
@@ -69,6 +70,7 @@ final class TasksPane extends VBox {
         return t.name().replaceAll("[_-]?\\{[0-9A-Fa-f-]{36}\\}$", "");
     }
 
+    /** Switches the tasks on or off and checks the result afterwards. */
     private void apply(Map<Tasks.Task, Boolean> wanted) {
         if (wanted.isEmpty()) return;
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Сбор данных Microsoft"), tr("{0}\n\nWindows спросит права администратора.", wanted.entrySet().stream()

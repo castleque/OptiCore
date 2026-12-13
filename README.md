@@ -1,13 +1,24 @@
 <h1 align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-  <img src="docs/logo-light.png" alt="OptiCore" width="637">
-</picture>
+  <img src="docs/banner.png" alt="OptiCore: Windows maintenance terminal. The program on a computer and the app on an Android phone" width="100%">
 </h1>
 
 <p align="center">
-  <b>Windows maintenance terminal:</b> cleanup, optimization, Downloads sorting, quick look at files, clipboard history, file transfer to Android, internet check and benchmark.<br>
-  Kyrgyz, Russian and English. Dark and white theme.
+  <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/github/v/release/castleque/OptiCore?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Latest release"></a>
+  <a href="https://github.com/castleque/OptiCore/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/castleque/OptiCore/release.yml?branch=main&style=flat-square&labelColor=1A1A1A" alt="Build status"></a>
+  <a href="https://github.com/castleque/OptiCore/releases"><img src="https://img.shields.io/github/downloads/castleque/OptiCore/total?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Downloads"></a>
+  <a href="https://github.com/castleque/OptiCore/stargazers"><img src="https://img.shields.io/github/stars/castleque/OptiCore?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Stars"></a>
+  <br>
+  <a href="https://openjdk.org/projects/jdk/21/"><img src="https://img.shields.io/badge/Java-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=openjdk&logoColor=white" alt="Java 21"></a>
+  <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="JavaFX 21"></a>
+  <a href="https://maven.apache.org/"><img src="https://img.shields.io/badge/build-Maven-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=apachemaven&logoColor=white" alt="Built with Maven"></a>
+  <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Windows 10 and 11"></a>
+  <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Android-10%2B-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=android&logoColor=white" alt="Android 10+"></a>
+</p>
+
+<p align="center">
+  <b>OptiCore keeps a Windows computer clean, fast and in order.</b><br>
+  One program instead of a dozen small utilities, with a companion app for Android.<br>
+  It shows what it is going to change and asks before it does.
 </p>
 
 <p align="center">
@@ -21,7 +32,7 @@
 </picture>
 </h2>
 
-Download `OptiCore-<version>-windows-x64.zip` (about 46 MB) from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)**.
+Download `OptiCore-<version>-windows-x64.zip` (about 51 MB) from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)**.
 
 There is no installer and no separate Java to set up: everything OptiCore needs is inside the folder.
 
@@ -49,6 +60,7 @@ To update, replace the folder with the new one. To remove OptiCore, delete the f
 
 - Windows 10 or 11, 64-bit.
 - About 100 MB of free disk space.
+- Languages: Kyrgyz, Russian and English. Dark and white theme.
 - Administrator rights only for some actions; OptiCore asks when it needs them.
 - Internet only for the internet check and for a few Windows components that Windows downloads itself.
 

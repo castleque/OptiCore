@@ -63,6 +63,7 @@ public final class FxProgress implements ProgressListener {
         schedule(true);
     }
 
+    /** Asks for a redraw, but not more often than the limit: a fast job would freeze the window otherwise. */
     private void schedule(boolean force) {
         synchronized (lock) {
             if (scheduled) return;
@@ -78,6 +79,7 @@ public final class FxProgress implements ProgressListener {
         Platform.runLater(this::apply);
     }
 
+    /** Takes everything gathered since the last time and shows it in one go. */
     private void apply() {
         double f;
         String s;

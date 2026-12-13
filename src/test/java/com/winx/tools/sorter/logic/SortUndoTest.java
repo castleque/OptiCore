@@ -13,6 +13,7 @@ import java.util.List;
 import static com.winx.tools.sorter.logic.SorterTestFiles.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Undoing of a sorting, also when the user has changed something since. */
 class SortUndoTest {
 
     @TempDir

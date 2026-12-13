@@ -139,6 +139,7 @@ final class TestPane extends VBox {
         if (!runs.isEmpty()) showResult(runs.get(0), BenchmarkTool.previous(runs, 0));
     }
 
+    /** Fills the lists of threads and disks once the facts about the computer are known. */
     void setSystem(SystemInfo.Snapshot s) {
         cpuThreads = s.logicalThreads();
         List<String> threads = new ArrayList<>();
@@ -176,6 +177,7 @@ final class TestPane extends VBox {
         return row;
     }
 
+    /** The list of tests grouped by block: processor, memory, disk. */
     private Panel testsPanel() {
         GridPane grid = new GridPane();
         grid.setHgap(18);
@@ -210,6 +212,7 @@ final class TestPane extends VBox {
         return new Panel(tr("Что тестировать"), grid, presetAbout);
     }
 
+    /** Options that make a test longer but more exact. */
     private FlowPane optionsRow() {
         fileBox.getItems().setAll("256 MB", "1 GB", "4 GB");
         fileBox.getSelectionModel().select(settings.fileMb == 256 ? 0 : settings.fileMb == 4096 ? 2 : 1);
@@ -277,6 +280,7 @@ final class TestPane extends VBox {
         return Preset.CUSTOM;
     }
 
+    /** Marks the chosen mode. The quick one has fixed options, so their lists are switched off. */
     private void refreshPreset() {
         presetButtons.forEach((p, b) -> {
             b.getStyleClass().remove("primary");
@@ -314,6 +318,7 @@ final class TestPane extends VBox {
         return s.isEmpty() ? EnumSet.allOf(BenchTest.class) : s;
     }
 
+    /** Turns the controls on the screen into the options of the runner. */
     private BenchmarkRunner.Options options() {
         Set<BenchTest> tests = selected();
         int threads = threadsBox.getSelectionModel().getSelectedIndex() <= 0 ? cpuThreads
@@ -373,6 +378,7 @@ final class TestPane extends VBox {
         });
     }
 
+    /** Saves the result and compares it with the latest run that had the same options. */
     private void finish(BenchResult r, Throwable error) {
         setBusy(false);
         if (error == null) {
@@ -404,6 +410,7 @@ final class TestPane extends VBox {
         return tr("{0}  ·  {1}  ·  {2} ядер / {3} потоков  ·  RAM {4}", s.deviceLabel(), s.cpuName(), s.physicalCores(), s.logicalThreads(), Format.bytes(s.ramTotalBytes()));
     }
 
+    /** Locks the options while a test is running. */
     private void setBusy(boolean on) {
         busy = on;
         onBusy.accept(on);
@@ -416,6 +423,7 @@ final class TestPane extends VBox {
         refreshEstimate();
     }
 
+    /** Remembers the choice for the next time. The quick mode does not overwrite the file size and the repeats. */
     private void saveChoices(BenchmarkRunner.Options o) {
         settings.tests = o.tests().stream().map(Enum::name).toList();
         settings.testsV53 = true;

@@ -82,6 +82,7 @@ public final class PowerControl {
         return scheme != null && setUsb(scheme, allowed, allowed);
     }
 
+    /** Changes the USB sleep, remembering the old value, and reads it back to be sure. */
     private boolean setUsb(String scheme, boolean pluggedIn, boolean battery) throws InterruptedException {
         boolean[] was = api.usb(scheme);
         if (was == null) return false;
@@ -99,6 +100,7 @@ public final class PowerControl {
         return scheme != null && setTimeout(scheme, t, pluggedIn, battery);
     }
 
+    /** Changes a timeout, remembering the old value, and reads it back to be sure. */
     private boolean setTimeout(String scheme, Power.Timeout t, long pluggedIn, long battery) throws InterruptedException {
         long[] was = api.timeout(scheme, t);
         if (was == null) return false;

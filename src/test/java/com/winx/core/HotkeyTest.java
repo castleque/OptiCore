@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Key combinations as text, and the rule that a held key counts once. */
 class HotkeyTest {
 
     @Test

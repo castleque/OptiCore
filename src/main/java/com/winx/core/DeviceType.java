@@ -95,6 +95,7 @@ public enum DeviceType {
         return (a + " " + b).strip();
     }
 
+    /** Makers leave placeholders like "To be filled by O.E.M." in the BIOS. They count as no name. */
     private static String clean(String s) {
         if (s == null) return "";
         String t = s.strip();

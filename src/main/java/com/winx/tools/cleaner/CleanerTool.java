@@ -49,6 +49,7 @@ public final class CleanerTool implements Tool {
         return new CleanerView(ctx);
     }
 
+    /** The card on the overview: free space, the latest cleaning and the next automatic one. */
     @Override
     public OverviewCard overviewCard() {
         List<String> lines = new ArrayList<>();

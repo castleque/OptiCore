@@ -17,6 +17,7 @@ import java.util.concurrent.CancellationException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The formulas of the score and short runs of the real tests. */
 class BenchmarkTest {
 
     // ------------------------------------------------------------ scores

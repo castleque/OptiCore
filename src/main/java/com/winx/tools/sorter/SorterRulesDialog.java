@@ -114,6 +114,7 @@ final class SorterRulesDialog {
         return l;
     }
 
+    /** Adds a row "name pattern → folder". */
     private static NameRow addNameRow(VBox box, List<NameRow> rows, String pattern, String folder) {
         TextField p = new TextField(pattern);
         p.setPromptText(tr("Счёт*"));
@@ -136,6 +137,7 @@ final class SorterRulesDialog {
         return row;
     }
 
+    /** Fills the table of categories and their extensions. */
     private static void fill(GridPane grid, Map<String, TextField> fields, Map<String, List<String>> rules) {
         int row = 0;
         for (Map.Entry<String, List<String>> e : rules.entrySet()) {

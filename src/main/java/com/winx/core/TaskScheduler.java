@@ -60,6 +60,7 @@ public final class TaskScheduler {
         return run("/Query", "/TN", taskName) == null;
     }
 
+    /** Runs schtasks and waits for it. Returns null on success, otherwise the text Windows gave. */
     private static String run(String... args) {
         List<String> cmd = new ArrayList<>();
         cmd.add("schtasks.exe");

@@ -15,6 +15,7 @@ import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Sorting by the schedule, without a window. */
 class AutoSortTest {
 
     private static final Instant NOW = Instant.parse("2026-12-10T12:00:00Z");

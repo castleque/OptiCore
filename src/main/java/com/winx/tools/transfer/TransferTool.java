@@ -163,6 +163,7 @@ public final class TransferTool implements ResidentTool {
         return hub;
     }
 
+    /** Starts the server and the search for phones. The name and the id of the computer are made once. */
     private synchronized void start() {
         if (hub == null) {
             Settings.Transfer s = ctx.settings().transfer;
@@ -195,6 +196,7 @@ public final class TransferTool implements ResidentTool {
         return hub.devices().stream().map(Device::address).filter(Objects::nonNull).toList();
     }
 
+    /** A phone has answered in the network. A paired one is connected at once, unless the user has disconnected it. */
     private void found(Finder.Found f) {
         synchronized (near) {
             near.put(f.id(), new Seen(f, System.currentTimeMillis()));

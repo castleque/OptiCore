@@ -32,6 +32,7 @@ final class StartupPane extends VBox {
         reload();
     }
 
+    /** Reads what starts together with Windows. */
     void reload() {
         List<Startup.Entry> entries = Startup.list(tc.reg);
         long on = entries.stream().filter(Startup.Entry::enabled).count();
@@ -45,6 +46,7 @@ final class StartupPane extends VBox {
         restore.setVisible(!list.originals(e -> tc.undo.original(e.undoKey())).isEmpty());
     }
 
+    /** Switches programs off without deleting them, the same way as the Task Manager. */
     private void apply(Map<Startup.Entry, Boolean> wanted) {
         if (wanted.isEmpty()) return;
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Автозапуск"), wanted.entrySet().stream()

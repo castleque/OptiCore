@@ -60,6 +60,7 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
         return p + (mode == null ? "" : tr(", режим «{0}»", mode.label())) + (batterySaver ? tr(", экономия заряда") : "");
     }
 
+    /** Asks Windows for the active power plan. */
     public static PowerInfo read() {
         String guid = null;
         String name = null;
@@ -91,6 +92,7 @@ public record PowerInfo(String plan, Mode mode, boolean saverPlan, boolean batte
         return m.find() ? new String[]{m.group(1).toLowerCase(Locale.ROOT), null} : new String[]{null, null};
     }
 
+    /** The standard plans are recognised by their number: their names depend on the language of Windows. */
     static String planName(String guid, String windowsName) {
         if (guid == null) return null;
         return switch (guid) {

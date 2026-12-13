@@ -64,6 +64,7 @@ public final class WinxDialog {
         stage.showAndWait();
     }
 
+    /** A window without the frame of Windows. It belongs to its owner, so it never hides behind it. */
     private static Stage newStage(Window owner) {
         Stage stage = new Stage(StageStyle.UNDECORATED);
         if (owner != null) {

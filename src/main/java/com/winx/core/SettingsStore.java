@@ -26,6 +26,7 @@ public final class SettingsStore {
         this.file = file;
     }
 
+    /** Reads the settings. A broken file is put aside and the program starts with defaults instead of failing. */
     public Settings load() {
         if (!Files.exists(file)) {
             return new Settings();

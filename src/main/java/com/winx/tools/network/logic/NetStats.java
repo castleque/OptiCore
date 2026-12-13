@@ -45,6 +45,7 @@ public final class NetStats {
 
     private NetStats() {}
 
+    /** Groups the tests by the kind of connection and by the part of the day, and averages each group. */
     public static Summary summarize(List<NetResult> results, ZoneId zone) {
         Map<String, List<NetResult>> conn = new LinkedHashMap<>();
         Map<DayPart, List<NetResult>> parts = new LinkedHashMap<>();

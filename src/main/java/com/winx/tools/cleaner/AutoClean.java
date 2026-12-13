@@ -35,6 +35,7 @@ public final class AutoClean {
 
     private AutoClean() {}
 
+    /** Cleaning started by the Windows scheduler, without a window. The recycle bin is never emptied this way. */
     public static void run() {
         AppPaths paths = AppPaths.fromEnvironment();
         AppLog.init(paths);

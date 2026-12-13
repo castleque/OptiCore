@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Who is to blame for a bad connection, and reading the answers of netsh in two languages. */
 class NetDiagnoseTest {
 
     // ------------------------------------------------------------ Wi-Fi and server

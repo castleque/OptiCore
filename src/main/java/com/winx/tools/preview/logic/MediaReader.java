@@ -139,6 +139,7 @@ final class MediaReader implements AutoCloseable {
         refresh();
     }
 
+    /** Asks Windows to decode into this format. Returns false when it cannot, so another one may be tried. */
     private boolean setType(Guid.GUID major, Guid.GUID subtype, boolean exact) {
         PointerByReference p = new PointerByReference();
         Com.check(Plat.INSTANCE.MFCreateMediaType(p));
@@ -155,6 +156,7 @@ final class MediaReader implements AutoCloseable {
         }
     }
 
+    /** Reads the real size, the step between the rows and the sound format: they may change during the file. */
     private void refresh() {
         try (Com t = type(false)) {
             if (video) {

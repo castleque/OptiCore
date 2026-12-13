@@ -72,6 +72,7 @@ final class DnsPane extends VBox {
                 }));
     }
 
+    /** Asks several DNS servers the same names and compares how fast they answer. */
     private void run() {
         List<String> servers = LocalNet.dnsServers();
         CompletableFuture<DnsBench.Result> f;
@@ -110,6 +111,7 @@ final class DnsPane extends VBox {
         result.setDisable(b);
     }
 
+    /** Draws the table of servers with the fastest one marked. */
     private void show(DnsBench.Result r) {
         GridPane g = NetUi.grid("", tr("СЕРВЕР"), tr("АДРЕС"), tr("ОТВЕТ"), tr("НОВОЕ ИМЯ"), tr("ИЗ КЭША"), tr("ОШИБКИ"), "", "");
         int y = 1;

@@ -61,6 +61,7 @@ public final class SystemInfo {
         this.prevTicks = hal.getProcessor().getSystemCpuLoadTicks();
     }
 
+    /** Slow facts about the computer, collected once at the start. */
     public Snapshot snapshot() {
         CentralProcessor cpu = hal.getProcessor();
         return new Snapshot(

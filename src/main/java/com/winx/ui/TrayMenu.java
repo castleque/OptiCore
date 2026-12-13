@@ -24,6 +24,7 @@ public final class TrayMenu {
     private final Stage stage = new Stage(StageStyle.UNDECORATED);
     private final VBox root = new VBox();
 
+    /** The menu near the clock. An invisible owner keeps it out of the taskbar. */
     public TrayMenu(Runnable open, Runnable exit) {
         owner.setOpacity(0);
         owner.setWidth(1);

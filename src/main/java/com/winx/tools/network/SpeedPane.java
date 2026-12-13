@@ -104,6 +104,7 @@ final class SpeedPane extends VBox {
         return row;
     }
 
+    /** The buttons above the test: start, own options, stop. */
     private HBox controls() {
         startButton.getStyleClass().add("primary");
         startButton.setOnAction(e -> start(SpeedTest.Config.DEFAULT));
@@ -135,6 +136,7 @@ final class SpeedPane extends VBox {
         return row;
     }
 
+    /** The big number of the current phase and the graph next to it. */
     private Panel livePanel() {
         liveCaption.getStyleClass().add("muted");
         liveNumber.getStyleClass().add("big-number");
@@ -231,6 +233,7 @@ final class SpeedPane extends VBox {
         future.whenComplete((outcome, error) -> Platform.runLater(() -> finish(outcome, error)));
     }
 
+    /** Prepares the number and the graph for the next phase: each one has its own unit and length. */
     private void onPhase(SpeedTest.Phase p) {
         flushGame();
         phase = p;
@@ -282,6 +285,7 @@ final class SpeedPane extends VBox {
         graph.add(sec, mbps);
     }
 
+    /** Saves and shows the result, or explains what went wrong. */
     private void finish(SpeedTest.Outcome outcome, Throwable error) {
         busy = false;
         busyChanged.accept(false);
@@ -476,6 +480,7 @@ final class SpeedPane extends VBox {
         g.add(v, col * 2 + 1, row);
     }
 
+    /** A mark like [ GOOD ]. A dash when there is nothing to judge by. */
     private static Label rating(QualityRules.Rating r) {
         if (r == null) {
             Label l = new Label("[ —       ]");

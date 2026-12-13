@@ -21,6 +21,7 @@ public record TextFile(List<String> lines, String charset, boolean cut) {
     static final int MAX_BYTES = 4 * 1024 * 1024;
     private static final int MAX_LINE = 4000;
 
+    /** Reads the beginning of a file, guesses its encoding and cuts lines that are too long to draw. */
     public static TextFile read(Path p) throws IOException {
         byte[] b;
         try (InputStream in = Files.newInputStream(p)) {

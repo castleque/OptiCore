@@ -42,6 +42,7 @@ public final class Startup {
 
     private Startup() {}
 
+    /** Everything that starts together with Windows: from the registry and from the two startup folders. */
     public static List<Entry> list(Registry reg) {
         List<Entry> out = new ArrayList<>();
         fromRun(reg, out, Hive.HKCU, RUN, "Run", tr("реестр, этот пользователь"));
@@ -62,6 +63,7 @@ public final class Startup {
         }
     }
 
+    /** Shortcuts of a startup folder. Whether they are on is written in the registry, as in the Task Manager. */
     private static void fromFolder(Registry reg, List<Entry> out, Hive hive, String dir, String where) {
         File[] files = new File(dir).listFiles();
         if (files == null) return;

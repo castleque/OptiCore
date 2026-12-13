@@ -84,6 +84,7 @@ public final class NativeLoop implements AutoCloseable {
         t.start();
     }
 
+    /** Life of the thread: makes a message-only window, then hands out Windows messages until it is closed. */
     private void loop() {
         WinDef.HWND w = null;
         try {
@@ -107,6 +108,7 @@ public final class NativeLoop implements AutoCloseable {
         }
     }
 
+    /** Windows calls this for every message. An error must not leave the method: it would end up in native code. */
     private WinDef.LRESULT message(WinDef.HWND w, int msg, WinDef.WPARAM wp, WinDef.LPARAM lp) {
         try {
             switch (msg) {
@@ -137,6 +139,10 @@ public final class NativeLoop implements AutoCloseable {
         key(m.getShort(HEADER + 6) & 0xFFFF, down, modifiers(), System.currentTimeMillis());
     }
 
+    /**
+     * Decides whether the watched key was pressed on its own. Holding it down counts once, and modifiers
+     * are not keys.
+     */
     void key(int vk, boolean down, int mods, long now) {
         if (watched == null || vk >= 0x10 && vk <= 0x12 || vk >= 0xA0 && vk <= 0xA5 || vk == 0x5B || vk == 0x5C) return;
         if (vk != watched.vk()) {

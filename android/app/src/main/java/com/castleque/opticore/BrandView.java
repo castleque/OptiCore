@@ -107,6 +107,7 @@ final class BrandView extends View {
         removeCallbacks(step);
     }
 
+    /** One step of the animation: a glitch moves to another ray, sparks appear and go out. */
     private void step() {
         tick++;
         if (tick - start >= GLITCH_TICKS) {
@@ -146,6 +147,7 @@ final class BrandView extends View {
         g.drawRect(x, y, x + s, y + s, p);
     }
 
+    /** Draws the logo. The current ray crumbles towards the middle and grows back. */
     private void asterisk(Canvas g) {
         double t = (double) (tick - start) / GLITCH_TICKS;
         double depth = Math.max(0, Math.min(1, t < 0.5 ? t * 2 : (1 - t) * 2)) * 0.6;
@@ -185,6 +187,7 @@ final class BrandView extends View {
         for (float y = Math.round(top) + every - 1; y < top + unit * 7; y += every) g.drawRect(left, y, getWidth(), y + 1, back);
     }
 
+    /** Draws the name with rectangles: neighbouring squares of a row are joined, so there are no seams. */
     private static void letters(Canvas g, float unit, float x, Paint p) {
         for (String[] letter : LogoShape.LETTERS) {
             for (int r = 0; r < letter.length; r++) {

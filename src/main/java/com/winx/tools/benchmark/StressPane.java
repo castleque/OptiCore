@@ -202,6 +202,7 @@ final class StressPane extends VBox {
         return new Panel(tr("Что нагружать"), hint, g);
     }
 
+    /** Buttons that fill in all the options of a typical check at once. */
     private VBox presetRow() {
         HBox row = new HBox(8);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -239,6 +240,7 @@ final class StressPane extends VBox {
         presetAbout.setText(tr("{0}: {1} Нажмите [ ЗАПУСТИТЬ НАГРУЗКУ ].", p.label, p.about));
     }
 
+    /** Duration, "stop on the first error" and the start button. */
     private HBox runRow() {
         runButton.getStyleClass().add("primary");
         runButton.setMinWidth(Region.USE_PREF_SIZE);
@@ -251,6 +253,7 @@ final class StressPane extends VBox {
         return row;
     }
 
+    /** Shown only while the test runs: the stop button and the clock. */
     private HBox stopRow() {
         stopButton.setMinWidth(Region.USE_PREF_SIZE);
         stopButton.setOnAction(e -> {
@@ -267,6 +270,7 @@ final class StressPane extends VBox {
         return row;
     }
 
+    /** Numbers that change during the test. */
     private VBox livePanel() {
         GridPane g = new GridPane();
         g.setHgap(14);
@@ -321,6 +325,7 @@ final class StressPane extends VBox {
                 1024 * DiskBench.MB, diskMode.getSelectionModel().getSelectedIndex() == 1, minutes * 60, stopOnError.isSelected());
     }
 
+    /** Asks before a test that writes to the disk without a break, then starts the load. */
     private void start() {
         StressTest.Config cfg = config();
         if (cfg.disk() && cfg.diskWrite() && !WinxDialog.confirm(getScene().getWindow(), tr("Нагрузка диска"),
@@ -359,6 +364,7 @@ final class StressPane extends VBox {
         future.whenComplete((r, error) -> Platform.runLater(() -> finish(r, error)));
     }
 
+    /** Updates the live numbers. The average of the first seconds is the base the later speed is compared with. */
     private void onSample(StressTest.Sample s) {
         StressTest.Config cfg = running;
         clock.setText(tr("ИДЁТ · {0}{1}", Format.duration(Duration.ofSeconds(Math.round(s.sec()))), cfg.durationSec() > 0 ? tr(" из {0}", Format.duration(Duration.ofSeconds(cfg.durationSec()))) : ""));
@@ -384,6 +390,7 @@ final class StressPane extends VBox {
         }
     }
 
+    /** Saves the result to the history and the log, then shows it. */
     private void finish(StressTest.Result r, Throwable error) {
         setBusy(false);
         if (error != null) {
@@ -400,6 +407,7 @@ final class StressPane extends VBox {
         onSaved.run();
     }
 
+    /** Draws the result. A big drop of the processor speed is explained as possible overheating. */
     private void showResult(StressTest.Result r) {
         GridPane g = new GridPane();
         g.setHgap(18);
@@ -453,6 +461,7 @@ final class StressPane extends VBox {
         return new VBox(6, note, b);
     }
 
+    /** Adds a "name: value" row and returns the number of the next one. */
     private static int line(GridPane g, int row, String name, String value) {
         Label n = new Label(name);
         n.getStyleClass().add("muted");
@@ -474,6 +483,7 @@ final class StressPane extends VBox {
         livePanel.setVisible(true);
     }
 
+    /** Remembers the chosen options. "All threads" is saved as 0, so it stays true on another computer. */
     private void save(StressTest.Config c) {
         settings.stressCpu = c.cpu();
         settings.stressThreads = c.cpuThreads() >= cpuThreads ? 0 : c.cpuThreads();

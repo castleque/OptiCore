@@ -61,6 +61,7 @@ public final class UpgradeAdvisor {
         return List.copyOf(out);
     }
 
+    /** Advice about memory: one module instead of two, different modules, too little memory. */
     private static void memory(HardwareReport hw, List<Advice> out) {
         List<HardwareReport.Module> m = hw.modules();
         double gb = hw.ramTotalBytes() / (double) GB;
@@ -96,6 +97,7 @@ public final class UpgradeAdvisor {
         }
     }
 
+    /** Advice about disks: Windows on a hard disk, an old type of SSD, a disk that reports problems. */
     private static void disks(HardwareReport hw, BenchResult last, List<Advice> out) {
         HardwareReport.Disk sys = hw.systemDisk();
         if (sys != null && sys.media().equals("HDD")) {

@@ -53,6 +53,7 @@ final class Core implements Hub.Store, Hub.Events {
         return instance;
     }
 
+    /** One for the whole app, so the connection lives on when the screen is closed. The id is made once. */
     private Core(Context c) {
         clipboard = c.getSystemService(ClipboardManager.class);
         memory = c.getSharedPreferences("transfer", Context.MODE_PRIVATE);
@@ -93,6 +94,7 @@ final class Core implements Hub.Store, Hub.Events {
 
     // ---------- paired computers ----------
 
+    /** Reads the paired computers. A damaged list counts as empty: the computers are simply paired again. */
     @Override
     public List<Device> load() {
         List<Device> out = new ArrayList<>();
@@ -108,6 +110,7 @@ final class Core implements Hub.Store, Hub.Events {
         return out;
     }
 
+    /** Saves the paired computers in the private storage of the app. */
     @Override
     public void save(List<Device> devices) {
         JSONArray a = new JSONArray();
@@ -124,6 +127,7 @@ final class Core implements Hub.Store, Hub.Events {
 
     // ---------- news from the network ----------
 
+    /** Gathers changes for a moment and tells about them once: progress comes many times a second. */
     @Override
     public void changed() {
         if (!telling.compareAndSet(false, true)) return;

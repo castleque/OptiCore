@@ -92,6 +92,7 @@ public final class TransferService extends Service {
         }
     }
 
+    /** Starts listening, and sends the files if they came from "Share". The notification keeps the service alive. */
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
         if (i != null && STOP.equals(i.getAction())) {
@@ -119,6 +120,7 @@ public final class TransferService extends Service {
         return d == null ? getString(R.string.waiting) : getString(R.string.connected, d.name());
     }
 
+    /** The notification shows the state and has a button to stop. */
     private Notification note(String text) {
         shown = text;
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
@@ -132,6 +134,7 @@ public final class TransferService extends Service {
                 .build();
     }
 
+    /** Keeps the phone awake only while files are moving, and updates the notification. */
     private void refresh() {
         if (!running) return;
         boolean busy = core.hub.busy();
@@ -164,6 +167,7 @@ public final class TransferService extends Service {
         if (!core.stays() && !core.hub.busy()) stopSelf();
     }
 
+    /** Closes the connection and lets go of everything that keeps the phone awake. */
     @Override
     public void onDestroy() {
         running = false;

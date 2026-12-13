@@ -58,6 +58,7 @@ public final class MainWindow {
     private final StatusBar statusBar;
     private OverviewView overview;
 
+    /** Puts the window together: the menu from the list of tools, the screens and the status bar. */
     public MainWindow(Stage stage, AppContext ctx, ToolRegistry tools) {
         this.stage = stage;
         this.ctx = ctx;
@@ -95,6 +96,7 @@ public final class MainWindow {
         setScanlines(ctx.settings().ui.scanlines);
     }
 
+    /** Shows the window where it was closed the last time and starts the background parts. */
     public void show() {
         Scene scene = new Scene(UiScale.wrap(root, ZOOM_MIN_WIDTH, ZOOM_MIN_HEIGHT));
         UiScale.zoomProperty().addListener((o, a, z) -> {
@@ -170,6 +172,7 @@ public final class MainWindow {
         center.getChildren().setAll(view);
     }
 
+    /** Creates a screen when it is opened for the first time. */
     private Node createView(String id) {
         return switch (id) {
             case OVERVIEW -> overview = new OverviewView(ctx, tools.all(), sidebar::select);
@@ -231,6 +234,7 @@ public final class MainWindow {
         });
     }
 
+    /** Puts the window back, or in the middle when its old place is off the screens now. */
     private void restoreBounds() {
         Settings.WindowState w = ctx.settings().window;
         stage.setWidth(Math.max(MIN_WIDTH, w.width));
@@ -249,6 +253,7 @@ public final class MainWindow {
                 .anyMatch((Rectangle2D b) -> b.contains(x + 40, y + 20));
     }
 
+    /** Remembers the place of the window. The size of a maximized one is not saved over the normal size. */
     public void saveBounds() {
         if (stage.getScene() == null) return;
         Settings.WindowState w = ctx.settings().window;

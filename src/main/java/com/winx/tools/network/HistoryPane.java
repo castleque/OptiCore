@@ -68,6 +68,7 @@ final class HistoryPane extends VBox {
         monitors();
     }
 
+    /** Averages over all tests: by the kind of connection and by the time of the day. */
     private void summary() {
         summaryBox.getChildren().clear();
         if (all.isEmpty()) {
@@ -109,6 +110,7 @@ final class HistoryPane extends VBox {
         return tr("↓ {0} · ↑ {1} Мбит/с · пинг {2}", NetworkTool.mbps(g.downMbps()), NetworkTool.mbps(g.upMbps()), NetUi.ms(g.pingMs()));
     }
 
+    /** Draws the latest tests as a line: download, upload or ping, whichever tab is chosen. */
     private void drawGraph() {
         List<NetResult> last = all.subList(Math.max(0, all.size() - GRAPH_TESTS), all.size());
         Function<NetResult, Double> f = pingTab.isSelected() ? r -> r.pingMs() : upTab.isSelected() ? NetResult::upMbps : NetResult::downMbps;
@@ -121,6 +123,7 @@ final class HistoryPane extends VBox {
         graph.setXLabels(last.isEmpty() ? "" : NetworkTool.when(last.get(0)), last.isEmpty() ? "" : NetworkTool.when(last.get(last.size() - 1)));
     }
 
+    /** Draws the latest tests, each with the difference from the one before. */
     private void table() {
         tableBox.getChildren().clear();
         if (all.isEmpty()) {
@@ -156,6 +159,7 @@ final class HistoryPane extends VBox {
         return NetUi.label(text, ms >= 20 ? "rating-bad" : ms <= -20 ? "rating-good" : "muted");
     }
 
+    /** Draws the latest monitoring sessions. */
     private void monitors() {
         monitorBox.getChildren().clear();
         List<ConnectionMonitor.Result> list = history.monitors();

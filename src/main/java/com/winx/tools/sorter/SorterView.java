@@ -216,6 +216,7 @@ final class SorterView extends VBox {
         return panel;
     }
 
+    /** The folder being sorted and the button to change it. */
     private HBox folderRow() {
         Label caption = new Label(tr("ПАПКА"));
         caption.getStyleClass().add("muted");
@@ -293,6 +294,7 @@ final class SorterView extends VBox {
         return panel;
     }
 
+    /** The total on the left, the buttons on the right. */
     private HBox bottomBar() {
         totalLabel.getStyleClass().add("summary-total");
         totalLabel.setMinWidth(0);
@@ -309,6 +311,7 @@ final class SorterView extends VBox {
         return bar;
     }
 
+    /** When the next automatic sorting is, and the switch of the console. */
     private HBox footer() {
         autoLine.getStyleClass().addAll("muted", "small");
         autoLine.setMinWidth(0);
@@ -459,6 +462,7 @@ final class SorterView extends VBox {
         });
     }
 
+    /** Shows the next run and lets the day and the time be chosen only while the schedule is on. */
     private void refreshScheduleControls() {
         boolean on = autoCheck.isSelected();
         dayBox.setDisable(!on);
@@ -507,6 +511,7 @@ final class SorterView extends VBox {
         });
     }
 
+    /** Empties the table and explains why it is empty. */
     private void clearPlan(String hint) {
         plan = null;
         rows.clear();
@@ -518,6 +523,7 @@ final class SorterView extends VBox {
         updateTotal();
     }
 
+    /** Shows what will go where. Nothing has been moved yet: the user may take any file or category out. */
     private void showPlan(SortPlan p) {
         plan = p;
         rows.setAll(p.items().stream().map(Row::new).toList());
@@ -631,6 +637,7 @@ final class SorterView extends VBox {
         }, this::showPlan);
     }
 
+    /** Moves the selected files and writes a journal, with which everything can be put back. */
     private void sort() {
         List<SortPlan.Item> items = selectedItems();
         if (items.isEmpty()) return;
@@ -652,6 +659,7 @@ final class SorterView extends VBox {
         });
     }
 
+    /** Lets the user choose one of the past sortings and puts its files back. */
     private void openHistory() {
         List<SortJournal.Entry> entries = SortJournal.undoable(ctx.paths().actionsDir(), SortHistoryDialog.MAX_ENTRIES);
         if (entries.isEmpty()) {
@@ -702,6 +710,7 @@ final class SorterView extends VBox {
                 });
     }
 
+    /** Chooses another folder, remembers it and looks through it at once. */
     private void chooseFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle(tr("Папка для сортировки"));

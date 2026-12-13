@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static com.winx.tools.sorter.logic.SorterTestFiles.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Moving of files: nothing is overwritten, and the journal holds everything that was moved. */
 class SorterExecutorTest {
 
     @TempDir

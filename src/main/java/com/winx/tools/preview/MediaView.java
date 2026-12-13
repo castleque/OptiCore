@@ -57,6 +57,7 @@ final class MediaView {
         }
     }
 
+    /** Puts the newest frame on the screen. Frames that were not drawn in time are simply replaced by it. */
     private synchronized void draw() {
         scheduled = false;
         if (pixels == null || pixels.getWidth() != waitingWidth || pixels.getHeight() != waitingHeight) {
@@ -70,6 +71,7 @@ final class MediaView {
         });
     }
 
+    /** Builds the player: the video or the cover, the line of time, the buttons and the volume. */
     Shown show(Path file, MediaPlayer player, Image cover) {
         StackPane screen = new StackPane();
         screen.setMinSize(0, 0);

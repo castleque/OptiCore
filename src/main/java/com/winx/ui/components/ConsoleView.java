@@ -19,6 +19,7 @@ public final class ConsoleView extends ListView<ConsoleView.Line> {
     private static final int MAX_LINES = 2000;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    /** A list that looks like a console: the colour of a line depends on its level. */
     public ConsoleView() {
         setFocusTraversable(false);
         setCellFactory(v -> new ListCell<>() {

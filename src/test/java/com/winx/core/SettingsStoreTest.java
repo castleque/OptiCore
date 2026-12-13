@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Settings survive a restart, and a broken file never stops the program. */
 class SettingsStoreTest {
 
     @TempDir

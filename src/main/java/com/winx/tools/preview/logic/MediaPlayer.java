@@ -101,6 +101,7 @@ public final class MediaPlayer implements AutoCloseable {
         t.start();
     }
 
+    /** Starts or goes on. A file that has played to the end starts from the beginning. */
     public void play() {
         synchronized (lock) {
             if (playing || closed) return;
@@ -297,6 +298,7 @@ public final class MediaPlayer implements AutoCloseable {
         }
     }
 
+    /** Stops the sound at once and wakes the threads, so that they see the end and let the file go. */
     @Override
     public void close() {
         synchronized (lock) {

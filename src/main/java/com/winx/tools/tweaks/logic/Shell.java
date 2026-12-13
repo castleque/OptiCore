@@ -16,6 +16,7 @@ public final class Shell {
 
     private Shell() {}
 
+    /** Runs a program and returns its code and text, or null when it did not finish in time. */
     public static Result run(List<String> command, int timeoutSec) {
         try {
             Process p = new ProcessBuilder(command).redirectErrorStream(true).start();

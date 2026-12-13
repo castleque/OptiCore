@@ -20,6 +20,7 @@ public final class PixelWordmark extends Canvas {
     private final double top;
     private final double ghostShift;
 
+    /** Draws the name with squares. The width comes from the height and the letters themselves. */
     public PixelWordmark(double height) {
         unit = height * LETTER_HEIGHT / 7;
         top = (height - unit * 7) / 2;

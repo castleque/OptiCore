@@ -57,6 +57,7 @@ public record Tweak(String id, Section section, String title, String about, List
         private int minBuild;
         private String group;
 
+        /** Builds a switch step by step, so that the catalog reads like a list. */
         Builder(String id, Section section, String title, String about) {
             this.id = id;
             this.section = section;

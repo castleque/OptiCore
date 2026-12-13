@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** Quoting of arguments: a mistake here would break paths with spaces. */
 class PrivilegesTest {
 
     @Test

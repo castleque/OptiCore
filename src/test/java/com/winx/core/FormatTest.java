@@ -6,6 +6,7 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** Sizes, durations and percents as the user sees them. */
 class FormatTest {
 
     @Test

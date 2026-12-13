@@ -14,6 +14,7 @@ import java.util.Map;
 import static com.winx.tools.sorter.logic.SorterTestFiles.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The plan of sorting: what is skipped, and that planning changes nothing on the disk. */
 class SorterPlannerTest {
 
     @TempDir

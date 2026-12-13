@@ -80,6 +80,10 @@ public final class L {
         return EN.equals(language) ? '.' : ',';
     }
 
+    /**
+     * Puts the arguments in place of {0}, {1}… A missing argument becomes empty text; other braces stay as
+     * they are.
+     */
     static String fill(String template, Object... args) {
         if (args.length == 0) return template;
         StringBuilder sb = new StringBuilder(template.length() + 16 * args.length);

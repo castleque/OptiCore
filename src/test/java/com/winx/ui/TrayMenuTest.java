@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** The place of the menu near the clock: always inside the screen. */
 class TrayMenuTest {
 
     private static final Rectangle2D SCREEN = new Rectangle2D(0, 0, 1920, 1040); // the taskbar is below

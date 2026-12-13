@@ -9,6 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The log of actions: lines are added to the end and read from there. */
 class ActionLogTest {
 
     @TempDir

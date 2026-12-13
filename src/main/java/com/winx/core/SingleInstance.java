@@ -52,6 +52,7 @@ public final class SingleInstance implements AutoCloseable {
         return false;
     }
 
+    /** The lock lives as long as the process, so a crashed copy of the program never blocks the next start. */
     private boolean tryLock() {
         try {
             channel = FileChannel.open(paths.lockFile(), StandardOpenOption.CREATE, StandardOpenOption.WRITE);

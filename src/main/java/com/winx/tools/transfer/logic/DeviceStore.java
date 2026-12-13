@@ -26,6 +26,7 @@ public final class DeviceStore implements Hub.Store {
         this.file = dir.resolve("phones.dat");
     }
 
+    /** Reads the paired phones. The file is encrypted by Windows for this user, because it holds the secrets. */
     @Override
     public List<Device> load() {
         if (!Files.exists(file)) return List.of();
@@ -39,6 +40,7 @@ public final class DeviceStore implements Hub.Store {
         }
     }
 
+    /** Saves the paired phones encrypted. A temporary file keeps the old list safe until the end. */
     @Override
     public void save(List<Device> devices) {
         try {

@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The time of the next run and the task for the Windows scheduler. */
 class SortScheduleTest {
 
     // Thursday 10 Dec 2026

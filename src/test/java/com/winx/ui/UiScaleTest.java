@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The scale and the white theme. */
 class UiScaleTest {
 
     @AfterEach

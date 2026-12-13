@@ -36,6 +36,7 @@ public final class TaskProgressPanel extends VBox {
     private int total;
     private long startedNs;
 
+    /** The panel of a running job: name, percent, current step, time left and the stop button. */
     public TaskProgressPanel(Runnable onStop) {
         super(12);
         getStyleClass().addAll("panel", "task-progress");

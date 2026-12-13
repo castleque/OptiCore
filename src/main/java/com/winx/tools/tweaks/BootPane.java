@@ -47,6 +47,7 @@ final class BootPane extends VBox {
         tc.app.saveSettings();
     }
 
+    /** Shows the switches with their present state, which may be unknown without administrator rights. */
     private void refresh() {
         list.setItems(List.of(Boot.Item.values()), i -> Boolean.TRUE.equals(now(i)), Boot.Item::title, i -> {
             Boolean now = now(i);
@@ -67,6 +68,7 @@ final class BootPane extends VBox {
         run(new EnumMap<>(wanted));
     }
 
+    /** Changes the boot options, or only reads them when nothing is wanted. */
     private void run(Map<Boot.Item, Boolean> wanted) {
         list.setBusy(true);
         read.setDisable(true);

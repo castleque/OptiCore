@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The data folder, including the move from the old name of the program (WINX). */
 class AppPathsTest {
 
     @TempDir

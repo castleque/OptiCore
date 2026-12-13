@@ -163,6 +163,7 @@ public final class OfficeReader {
         }
     }
 
+    /** A table of Word or PowerPoint: the text of each cell, paragraphs on their own lines. */
     private static Table table(Element t) {
         List<List<String>> rows = new ArrayList<>();
         for (Element tr : children(t)) {
@@ -207,6 +208,7 @@ public final class OfficeReader {
         }
     }
 
+    /** Takes the text and the pictures of a slide. Dates, footers and slide numbers are left out. */
     private static void shapes(Element parent, Reader r) throws IOException {
         for (Element e : children(parent)) {
             switch (e.getLocalName()) {
@@ -256,6 +258,7 @@ public final class OfficeReader {
         }
     }
 
+    /** Reads one sheet as a stream, so a huge workbook does not fill the memory. Stops at the limit of rows. */
     private static Sheet sheet(ZipFile zip, String part, String name, List<String> strings, boolean[] dates, boolean from1904)
             throws IOException, XMLStreamException {
         TreeMap<Integer, TreeMap<Integer, String>> cells = new TreeMap<>();
@@ -346,6 +349,7 @@ public final class OfficeReader {
         return new java.math.BigDecimal(d).round(new java.math.MathContext(12)).stripTrailingZeros().toPlainString();
     }
 
+    /** Excel keeps repeated texts in one common list, and cells point into it. Hints of pronunciation are skipped. */
     private static List<String> sharedStrings(ZipFile zip) throws IOException, XMLStreamException {
         List<String> out = new ArrayList<>();
         ZipEntry e = zip.getEntry("xl/sharedStrings.xml");

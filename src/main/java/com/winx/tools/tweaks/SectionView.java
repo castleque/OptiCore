@@ -38,6 +38,7 @@ final class SectionView extends VBox {
         getChildren().add(scroll);
     }
 
+    /** Puts the screen of a section together: its own tool and the list of switches. */
     private Node build(Section s) {
         TweakListPane tweaks = new TweakListPane(tc, s, tr("Настройки"));
         VBox box = new VBox(14);
@@ -55,6 +56,7 @@ final class SectionView extends VBox {
         return box;
     }
 
+    /** Asks Windows to save its state before big changes. Windows makes only about one point a day. */
     private void restorePoint() {
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Точка восстановления"),
                 tr("Windows сохранит текущее состояние системы. Если после изменений что-то пойдёт не так, его можно вернуть: Панель управления → Восстановление → Запуск восстановления системы.\n\nНужны права администратора. Windows создаёт точку, только если для диска C: включена «Защита системы», и обычно не чаще раза в сутки."), tr("Создать"), false)) return;

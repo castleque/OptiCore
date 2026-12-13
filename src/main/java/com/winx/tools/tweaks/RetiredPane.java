@@ -49,6 +49,7 @@ final class RetiredPane extends VBox {
         list.setText(String.join("\n", lines));
     }
 
+    /** Puts back everything that OptiCore has changed, with the values that were there before. */
     private void restore() {
         if (list.getText().isEmpty()) return;
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Вернуть как было"),

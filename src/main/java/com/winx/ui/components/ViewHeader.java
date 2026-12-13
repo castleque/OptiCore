@@ -7,6 +7,7 @@ import javafx.scene.layout.VBox;
 /** Screen title in capitals, one-line description and a divider. */
 public final class ViewHeader extends VBox {
 
+    /** The title of a screen with a short explanation under it. */
     public ViewHeader(String title, String description) {
         super(4);
         Label t = new Label(title.toUpperCase());

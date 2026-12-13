@@ -256,6 +256,7 @@ public final class Settings {
         return this;
     }
 
+    /** A settings file edited by hand may hold any text: a wrong time or day goes back to the default. */
     private static void normalize(Schedule s) {
         if (s.time == null || !s.time.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) s.time = "18:00";
         if (s.day != null) {

@@ -48,6 +48,7 @@ public final class TweakBackup {
     private final Path file;
     private final Map<String, List<Saved>> saved = new LinkedHashMap<>();
 
+    /** Reads the saved old values. An unreadable file is reported in the log and counts as empty. */
     public TweakBackup(Path file) {
         this.file = file;
         if (file != null && Files.exists(file)) {
@@ -92,6 +93,7 @@ public final class TweakBackup {
         if (saved.remove(tweakId) != null) save();
     }
 
+    /** Saves the old values. Returns false when it failed: then nothing may be changed. */
     private boolean save() {
         if (file == null) return true;
         try {

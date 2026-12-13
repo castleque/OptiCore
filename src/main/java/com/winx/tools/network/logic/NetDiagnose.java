@@ -35,6 +35,7 @@ public final class NetDiagnose {
 
     private NetDiagnose() {}
 
+    /** Measures Wi-Fi, the router and the internet, partly at the same time, and gathers it all for the verdict. */
     public static Check run(String server, CancellationToken t, Listener l) throws InterruptedException {
         CompletableFuture<ServerPlace> place = CompletableFuture.supplyAsync(() -> ServerPlace.fetch(server, Duration.ofSeconds(8)));
         l.step("Wi-Fi");

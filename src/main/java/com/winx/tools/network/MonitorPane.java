@@ -102,6 +102,7 @@ final class MonitorPane extends VBox {
         events.getChildren().add(NetUi.label(tr("Событий пока нет."), "muted"));
     }
 
+    /** Watches the connection for the chosen time and draws every answer as it comes. */
     private void run() {
         int idx = Math.max(0, length.getSelectionModel().getSelectedIndex());
         ctx.settings().network.monitorMinutes = MINUTES[idx];
@@ -128,6 +129,7 @@ final class MonitorPane extends VBox {
         f.whenComplete((r, err) -> Platform.runLater(() -> finish(r, err)));
     }
 
+    /** Clears the numbers of the previous session. */
     private void resetLive() {
         points.clear();
         tracker = new ConnectionMonitor.Spikes();
@@ -139,6 +141,7 @@ final class MonitorPane extends VBox {
         for (Label l : new Label[]{elapsed, now, median, loss, spikes, outages, router}) l.setText("—");
     }
 
+    /** Updates the live numbers and notices breaks: several lost answers in a row, with or without the router. */
     private void onSample(ConnectionMonitor.Sample s) {
         sent++;
         elapsed.setText(NetUi.duration(s.sec()));
@@ -183,6 +186,7 @@ final class MonitorPane extends VBox {
         events.getChildren().add(NetUi.text(mark + "  " + NetUi.duration(sec) + "  " + text, style));
     }
 
+    /** Saves the session and explains it. A session stopped before the first answer is not saved. */
     private void finish(ConnectionMonitor.Result r, Throwable err) {
         setBusy(false);
         if (err != null) {

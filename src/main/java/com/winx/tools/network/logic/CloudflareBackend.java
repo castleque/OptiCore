@@ -48,6 +48,7 @@ public final class CloudflareBackend implements SpeedTestBackend {
         return took;
     }
 
+    /** Downloads the data without keeping it: only the number of bytes matters. Returns how many came. */
     @Override
     public long download(long bytes, LongConsumer received, BooleanSupplier stop) throws IOException, InterruptedException {
         HttpRequest req = HttpRequest.newBuilder(URI.create(server + "/__down?bytes=" + bytes))
@@ -96,6 +97,10 @@ public final class CloudflareBackend implements SpeedTestBackend {
         return total[0];
     }
 
+    /**
+     * A small request that does not wait for the others, as in a game. Returns the time of the answer in
+     * nanoseconds.
+     */
     @Override
     public java.util.concurrent.CompletableFuture<Long> probe(int bytes, long timeoutMs) {
         HttpRequest req = HttpRequest.newBuilder(URI.create(server + "/__down?bytes=" + bytes))

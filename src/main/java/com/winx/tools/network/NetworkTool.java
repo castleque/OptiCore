@@ -39,6 +39,7 @@ public final class NetworkTool implements Tool {
         return new NetworkView(ctx);
     }
 
+    /** The card on the overview: the latest speed, the ping and what the connection is good for. */
     @Override
     public OverviewCard overviewCard() {
         List<String> lines = new ArrayList<>();

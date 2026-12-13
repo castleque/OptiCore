@@ -23,6 +23,7 @@ public final class SortUndo {
 
     public record Result(int restored, int skipped, int errors, int removedDirs, boolean cancelled) {}
 
+    /** Puts the files back from the last one to the first. A taken name gets a number; nothing is overwritten. */
     public Result undo(Path journalFile, ProgressListener listener, CancellationToken token) throws IOException {
         SortJournal journal = SortJournal.load(journalFile);
         if (journal.undone()) {

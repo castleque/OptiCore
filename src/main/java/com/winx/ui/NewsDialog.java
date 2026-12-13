@@ -21,6 +21,7 @@ final class NewsDialog {
 
     private NewsDialog() {}
 
+    /** Shows all the news in a window with scrolling. */
     static void show(Window owner, List<News.Entry> entries) {
         Stage stage = Dialogs.stage(owner, tr("Новости"));
         VBox list = new VBox(18);

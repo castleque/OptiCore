@@ -41,6 +41,7 @@ public final class WindowsServices {
         }
     }
 
+    /** Opens a service with only the rights asked for, so that reading works without administrator rights. */
     private static Handle open(String name, int access) {
         W32ServiceManager manager = new W32ServiceManager(Winsvc.SC_MANAGER_CONNECT);
         manager.open(Winsvc.SC_MANAGER_CONNECT);

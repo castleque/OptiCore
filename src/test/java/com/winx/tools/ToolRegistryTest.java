@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The list of tools keeps its order and does not take the same id twice. */
 class ToolRegistryTest {
 
     @Test

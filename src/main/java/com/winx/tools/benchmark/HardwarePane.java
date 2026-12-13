@@ -47,6 +47,7 @@ final class HardwarePane extends VBox {
         if (!loaded) load();
     }
 
+    /** Reads the hardware in the background: PowerShell takes a few seconds to answer. */
     private void load() {
         loaded = true;
         refresh.setDisable(true);
@@ -71,6 +72,7 @@ final class HardwarePane extends VBox {
         }));
     }
 
+    /** Draws the advice first, then the tables with memory, disks and power. */
     private void show(HardwareReport hw, PowerInfo power, List<UpgradeAdvisor.Advice> advice) {
         VBox adv = new VBox(10);
         for (UpgradeAdvisor.Advice a : advice) {
@@ -115,6 +117,7 @@ final class HardwarePane extends VBox {
         };
     }
 
+    /** Adds a "name: value" row and returns the number of the next one. */
     private static int line(GridPane g, int row, String name, String value) {
         Label n = new Label(name);
         n.getStyleClass().add("muted");

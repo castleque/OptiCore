@@ -63,6 +63,7 @@ final class DiagnosePane extends VBox {
         getChildren().addAll(NetUi.notice(tr("[ i ]  Проверяет по очереди Wi-Fi, роутер, интернет и DNS и говорит, где тормозит. Занимает 5–10 секунд и почти не тратит трафик.")), row, status, result, fixesPanel());
     }
 
+    /** Buttons for the two fixes that help most often, each with the case it is for. */
     private Panel fixesPanel() {
         flush.setOnAction(e -> flushDns());
         reset.setOnAction(e -> resetNetwork());
@@ -74,6 +75,7 @@ final class DiagnosePane extends VBox {
         return new Panel(tr("Быстрые исправления"), g, fixStatus);
     }
 
+    /** Checks the way to the internet step by step and shows which step is being checked. */
     private void run() {
         String server = ctx.settings().network.server;
         CompletableFuture<NetDiagnose.Check> f;
@@ -115,6 +117,7 @@ final class DiagnosePane extends VBox {
         busyChanged.accept(busy);
     }
 
+    /** Draws the chain "Wi-Fi → router → internet" with a mark for each link, then the conclusion. */
     private void show(NetDiagnose.Check c) {
         Diagnosis.Verdict v = c.verdict();
         GridPane chain = new GridPane();
@@ -171,6 +174,7 @@ final class DiagnosePane extends VBox {
         }));
     }
 
+    /** Puts Winsock and TCP/IP back to the standard state. Needs administrator rights and a restart. */
     private void resetNetwork() {
         if (!WinxDialog.confirm(window(), tr("Сбросить сеть Windows?"),
                 tr("Настройки Winsock и TCP/IP вернутся к стандартным, кэш DNS очистится. Это помогает, когда интернета нет из-за испорченных настроек (VPN, «ускорители», вирусы).\n\nСтатические IP-адреса, если вы их задавали вручную, придётся ввести снова. Windows попросит права администратора. После сброса нужно перезагрузить компьютер."),

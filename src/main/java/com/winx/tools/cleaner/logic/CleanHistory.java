@@ -35,6 +35,7 @@ public final class CleanHistory {
         this.file = file;
     }
 
+    /** All cleanings, oldest first. A damaged history counts as empty. */
     public synchronized List<Entry> all() {
         JsonObject root = read();
         if (!root.has(KEY)) return List.of();
@@ -51,6 +52,7 @@ public final class CleanHistory {
         return all.isEmpty() ? Optional.empty() : Optional.of(all.get(all.size() - 1));
     }
 
+    /** Adds a cleaning and keeps only the latest ones. The other tools' records in the file stay as they are. */
     public synchronized void add(Entry e) {
         List<Entry> list = new ArrayList<>(all());
         list.add(e);
@@ -68,6 +70,7 @@ public final class CleanHistory {
         }
     }
 
+    /** The shared history file as JSON, empty when it cannot be read. */
     private JsonObject read() {
         try {
             if (Files.exists(file)) {

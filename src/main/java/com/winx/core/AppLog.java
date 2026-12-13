@@ -22,6 +22,7 @@ public final class AppLog {
 
     private AppLog() {}
 
+    /** Opens the technical log: a few files of limited size that replace each other, one line per event. */
     public static void init(AppPaths paths) {
         try {
             FileHandler handler = new FileHandler(paths.techLogPattern().toString(), MAX_BYTES, FILE_COUNT, true);

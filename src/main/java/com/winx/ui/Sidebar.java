@@ -101,6 +101,7 @@ public final class Sidebar extends VBox {
         }
     }
 
+    /** A button of the menu on the left. */
     private ToggleButton button(Entry e) {
         ToggleButton b = new ToggleButton("  " + e.title());
         b.setUserData(e.title());

@@ -107,6 +107,7 @@ final class ClipboardPane extends VBox {
         refill(true);
     }
 
+    /** Counts the tabs again and shows what fits the tab and the search. Keeps the selected row unless toTop. */
     private void refill(boolean toTop) {
         List<Clip> all = tool.clips();
         for (int i = 0; i < tabs.size(); i++) {

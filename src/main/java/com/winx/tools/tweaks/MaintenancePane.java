@@ -39,6 +39,7 @@ final class MaintenancePane extends VBox {
         return s -> Platform.runLater(() -> status.setText(s));
     }
 
+    /** Runs a long check or repair and puts its conclusion into words. */
     private void run(String name, Label status, TaskRunner.Job<Maintenance.Verdict> job) {
         repair.setDisable(true);
         status.setText(tr("Жду права администратора…"));

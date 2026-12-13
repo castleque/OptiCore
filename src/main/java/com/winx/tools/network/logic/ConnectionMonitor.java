@@ -101,6 +101,7 @@ public final class ConnectionMonitor {
         return summarize(samples, router != null, connection, byUser);
     }
 
+    /** Counts losses, jumps and breaks, and decides whether the router or the provider is to blame. */
     public static Result summarize(List<Sample> samples, boolean hadRouter, String connection, boolean byUser) {
         List<Double> answers = new ArrayList<>();
         int lost = 0;

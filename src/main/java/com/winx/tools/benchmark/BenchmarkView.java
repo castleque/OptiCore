@@ -123,6 +123,7 @@ final class BenchmarkView extends VBox {
         return List.of(testTab, stressTab, scalingTab, gpuTab, hardwareTab, compareTab);
     }
 
+    /** Shows the pane of the chosen tab. Panes load their data when they are opened for the first time. */
     private void show() {
         List<Node> panes = List.of(test, stress, scaling, gpu, hardware, compare);
         List<ToggleButton> buttons = tabs();

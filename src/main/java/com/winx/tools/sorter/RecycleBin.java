@@ -17,6 +17,7 @@ final class RecycleBin {
 
     private RecycleBin() {}
 
+    /** Moves the files to the recycle bin one by one. A file that has disappeared is not an error. */
     static Result moveAll(List<LeftoverFinder.FileInfo> files, ProgressListener l, CancellationToken t) {
         int moved = 0;
         int failed = 0;

@@ -35,6 +35,7 @@ public final class QualityRules {
 
     private QualityRules() {}
 
+    /** The limits from the SRS: whether the numbers are enough for this use. */
     public static Rating rate(Use use, double down, double up, double ping, double jitter, double loss) {
         return switch (use) {
             case GAMES -> ping < 30 && jitter < 5 && loss == 0 ? Rating.EXCELLENT

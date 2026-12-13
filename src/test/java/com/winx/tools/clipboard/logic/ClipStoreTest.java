@@ -13,6 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The clipboard history: encrypted on the disk, survives a restart and damage. */
 class ClipStoreTest {
 
     private static final ClipStore.Guard OPEN = new ClipStore.Guard() {

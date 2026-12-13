@@ -34,6 +34,7 @@ final class LegacyPane extends VBox {
         reload();
     }
 
+    /** Reads the components of Windows and shows those it has, with advice for each one. */
     void reload() {
         tc.load(Features::states, s -> {
             states = s == null ? Map.of() : s;
@@ -52,6 +53,7 @@ final class LegacyPane extends VBox {
         });
     }
 
+    /** Shows the list of changes, asks, and then changes the components with administrator rights. */
     private void apply(Map<Features.Feature, Boolean> wanted) {
         if (wanted.isEmpty()) return;
         if (!WinxDialog.confirm(getScene().getWindow(), tr("Компоненты Windows"), tr("{0}\n\nWindows спросит права администратора. Это может занять несколько минут, потом нужна перезагрузка.", wanted.entrySet().stream()

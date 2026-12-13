@@ -153,6 +153,7 @@ public final class LeftoverFinder {
         return out;
     }
 
+    /** Attributes without following links. Not every disk has the Windows ones, then the common ones are taken. */
     private static BasicFileAttributes attributes(Path p) {
         try {
             return Files.readAttributes(p, DosFileAttributes.class, LinkOption.NOFOLLOW_LINKS);

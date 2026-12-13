@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The internal address of a page gives what the page needs and nothing else. */
 class HtmlFileTest {
 
     @TempDir Path dir;

@@ -17,6 +17,7 @@ import static com.winx.tools.network.logic.QualityRules.Rating.*;
 import static com.winx.tools.network.logic.QualityRules.Use.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The speed test on a fake server: the numbers, the order of phases, errors and cancelling. */
 class NetworkTest {
 
     /** Fake server: fixed ping, fixed speed per stream, no internet needed. */

@@ -108,6 +108,10 @@ public final class ServiceCheck {
         }
     }
 
+    /**
+     * Finds the address first, then asks the site for its headers only. This way DNS problems are told from
+     * the rest.
+     */
     static Row check(HttpClient client, Service s) {
         URI uri = URI.create(s.url());
         long start = System.nanoTime();

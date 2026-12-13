@@ -194,6 +194,7 @@ public final class BenchmarkRunner {
         }
     }
 
+    /** Lets the processor cool down between the tests, so that the next one starts in the same conditions. */
     private void cooldown() throws InterruptedException {
         if (o.cooldownSec() <= 0) return;
         for (int s = o.cooldownSec(); s > 0; s--) {
@@ -206,6 +207,7 @@ public final class BenchmarkRunner {
         }
     }
 
+    /** Runs every task several times with the given number of threads and adds a score for each repeat. */
     private void cpu(BenchTest test, int threads, List<CpuTask> tasks, Map<BenchTest, List<Double>> values)
             throws InterruptedException {
         step(test == BenchTest.CPU_SINGLE ? "CPU · SINGLE" : tr("CPU · MULTI · {0} потоков", threads));
@@ -225,6 +227,7 @@ public final class BenchmarkRunner {
         logResult(test, values);
     }
 
+    /** Measures the disk with a temporary file. Without enough free space the block is skipped, not failed. */
     private void disk(Map<BenchTest, List<Double>> values, Map<BenchTest, String> notes, List<String> skipped)
             throws IOException, InterruptedException {
         Path dir = DiskBench.folderFor(o.diskRoot());

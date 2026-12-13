@@ -33,6 +33,7 @@ public final class ImageFile {
         }
     }
 
+    /** A phone saves the photo as the sensor saw it and writes the turn into EXIF. Returns that turn in degrees. */
     private static int turn(Path p) throws IOException {
         byte[] b;
         try (InputStream in = Files.newInputStream(p)) {

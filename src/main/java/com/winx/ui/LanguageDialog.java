@@ -32,6 +32,7 @@ public final class LanguageDialog {
         return L.ALL.contains(windows) ? windows : L.EN;
     }
 
+    /** The buttons of the languages. The one that matches Windows is chosen by Enter. */
     static VBox content(String suggested, java.util.function.Consumer<String> onChoose) {
         HBox buttons = new HBox(10);
         for (String lang : L.ALL) {

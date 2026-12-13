@@ -228,6 +228,7 @@ final class GpuPane extends VBox {
         stage3d.setVisible(true);
     }
 
+    /** Draws the result of the graphics test next to the previous one. */
     private void show(GpuRamp.Result r, GpuRamp.Result prev) {
         GridPane g = new GridPane();
         g.setHgap(18);

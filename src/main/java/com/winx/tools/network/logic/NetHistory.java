@@ -31,6 +31,7 @@ public final class NetHistory {
         this.file = file;
     }
 
+    /** All tests, oldest first. A damaged history counts as empty. */
     public synchronized List<NetResult> all() {
         JsonObject root = read();
         if (!root.has(KEY)) return List.of();
@@ -84,6 +85,10 @@ public final class NetHistory {
         write(MONITOR_KEY, list);
     }
 
+    /**
+     * Replaces one list and keeps the others: all tools share this file. A temporary file protects it from
+     * a power cut.
+     */
     private void write(String key, Object list) {
         JsonObject root = read();
         root.add(key, GSON.toJsonTree(list));
@@ -97,6 +102,7 @@ public final class NetHistory {
         }
     }
 
+    /** The shared history file as JSON, empty when it cannot be read. */
     private JsonObject read() {
         try {
             if (Files.exists(file)) {

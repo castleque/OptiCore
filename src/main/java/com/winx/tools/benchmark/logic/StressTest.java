@@ -270,6 +270,7 @@ public final class StressTest {
         return cfg.cpu() && cfg.cpuThreads() > 0;
     }
 
+    /** Average of the samples that have the value, or null when none has. */
     private static Double avg(List<Sample> list, java.util.function.Function<Sample, Double> f) {
         double sum = 0;
         int n = 0;
@@ -287,6 +288,7 @@ public final class StressTest {
         return v == null ? null : Math.round(v * 10) / 10.0;
     }
 
+    /** Starts a background thread that writes its failure to the log instead of dying silently. */
     private static Thread start(String name, Runnable r) {
         Thread th = new Thread(() -> {
             try {

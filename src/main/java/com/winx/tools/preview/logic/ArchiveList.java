@@ -57,6 +57,7 @@ public record ArchiveList(List<Entry> entries, boolean cut) {
         }
     }
 
+    /** Lists the archive with the tar.exe of Windows. A guard stops it when a damaged file makes it hang. */
     private static ArchiveList tar(Path p) throws IOException, InterruptedException {
         Process tar = new ProcessBuilder(System.getenv("SystemRoot") + "\\System32\\tar.exe", "-tvf", p.toAbsolutePath().toString())
                 .redirectError(ProcessBuilder.Redirect.DISCARD).start();

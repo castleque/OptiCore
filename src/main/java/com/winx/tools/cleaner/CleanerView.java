@@ -76,6 +76,7 @@ final class CleanerView extends VBox {
         final Cleaner.CategoryScan scan;
         final CheckBox check;
 
+        /** One category of the list: the mark, the size, what it is and the link to its files. */
         Row(Cleaner.CategoryScan scan) {
             this.scan = scan;
             CleanCategory c = scan.category();
@@ -250,6 +251,7 @@ final class CleanerView extends VBox {
         return row;
     }
 
+    /** How full the system disk is. */
     private HBox diskRow() {
         Label caption = new Label(tr("ДИСК {0}", DiskSpace.system().drive()));
         caption.getStyleClass().add("muted");
@@ -271,6 +273,7 @@ final class CleanerView extends VBox {
         listBox.getChildren().add(l);
     }
 
+    /** Shown without administrator rights: explains the [ADMIN] categories and offers a restart. */
     private HBox buildAdminRow() {
         Button elevate = new Button(tr("[ ПЕРЕЗАПУСТИТЬ С ПРАВАМИ АДМИНИСТРАТОРА ]"));
         elevate.setMinWidth(Region.USE_PREF_SIZE);
@@ -295,6 +298,7 @@ final class CleanerView extends VBox {
         return row;
     }
 
+    /** Settings of the cleaner that are hidden until they are needed. */
     private Panel buildDrawer() {
         Label keep = new Label(tr("Не трогать файлы моложе"));
         keep.getStyleClass().add("secondary");
@@ -321,6 +325,7 @@ final class CleanerView extends VBox {
         return panel;
     }
 
+    /** The total on the left, the buttons on the right. */
     private HBox bottomBar() {
         totalLabel.getStyleClass().add("summary-total");
         totalLabel.setMinWidth(0);
@@ -337,6 +342,7 @@ final class CleanerView extends VBox {
         return bar;
     }
 
+    /** When the next automatic cleaning is, and the switch of the console. */
     private HBox footer() {
         autoLine.getStyleClass().addAll("muted", "small");
         autoLine.setMinWidth(0);
@@ -399,6 +405,7 @@ final class CleanerView extends VBox {
         return row;
     }
 
+    /** Saves the schedule and creates or deletes the task in the Windows scheduler in the background. */
     private void applySchedule() {
         Settings.Schedule sch = settings.schedule;
         sch.enabled = autoCheck.isSelected();
@@ -429,6 +436,7 @@ final class CleanerView extends VBox {
         });
     }
 
+    /** Shows the next run and lets the day and the time be chosen only while the schedule is on. */
     private void refreshScheduleControls() {
         boolean on = autoCheck.isSelected();
         dayBox.setDisable(!on);
@@ -658,6 +666,7 @@ final class CleanerView extends VBox {
         return box;
     }
 
+    /** Removes old versions of Windows files. They cannot be brought back, so it asks first. */
     private void cleanStore() {
         if (!WinxDialog.confirm(window(), tr("Папка WinSxS"),
                 tr("Windows удалит прежние версии своих файлов, оставшиеся после обновлений. Вернуть их нельзя, но для работы они не нужны. Не выключайте компьютер, пока это идёт. Остановить уборку из OptiCore нельзя.\n\nWindows спросит права администратора."), tr("Очистить"), false)) return;
@@ -725,6 +734,7 @@ final class CleanerView extends VBox {
         return new FxProgress(progress::update, console::appendAll);
     }
 
+    /** Runs a long job on the common queue: shows its progress, locks the buttons and passes the result to onDone. */
     private <T> void run(String name, FxProgress fx, TaskRunner.Job<T> job, java.util.function.Consumer<T> onDone) {
         CompletableFuture<T> future;
         try {

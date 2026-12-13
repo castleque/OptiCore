@@ -75,6 +75,7 @@ public final class BenchHistory {
         write("cpu-scaling", l);
     }
 
+    /** Reads one list of the shared history file. A damaged list counts as empty. */
     private <T> List<T> read(String key, Class<T[]> type) {
         JsonObject root = root();
         if (!root.has(key)) return List.of();
@@ -86,6 +87,10 @@ public final class BenchHistory {
         }
     }
 
+    /**
+     * Replaces one list and keeps the others: all tools share this file. A temporary file protects it from
+     * a power cut.
+     */
     private <T> void write(String key, List<T> list) {
         while (list.size() > MAX) list.remove(0);
         JsonObject root = root();
@@ -100,6 +105,7 @@ public final class BenchHistory {
         }
     }
 
+    /** The whole history file as JSON, empty when there is none or it cannot be read. */
     private JsonObject root() {
         try {
             if (Files.exists(file)) {

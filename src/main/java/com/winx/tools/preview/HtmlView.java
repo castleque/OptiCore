@@ -173,6 +173,7 @@ final class HtmlView extends BorderPane implements EdgePage.Owner {
         return what == HtmlFile.Link.INSIDE;
     }
 
+    /** No engine in Windows or the page has crashed: the code is still there to look at. */
     @Override
     public void failed(String why) {
         AppLog.warn("Page is not shown: " + why);

@@ -57,6 +57,7 @@ public final class PhoneServer implements Closeable {
         t.start();
     }
 
+    /** Takes new connections, only a few at a time: strangers must not use up the memory. */
     private void accept() {
         while (!server.isClosed()) {
             try {
@@ -78,6 +79,7 @@ public final class PhoneServer implements Closeable {
         }
     }
 
+    /** Answers the search in the local network: who we are and on which port we listen. */
     private void answer() {
         byte[] me = Crypto.bytes(o -> {
             o.write(ANSWER);

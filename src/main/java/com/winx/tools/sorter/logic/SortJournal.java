@@ -56,6 +56,7 @@ public record SortJournal(String folder, String createdAt, List<String> createdD
         SettingsStore.writeAtomically(file, GSON.toJson(this));
     }
 
+    /** Reads a journal. A broken one is an error: guessing where the files were is not safe. */
     public static SortJournal load(Path file) throws IOException {
         try {
             SortJournal j = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), SortJournal.class);

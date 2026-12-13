@@ -38,6 +38,7 @@ public final class BenchmarkTool implements Tool {
         return new BenchmarkView(ctx);
     }
 
+    /** The card on the overview: the latest total score and how it changed since the comparable run before. */
     @Override
     public OverviewCard overviewCard() {
         List<String> lines = new ArrayList<>();

@@ -64,6 +64,7 @@ public final class Tasks {
         return parse(json);
     }
 
+    /** Reads the list of tasks from PowerShell and marks the known ones that collect data. */
     static List<Task> parse(String json) {
         List<Task> out = new ArrayList<>();
         for (JsonObject o : Json.objects(json)) {

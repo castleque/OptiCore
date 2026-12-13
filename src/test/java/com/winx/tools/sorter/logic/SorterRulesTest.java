@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Which category a file belongs to. */
 class SorterRulesTest {
 
     @Test

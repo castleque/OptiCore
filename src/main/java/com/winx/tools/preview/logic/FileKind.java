@@ -18,6 +18,7 @@ public enum FileKind {
     private static final Set<String> TEXTS = Set.of("txt", "md", "log", "csv", "tsv", "ini", "cfg", "conf", "srt", "vtt", "reg", "properties",
             "gitignore", "env", "lrc", "nfo", "inf", "editorconfig", "lock", "m3u", "m3u8", "diff", "patch", "tex", "rst", "svg");
 
+    /** The kind is decided by the extension. Archives and code are checked before the rare types. */
     public static FileKind of(Path p) {
         if (Files.isDirectory(p)) return FOLDER;
         String e = extension(p);

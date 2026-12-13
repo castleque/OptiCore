@@ -244,6 +244,7 @@ public final class CleanCatalog {
         private String app;
         private final List<String> installedAt = new ArrayList<>();
 
+        /** Builds a category step by step, so that the catalog below reads like a list. */
         Builder(String id, Group group, String title, String about) {
             this.id = id;
             this.group = group;

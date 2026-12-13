@@ -35,6 +35,7 @@ public final class SorterRules {
 
     private record CompiledNameRule(java.util.regex.Pattern regex, String folder) {}
 
+    /** Adds the rules by name, such as "Invoice*". They are stronger than the rules by extension. */
     public SorterRules(Map<String, List<String>> rules, List<NameRule> byName, boolean includeOther) {
         this(rules, includeOther);
         if (byName == null) return;

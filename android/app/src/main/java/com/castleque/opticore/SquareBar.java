@@ -34,6 +34,7 @@ final class SquareBar extends View {
         setMeasuredDimension(getDefaultSize(0, width), (int) cell);
     }
 
+    /** Draws the progress as a row of squares, as on the computer. */
     @Override
     protected void onDraw(Canvas canvas) {
         float step = Math.round(cell * 1.4f);

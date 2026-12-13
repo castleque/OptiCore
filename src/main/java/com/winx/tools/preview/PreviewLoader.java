@@ -72,6 +72,7 @@ final class PreviewLoader {
         this.ctx = ctx;
     }
 
+    /** Chooses how to show the file by its kind. Runs in the background and may take time. */
     Ready load(Path p) throws Exception {
         return switch (FileKind.of(p)) {
             case FOLDER -> folder(p);
@@ -285,6 +286,7 @@ final class PreviewLoader {
         };
     }
 
+    /** A table inside a document. All cells are visible: there is no scrolling inside a page. */
     private static GridPane table(OfficeReader.Table t) {
         GridPane g = new GridPane();
         g.getStyleClass().add("page-table");
@@ -302,6 +304,7 @@ final class PreviewLoader {
         return g;
     }
 
+    /** A workbook: a button for each sheet. The table of a sheet is built when the sheet is opened. */
     private static Ready sheets(List<OfficeReader.Sheet> sheets) {
         return () -> {
             if (sheets.isEmpty()) return new Shown(PreviewWindow.message(tr("В этой книге нет таблиц.")), "");
@@ -327,6 +330,7 @@ final class PreviewLoader {
         };
     }
 
+    /** One sheet as a table with numbers of rows, like in Excel. */
     private static TableView<List<String>> grid(OfficeReader.Sheet s) {
         TableView<List<String>> t = new TableView<>();
         t.getStyleClass().add("sheet");
@@ -451,6 +455,7 @@ final class PreviewLoader {
         return () -> new Shown(rows.isEmpty() ? PreviewWindow.message(tr("Папка пуста.")) : rows(rows), info);
     }
 
+    /** A list of files in an archive or a folder, with an indent for each level. */
     private static Node rows(List<Row> rows) {
         ListView<Row> list = new ListView<>();
         list.getItems().setAll(rows);

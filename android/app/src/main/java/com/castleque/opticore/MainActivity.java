@@ -51,6 +51,7 @@ public final class MainActivity extends Activity implements Core.Screen {
     private Dialog asking;
     private List<String> shownComputers;
 
+    /** Builds the screen and takes what was shared from another app. */
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -128,6 +129,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         send(uris);
     }
 
+    /** Sends a text to the computer and tells what has become of it. */
     private void say(String text, boolean shared) {
         int told;
         if (text.trim().isEmpty()) told = R.string.text_empty;
@@ -186,6 +188,7 @@ public final class MainActivity extends Activity implements Core.Screen {
 
     // ---------- what is on the screen ----------
 
+    /** Shows the current state. The list of computers is built again only when it has changed. */
     @Override
     public void refresh() {
         Device peer = core.hub.peer();
@@ -205,6 +208,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         adapter.notifyDataSetChanged();
     }
 
+    /** Builds the screen in code: the logo, the state, the buttons and the list of files. */
     private View screen() {
         LinearLayout top = column();
         top.setPadding(dp(18), dp(22), dp(18), dp(10));
@@ -270,6 +274,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         question(t.name(), getString(R.string.cancel_ask), null, R.string.yes, () -> core.hub.cancel(t));
     }
 
+    /** The paired computers, each with a button to forget it. */
     private void computers(List<Device> paired) {
         computers.removeAllViews();
         if (paired.isEmpty()) return;
@@ -330,6 +335,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         final TextView status = text("", 13, R.color.muted);
         final SquareBar bar = new SquareBar(MainActivity.this);
 
+        /** A file of the list. The row is used again for other files while scrolling. */
         Row() {
             view.setPadding(dp(18), dp(10), dp(18), dp(10));
             view.setMinimumHeight(dp(56));
@@ -357,6 +363,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         return Formatter.formatShortFileSize(this, bytes);
     }
 
+    /** What is happening to the file, in words: size, speed or the reason of a failure. */
     private String status(Transfer t) {
         String all = t.size() < 0 ? "" : size(t.size()) + " · ";
         switch (t.state()) {
@@ -446,6 +453,7 @@ public final class MainActivity extends Activity implements Core.Screen {
         return d;
     }
 
+    /** A flat button in the style of the program; the main one is filled. */
     private TextView button(int label, boolean main, View.OnClickListener action) {
         TextView b = text(getString(label), 15, main ? R.color.back : R.color.text);
         b.setGravity(Gravity.CENTER);

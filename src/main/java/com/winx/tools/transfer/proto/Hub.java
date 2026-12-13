@@ -114,6 +114,7 @@ public final class Hub implements Closeable {
         return null;
     }
 
+    /** Forgets the device: its secret is deleted and the connection with it is closed. */
     public void forget(Device d) {
         Link l;
         synchronized (this) {
@@ -161,6 +162,7 @@ public final class Hub implements Closeable {
         }
     }
 
+    /** Cancels a file, whether it still waits for a connection or is already on its way. */
     public void cancel(Transfer t) {
         Link l;
         boolean waiting;
@@ -222,6 +224,7 @@ public final class Hub implements Closeable {
         }
     }
 
+    /** Connects to the address and gives up after four seconds. */
     private static Socket dial(String host, int port) throws IOException {
         Socket s = new Socket();
         try {
@@ -255,6 +258,7 @@ public final class Hub implements Closeable {
         }
     }
 
+    /** Pairing with a new device. Only one at a time, so that two codes are never on the screen. */
     private boolean servePair(Socket s, DataInputStream in) throws IOException, GeneralSecurityException {
         synchronized (this) {
             if (pairing || closed) {
@@ -272,6 +276,7 @@ public final class Hub implements Closeable {
         }
     }
 
+    /** A paired device comes back. A stranger and a second device are told why they are refused. */
     private boolean serveAgain(Socket s, DataInputStream in) throws IOException, GeneralSecurityException {
         byte[] who = Handshake.exactly(in, 16);
         Device d = device(Handshake.hex(who));
@@ -349,6 +354,7 @@ public final class Hub implements Closeable {
         return true;
     }
 
+    /** Makes this connection the current one and passes it the files and texts that waited for it. */
     private void open(Channel c, Device d, boolean texts) throws IOException {
         Link fresh = new Link(c, d, texts, sink, new FromLink());
         Link old;

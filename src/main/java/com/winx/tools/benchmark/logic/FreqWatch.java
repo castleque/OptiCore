@@ -18,6 +18,7 @@ public final class FreqWatch implements AutoCloseable {
     private final Thread thread;
     private volatile boolean stop;
 
+    /** Writes down the processor frequency twice a second while the tests run. */
     public FreqWatch() {
         thread = new Thread(() -> {
             Telemetry tele;

@@ -191,6 +191,7 @@ final class TransferView extends VBox {
         refresh();
     }
 
+    /** Shows the current state. Rows are built again only when the list of phones has changed. */
     private void refresh() {
         Device peer = tool.hub().peer();
         state.setText(peer == null ? tr("Ищу телефон…") : tr("[ OK ] Соединено: {0}", peer.name()));
@@ -224,6 +225,7 @@ final class TransferView extends VBox {
         return seconds < 60 ? tr("{0} с", Math.max(1, seconds)) : seconds < 3600 ? tr("{0} мин", (seconds + 59) / 60) : tr("{0} ч {1} мин", seconds / 3600, seconds % 3600 / 60);
     }
 
+    /** A phone of the list: its address and what can be done with it now. */
     private HBox row(TransferTool.Phone p) {
         Label name = new Label(p.name());
         name.getStyleClass().add("file-name");
@@ -280,6 +282,7 @@ final class TransferView extends VBox {
         private final Button button = new Button();
         private final HBox line;
 
+        /** A file of the list. The row is made once and is filled again for each file it shows. */
         Row() {
             getStyleClass().add("clip-cell");
             name.getStyleClass().add("file-name");

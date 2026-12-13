@@ -42,6 +42,7 @@ public final class ClipStore {
         byte[] unlock(byte[] locked);
 
         Guard WINDOWS = new Guard() {
+            /** DPAPI of Windows: only the same user on the same computer can open the key again. */
             @Override
             public byte[] lock(byte[] key) {
                 return Crypt32Util.cryptProtectData(key);
@@ -81,6 +82,7 @@ public final class ClipStore {
         load();
     }
 
+    /** The key of the history, made at the first start. If it belongs to another user, the old history is wiped. */
     private SecretKeySpec key(Guard guard) throws IOException {
         Path f = dir.resolve("key.dat");
         if (Files.exists(f)) {
@@ -195,6 +197,7 @@ public final class ClipStore {
         rewrite();
     }
 
+    /** A removal is written as a new line at the end: the file is only rewritten when it has grown. */
     public synchronized void remove(long id) {
         if (clips.remove(id) == null) return;
         Line l = new Line();
@@ -242,6 +245,7 @@ public final class ClipStore {
         return Base64.getEncoder().encodeToString(encrypt(GSON.toJson(l).getBytes(StandardCharsets.UTF_8))) + "\n";
     }
 
+    /** Writes the history again without removed records. A temporary file keeps the old one safe until the end. */
     private void rewrite() {
         StringBuilder b = new StringBuilder();
         for (Clip c : clips.values()) {
@@ -266,6 +270,7 @@ public final class ClipStore {
         }
     }
 
+    /** AES-GCM with a new random number for each record, which is stored in its first 12 bytes. */
     private byte[] encrypt(byte[] plain) {
         try {
             byte[] nonce = new byte[12];

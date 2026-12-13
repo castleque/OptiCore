@@ -82,6 +82,7 @@ final class SpaceDialog {
         return toTrash;
     }
 
+    /** A list of folders or files with their sizes. */
     private static ListView<SpaceAnalyzer.Item> list(SpaceAnalyzer.Result r, List<SpaceAnalyzer.Item> items, double height) {
         ListView<SpaceAnalyzer.Item> l = new ListView<>();
         l.getItems().setAll(items);

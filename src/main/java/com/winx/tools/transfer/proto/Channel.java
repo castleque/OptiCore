@@ -56,6 +56,7 @@ final class Channel implements Closeable {
         send(type, body, body.length);
     }
 
+    /** Sends one message: its length, then the type and the body, encrypted together. Each has its own number. */
     synchronized void send(int type, byte[] body, int n) throws IOException {
         int size = n + 1 + 16;
         if (outBuffer.length < size + 4) outBuffer = new byte[size + 4];

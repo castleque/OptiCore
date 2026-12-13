@@ -27,6 +27,7 @@ public final class UndoStore {
     private final Path file;
     private final Map<String, String> saved = new LinkedHashMap<>();
 
+    /** Reads the saved old values. An unreadable file is reported in the log and counts as empty. */
     public UndoStore(Path file) {
         this.file = file;
         if (file != null && Files.exists(file)) {
@@ -79,6 +80,7 @@ public final class UndoStore {
         return out;
     }
 
+    /** Saves the old values or fails loudly: a change without a way back is not allowed. */
     private void save() {
         if (file == null) return;
         try {

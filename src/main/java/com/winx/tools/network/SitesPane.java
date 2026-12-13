@@ -89,6 +89,7 @@ final class SitesPane extends VBox {
         }
     }
 
+    /** Checks all the sites at once and shows each answer as soon as it is there. */
     private void run() {
         String text = custom.getText() == null ? "" : custom.getText().strip();
         if (!text.isEmpty() && ServiceCheck.custom(text) == null) {
@@ -127,6 +128,7 @@ final class SitesPane extends VBox {
         }));
     }
 
+    /** Puts the answer of one site into its row. */
     private void showRow(ServiceCheck.Row r) {
         Label[] c = cells.get(r.service().url());
         if (c == null) return;
@@ -142,6 +144,7 @@ final class SitesPane extends VBox {
         c[4].setText(r.detail());
     }
 
+    /** One sentence about all the sites: what does not open, what is slow and what to try. */
     static String summarize(List<ServiceCheck.Row> rows) {
         List<String> failed = rows.stream().filter(r -> r.state() == ServiceCheck.State.FAIL).map(r -> r.service().name()).toList();
         long slow = rows.stream().filter(r -> r.state() == ServiceCheck.State.SLOW).count();

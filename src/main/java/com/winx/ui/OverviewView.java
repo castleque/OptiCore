@@ -110,6 +110,7 @@ public final class OverviewView extends ScrollPane {
         }
     }
 
+    /** The card of a tool: its lines, a button and the key that opens it. */
     private Panel card(Tool tool, int index) {
         OverviewCard data = tool.overviewCard();
         VBox lines = new VBox(3);
@@ -208,6 +209,7 @@ public final class OverviewView extends ScrollPane {
         return panel;
     }
 
+    /** Shows the facts about the computer once they have been collected. */
     private void showSystem(SystemInfo.Snapshot s) {
         systemLines.getChildren().setAll(
                 row("PC  ", s.deviceLabel()),
@@ -222,6 +224,7 @@ public final class OverviewView extends ScrollPane {
         }
     }
 
+    /** A line "key value" of the system panel. */
     private static HBox row(String key, String value) {
         Label k = muted(key);
         k.setMinWidth(Region.USE_PREF_SIZE);

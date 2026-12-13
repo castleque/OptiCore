@@ -21,6 +21,7 @@ public final class Telemetry {
         ticks = cpu.getSystemCpuLoadTicks();
     }
 
+    /** Load, average frequency and temperature right now. Each of them may be missing on some computers. */
     public Reading read() {
         double load = 0;
         double freq = 0;

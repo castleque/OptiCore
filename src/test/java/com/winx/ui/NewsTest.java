@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** The list of changes: it can be read, is translated, and its version matches the build. */
 class NewsTest {
 
     @Test

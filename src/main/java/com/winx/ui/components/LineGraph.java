@@ -74,6 +74,7 @@ public final class LineGraph extends Region {
         draw();
     }
 
+    /** The canvas does not grow by itself, so the size is passed to it here. */
     @Override
     protected void layoutChildren() {
         double w = Math.max(0, getWidth() - snappedLeftInset() - snappedRightInset());
@@ -86,6 +87,7 @@ public final class LineGraph extends Region {
         }
     }
 
+    /** Draws the grid, the labels and the line. The scale is chosen by the biggest value. */
     private void draw() {
         double w = canvas.getWidth();
         double h = canvas.getHeight();

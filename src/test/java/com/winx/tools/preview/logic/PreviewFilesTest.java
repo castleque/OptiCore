@@ -15,6 +15,7 @@ import java.util.zip.ZipOutputStream;
 import static com.winx.tools.preview.logic.Highlighter.Style.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Reading of documents, tables, texts, archives and photos for the quick look. */
 class PreviewFilesTest {
 
     private static final String NS = "xmlns:w=\"w\" xmlns:a=\"a\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";

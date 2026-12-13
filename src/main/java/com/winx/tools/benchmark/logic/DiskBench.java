@@ -217,6 +217,7 @@ public final class DiskBench implements AutoCloseable {
         return ByteBuffer.allocateDirect(size + align).alignedSlice(align).limit(size).slice();
     }
 
+    /** Tries to open a file past the cache of Windows: not every file system allows it. */
     private boolean probeDirect() {
         try (FileChannel ch = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE,
                 StandardOpenOption.READ, com.sun.nio.file.ExtendedOpenOption.DIRECT)) {

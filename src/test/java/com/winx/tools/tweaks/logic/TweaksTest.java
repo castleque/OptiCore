@@ -17,6 +17,7 @@ import static com.winx.tools.tweaks.logic.Registry.Hive.HKCU;
 import static com.winx.tools.tweaks.logic.Registry.Hive.HKLM;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Every change of Windows can be put back exactly. Works on a fake registry, not on the real one. */
 class TweaksTest {
 
     @TempDir Path dir;

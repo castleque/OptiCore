@@ -117,6 +117,7 @@ final class SorterWizard extends VBox {
         next.requestFocus();
     }
 
+    /** Looks through the folder and opens the next step with what it has found. */
     private void scan() {
         Path folder = folder();
         if (!Files.isDirectory(folder)) {
@@ -160,6 +161,7 @@ final class SorterWizard extends VBox {
         go.requestFocus();
     }
 
+    /** A big button for a category. A click decides whether its files will be moved. */
     private Node tile(String category, SortPlan.CategoryStats stats) {
         Label name = new Label(category);
         name.getStyleClass().add("wizard-tile-name");
@@ -212,6 +214,7 @@ final class SorterWizard extends VBox {
         }, this::stepPlan);
     }
 
+    /** The last step: how much was sorted, what was skipped, and the way back. */
     private void stepDone(SorterExecutor.Result r) {
         setStep(3);
         Label big = new Label(String.valueOf(r.moved()));
@@ -241,6 +244,7 @@ final class SorterWizard extends VBox {
         open.requestFocus();
     }
 
+    /** Puts the files of the latest sorting back. */
     private void undo() {
         var journalFile = SortJournal.latestUndoable(ctx.paths().actionsDir());
         if (journalFile.isEmpty()) return;
@@ -293,6 +297,7 @@ final class SorterWizard extends VBox {
         exit.setDisable(b);
     }
 
+    /** Chooses another folder and goes back to the first step with it. */
     private void chooseFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle(tr("Какую папку разобрать"));
