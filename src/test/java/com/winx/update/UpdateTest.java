@@ -96,6 +96,38 @@ class UpdateTest {
     }
 
     @Test
+    void aVersionForTheOtherSystemIsNotOffered() throws Exception {
+        String other = com.winx.core.Os.pick("Linux: ", "Windows: ");
+        String page = "/raw/v12.3/src/main/resources/com/winx/news.txt";
+        pages.put("/api/releases/latest", json("v12.3", "OptiCore-12.3-windows-x64.zip", new byte[]{1}).getBytes());
+        pages.put(page, ("## 12.3 | 1.1.2027 | Три\n- " + other + "а\n\n## 12.2 | 1.1.2027 | Два\n- б\n- " + other + "в\n\n## 12.1 | 1.1.2027 | Раз\n- г\n").getBytes(StandardCharsets.UTF_8));
+        try (Updater u = updater("12.2")) {
+            u.ask();
+            assertEquals(Updater.State.LATEST, u.state());
+            assertNull(u.release());
+            assertEquals(List.of(), u.news());
+            pages.remove(page); // nobody knows what is in it
+            u.ask();
+            assertEquals(Updater.State.AVAILABLE, u.state());
+        }
+    }
+
+    /** One of the versions in between is for this system: the newest one is offered, with only that in the news. */
+    @Test
+    void aVersionMissedEarlierIsStillOffered() throws Exception {
+        String other = com.winx.core.Os.pick("Linux: ", "Windows: ");
+        pages.put("/api/releases/latest", json("v12.3", "OptiCore-12.3-windows-x64.zip", new byte[]{1}).getBytes());
+        pages.put("/raw/v12.3/src/main/resources/com/winx/news.txt",
+                ("## 12.3 | 1.1.2027 | Три\n- " + other + "а\n\n## 12.2 | 1.1.2027 | Два\n- б\n- " + other + "в\n").getBytes(StandardCharsets.UTF_8));
+        try (Updater u = updater("12.1")) {
+            u.ask();
+            assertEquals("12.3", u.release().version());
+            assertEquals(1, u.news().size());
+            assertEquals(List.of("б"), u.news().get(0).items());
+        }
+    }
+
+    @Test
     void testVersionsAreOfferedOnlyToThoseWhoAskedForThem() throws Exception {
         String usual = json("v12.1", "OptiCore-12.1-windows-x64.zip", new byte[]{1});
         String test = json("v12.10", "OptiCore-12.10-windows-x64.zip", new byte[]{2}).replace("{\"tag_name\"", "{\"prerelease\":true,\"tag_name\"");

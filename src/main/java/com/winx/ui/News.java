@@ -67,6 +67,22 @@ public final class News {
         }
     }
 
+    /** Only what concerns the system OptiCore runs on now. */
+    public static List<Entry> here(List<Entry> entries) {
+        return of(entries, com.winx.core.Os.LINUX);
+    }
+
+    /** Lines that begin with "Linux: " or "Windows: " are for that system alone; entries left without lines are dropped. */
+    static List<Entry> of(List<Entry> entries, boolean linux) {
+        String own = linux ? "Linux: " : "Windows: ";
+        String other = linux ? "Windows: " : "Linux: ";
+        return entries.stream().map(e -> new Entry(e.version(), e.date(), e.title(), e.items().stream().filter(i -> !i.startsWith(other)).map(i -> {
+            if (!i.startsWith(own)) return i;
+            String text = i.substring(own.length());
+            return text.substring(0, 1).toUpperCase() + text.substring(1);
+        }).toList())).filter(e -> !e.items().isEmpty()).toList();
+    }
+
     public static List<Entry> parse(List<String> lines) {
         List<Entry> out = new ArrayList<>();
         String version = null;

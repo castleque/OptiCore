@@ -37,6 +37,31 @@ class NewsTest {
         });
     }
 
+    @Test
+    void everySystemSeesItsOwnNews() {
+        List<News.Entry> e = News.parse(List.of("## 2.2 | 1.1.2027 | Две", "- Linux: новое", "- для всех", "- Windows: другое", "## 2.1 | 1.1.2027 | Одна", "- Linux: старое"));
+        assertEquals(List.of("для всех", "Другое"), News.of(e, false).get(0).items());
+        assertEquals(1, News.of(e, false).size());
+        assertEquals(List.of("Новое", "для всех"), News.of(e, true).get(0).items());
+        assertEquals(2, News.of(e, true).size());
+    }
+
+    /** Whether an update is offered depends on these marks, so it must not depend on the language. */
+    @Test
+    void theMarksOfSystemsAreTheSameInEveryLanguage() throws Exception {
+        List<News.Entry> russian = News.parse(Files.readAllLines(Path.of("src/main/resources/com/winx/news.txt"))).stream()
+                .takeWhile(e -> !e.version().equals("11.9")).toList();
+        for (String lang : List.of("en", "ky")) {
+            for (boolean linux : new boolean[]{true, false}) {
+                assertEquals(counts(News.of(russian, linux)), counts(News.of(News.translate(russian, lang), linux)), lang);
+            }
+        }
+    }
+
+    private static List<String> counts(List<News.Entry> entries) {
+        return entries.stream().map(e -> e.version() + ":" + e.items().size()).toList();
+    }
+
     /** +0.1 for fixes and features, +1 (x.0) for a new tool: each newer entry is strictly higher. */
     @Test
     void versionsGoUpFromBottomToTop() {

@@ -201,7 +201,7 @@ public final class OverviewView extends ScrollPane {
 
     /** «Новости»: the newest change, a НОВОЕ mark until opened, and the full list in a dialog. */
     private Panel newsPanel(AppContext ctx) {
-        List<News.Entry> all = News.all();
+        List<News.Entry> all = News.here(News.all());
         VBox body = new VBox(8);
         if (all.isEmpty()) {
             body.getChildren().add(muted(tr("Пока пусто.")));

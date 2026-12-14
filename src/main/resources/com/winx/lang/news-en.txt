@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.5 | 15.12.2026 | Only the updates you need
+- Update: OptiCore no longer offers versions that change nothing for your system. On Windows there is no need to download what was made only for Linux, and the other way round
+- News show only what concerns your system
+
 ## 12.4 | 15.12.2026 | More space on Linux
 - Linux: Cleanup finds unneeded packages and old kernels left over from removed programs and updates (Ubuntu, Debian and Mint), and unused parts of Flatpak
 - Linux: before anything is removed you see what exactly will go. The arrow on the right opens the whole list
@@ -8,13 +12,11 @@
 - Linux: a new section «Services and power». Printing, Bluetooth, modems, Docker, databases and other background services can be turned off if you do not use them, and turned on again later
 - Linux: if the computer has no printer, Bluetooth or modem, OptiCore points out the service that is not needed
 - Linux: the power mode is switched with one button: power saver, balanced or performance
-- Nothing has changed on Windows
 
 ## 12.2 | 14.12.2026 | Optimization on Linux
 - Linux: a new section «Startup». It shows which programs open by themselves after you sign in; any of them can be turned off with a tick and turned on again later
 - Linux: it also shows how long the latest start took, which services were the slowest and what each one is for
 - Linux: Cleanup removes old Snap versions and old system logs. The latest 200 MB of the logs stay
-- Nothing has changed on Windows
 
 ## 12.1 | 14.12.2026 | Test versions
 - Update: a new checkbox «Get test versions». With it new features arrive earlier than for everybody else and are installed with the same button. It is off by default

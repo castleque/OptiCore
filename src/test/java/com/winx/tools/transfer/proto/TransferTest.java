@@ -70,7 +70,18 @@ class TransferTest {
     void start() throws Exception {
         pc = new Side(dir.resolve("pc"), "Компьютер");
         phone = new Side(dir.resolve("phone"), "Телефон");
-        server = new PhoneServer(phone.hub, InetAddress.getLoopbackAddress(), 0);
+        server = serverOnAFreePort();
+    }
+
+    /** The same number has to be free for TCP and UDP, and Windows keeps whole ranges of them for itself. */
+    private PhoneServer serverOnAFreePort() throws IOException {
+        for (int left = 50; ; left--) {
+            try {
+                return new PhoneServer(phone.hub, InetAddress.getLoopbackAddress(), java.util.concurrent.ThreadLocalRandom.current().nextInt(20_000, 32_000));
+            } catch (java.net.BindException e) {
+                if (left == 0) throw e;
+            }
+        }
     }
 
     @AfterEach

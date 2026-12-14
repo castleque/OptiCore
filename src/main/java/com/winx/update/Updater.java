@@ -105,6 +105,13 @@ public final class Updater implements AutoCloseable {
                     : Release.parse(get(client, api + "/releases/latest"), downloads);
             boolean newer = Release.newer(found.version(), current);
             List<News.Entry> changes = newer ? changes(client, found.version()) : List.of();
+            if (!changes.isEmpty()) { // empty when the news could not be read: then the version is offered as it is
+                changes = News.here(changes);
+                if (changes.isEmpty()) {
+                    AppLog.info("Version " + found.version() + " changes nothing on this system");
+                    newer = false;
+                }
+            }
             news = changes;
             release = newer ? found : null;
             lastAnswer = System.currentTimeMillis();
