@@ -58,8 +58,7 @@ class SystemJunkTest {
         file("firefox_4698.snap", 2000, 1);
         file("core20_2318.snap", 300, 1);
         String[] list = {LIST};
-        SystemJunk junk = new SystemJunk(dir, dir, cmd -> {
-            if (cmd[1].equals("list")) return list[0];
+        SystemJunk junk = new SystemJunk(dir, dir, cmd -> list[0], cmd -> {
             done.add(String.join(" ", cmd));
             if (done.size() == 2) list[0] = "my_second  1  x2  -  -  disabled\n"; // the third one does not go
             return "";
@@ -71,7 +70,47 @@ class SystemJunkTest {
         assertEquals(1300, r.freedBytes());
         assertEquals(2, r.deletedFiles());
         assertEquals(1, r.skippedFiles());
-        assertEquals(List.of(), new SystemJunk(dir, dir, cmd -> null).find(Kind.OLD_SNAPS)); // no Snap here
+        assertEquals(List.of(), new SystemJunk(dir, dir, cmd -> null, null).find(Kind.OLD_SNAPS)); // no Snap here
+    }
+
+    private static String names(List<Cleaner.FileEntry> found) {
+        return String.join(" ", found.stream().map(f -> f.path() + "=" + f.size()).toList());
+    }
+
+    @Test
+    void unneededPackagesAreThoseOfApt() {
+        String[] plan = {"Reading package lists...\nThe following packages will be REMOVED:\n  a b\nRemv linux-image-5.15.0-91-generic [5.15.0-91.101]\nRemv libold1:i386 [2] []\n"};
+        SystemJunk junk = new SystemJunk(dir, dir, cmd -> cmd[0].equals("apt-get") ? plan[0] : "linux-image-5.15.0-91-generic 14000\nlibold1 10\nlibold1 12\nodd \n",
+                cmd -> {
+                    done.add(String.join(" ", cmd));
+                    plan[0] = "";
+                    return "";
+                });
+        assertEquals("linux-image-5.15.0-91-generic=14336000 libold1=12288", names(junk.find(Kind.UNUSED_PACKAGES)));
+        Cleaner.CleanResult r = clean(Kind.UNUSED_PACKAGES, junk);
+        assertEquals(14_348_288, r.freedBytes());
+        assertEquals(1, done.size());
+        assertTrue(done.get(0).endsWith(" autoremove"));
+
+        // the whole desktop, the kernel in use or a broken system: nothing is offered and nothing is done
+        for (String bad : List.of("Remv a [1]\nRemv gnome-shell [42]", "Remv ubuntu-desktop [1]", "Remv linux-image-" + System.getProperty("os.version") + " [1]",
+                "Remv a [1]\nInst b [1]", "Remv linux-generic-hwe-22.04 [1]")) {
+            plan[0] = bad;
+            assertEquals(List.of(), junk.find(Kind.UNUSED_PACKAGES), bad);
+            junk.remove(Kind.UNUSED_PACKAGES, new CancellationToken());
+        }
+        assertEquals(1, done.size());
+    }
+
+    @Test
+    void unusedPartsOfFlatpak() {
+        String table = "\n\n        ID                                  Branch    Op\n 1.     org.gnome.Platform.Locale           45        r\n 2. [-] org.freedesktop.Platform.GL.default\t23.08\tr\n\nProceed with these changes to the system installation? [Y/n]: n\n";
+        SystemJunk junk = new SystemJunk(dir, dir, cmd -> cmd[1].equals("uninstall") ? table : "org.gnome.Platform.Locale\t45\t1.2\u00a0MB\norg.kde.Platform\t6\t3 GB\n", null);
+        assertEquals("org.gnome.Platform.Locale 45=1200000 org.freedesktop.Platform.GL.default 23.08=0", names(junk.find(Kind.UNUSED_FLATPAK)));
+        assertEquals(List.of(), new SystemJunk(dir, dir, cmd -> "Nothing unused to uninstall\n", null).find(Kind.UNUSED_FLATPAK));
+        assertEquals(512, SystemJunk.bytes("512 bytes"));
+        assertEquals(17_900, SystemJunk.bytes("17.9?kB"));
+        assertEquals(0, SystemJunk.bytes("?"));
     }
 
     @Test
@@ -82,7 +121,7 @@ class SystemJunkTest {
         file("id/system@2.journal", 80 * mb, 20);
         file("id/user-1000@3.journal", 150 * mb, 10);
         file("id/notes.txt", 500 * mb, 99);
-        SystemJunk junk = new SystemJunk(dir, dir, cmd -> {
+        SystemJunk junk = new SystemJunk(dir, dir, null, cmd -> {
             done.add(String.join(" ", cmd));
             dir.resolve("id/system@1.journal").toFile().delete();
             dir.resolve("id/system@2.journal").toFile().delete();

@@ -61,11 +61,15 @@ public record CleanCategory(String id, Group group, String title, String about, 
         /** Earlier versions of Snap programs; see {@link SystemJunk}. */
         OLD_SNAPS,
         /** The old part of the Linux system log; see {@link SystemJunk}. */
-        SYSTEM_LOG;
+        SYSTEM_LOG,
+        /** Packages that nothing needs any more, earlier kernels included; see {@link SystemJunk}. */
+        UNUSED_PACKAGES,
+        /** Parts of Flatpak that no installed program uses; see {@link SystemJunk}. */
+        UNUSED_FLATPAK;
 
         /** Counted and removed through the commands of the system, not file by file. */
-        boolean byCommand() {
-            return this == OLD_SNAPS || this == SYSTEM_LOG;
+        public boolean byCommand() {
+            return this != FILES && this != RECYCLE_BIN;
         }
     }
 

@@ -67,6 +67,7 @@ import static com.winx.core.L.tr;
 final class CleanerView extends VBox {
 
     private static final double BOTH_OPEN_HEIGHT = 560;
+    private static final int MOST_NAMES = 12;
 
     /** Same order as {@link java.time.DayOfWeek}, index 0 = every day. */
     private static final List<String> DAY_CHOICES = List.of(tr("каждый день"), tr("по понедельникам"), tr("по вторникам"),
@@ -120,15 +121,16 @@ final class CleanerView extends VBox {
             size.setAlignment(Pos.CENTER_RIGHT);
             Button more = new Button("▸");
             more.setTooltip(new Tooltip(tr("Самые большие файлы и где они лежат")));
-            more.setDisable(scan.blocked() || scan.biggest().isEmpty());
+            more.setDisable(scan.biggest().isEmpty() || scan.blocked() && !c.kind().byCommand());
             more.setOnAction(e -> CategoryFilesDialog.show(window(), scan));
             head.getChildren().addAll(state, spacer, size);
             if (scan.blocked() && TaskScheduler.exePath().isPresent()) {
                 Button now = new Button(tr("[ ОЧИСТИТЬ ]"));
                 now.setMinWidth(Region.USE_PREF_SIZE);
                 now.setTooltip(new Tooltip(tr("Без перезапуска OptiCore: Windows один раз спросит права администратора.")));
-                now.setOnAction(e -> cleanAsAdmin(c));
+                now.setOnAction(e -> cleanAsAdmin(scan));
                 head.getChildren().add(now);
+                if (c.kind().byCommand()) head.getChildren().add(more); // what exactly goes is known without rights
             } else {
                 head.getChildren().add(more);
             }
@@ -143,7 +145,7 @@ final class CleanerView extends VBox {
 
         private String stateText() {
             if (scan.blocked()) return tr("нужны права администратора");
-            if (scan.category().kind() == CleanCategory.Kind.RECYCLE_BIN) {
+            if (scan.category().kind() == CleanCategory.Kind.RECYCLE_BIN || scan.category().kind().byCommand()) {
                 return scan.files() + " " + objects(scan.files());
             }
             String s = scan.files() + " " + CleanerTool.files(scan.files());
@@ -659,9 +661,16 @@ final class CleanerView extends VBox {
     }
 
     /** One [ADMIN] category, cleaned by a second OptiCore with administrator rights and no window. */
-    private void cleanAsAdmin(CleanCategory c) {
+    private void cleanAsAdmin(Cleaner.CategoryScan scan) {
+        CleanCategory c = scan.category();
         String exe = TaskScheduler.exePath().orElseThrow();
-        String msg = tr("{0}\n\nФайлы удаляются без Корзины. Windows спросит права администратора.", c.about());
+        boolean named = c.kind().byCommand() && c.kind() != CleanCategory.Kind.SYSTEM_LOG;
+        if (named && scan.files() == 0) {
+            WinxDialog.info(window(), c.title(), tr("Удалять нечего."));
+            return;
+        }
+        String msg = !named ? tr("{0}\n\nФайлы удаляются без Корзины. Windows спросит права администратора.", c.about())
+                : tr("{0}\n\nБудет удалено: {1}\n\nСистема попросит пароль.", c.about(), names(scan));
         if (!WinxDialog.confirm(window(), c.title(), msg, tr("Очистить"), true)) return;
         long freeBefore = DiskSpace.system().free();
         startFixed(tr("Удаляю мусор"));
@@ -682,6 +691,13 @@ final class CleanerView extends VBox {
             resultLine.setText("[ OK ] " + line);
             if (Os.LINUX) rescan(); // its size was on the screen
         });
+    }
+
+    /** The biggest ones by name, the rest by number; all of them are behind the arrow. */
+    private static String names(Cleaner.CategoryScan s) {
+        List<String> first = s.biggest().stream().limit(MOST_NAMES).map(f -> f.path().getFileName().toString().replaceFirst("\\.snap$", "")).toList();
+        String text = String.join(", ", first);
+        return s.files() > first.size() ? tr("{0} и ещё {1}", text, s.files() - first.size()) : text;
     }
 
     /** WinSxS is not a folder to delete from: only Windows itself knows which versions are spare. */

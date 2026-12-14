@@ -3911,3 +3911,19 @@
   Services and power
 = Режим питания и службы, которые работают в фоне, даже если вам не нужны.
   The power mode, and services that work in the background even if you do not need them.
+= Ненужные пакеты и старые ядра
+  Unneeded packages and old kernels
+= Остались от удалённых программ и прошлых обновлений, ни одной программе они больше не нужны. Список составляет сама система.
+  Left over from removed programs and earlier updates; no program needs them any more. The system itself makes the list.
+= Неиспользуемые части Flatpak
+  Unused parts of Flatpak
+= Общие библиотеки удалённых программ Flatpak. Понадобятся — скачаются снова.
+  Shared libraries of removed Flatpak programs. If they are needed, they are downloaded again.
+= Удалять нечего.
+  There is nothing to remove.
+= {0}\n\nБудет удалено: {1}\n\nСистема попросит пароль.
+  {0}\n\nWill be removed: {1}\n\nThe system will ask for the password.
+= {0} и ещё {1}
+  {0} and {1} more
+= Объектов: {0} · {1}. Удаляет их сама система.
+  Items: {0} · {1}. The system itself removes them.

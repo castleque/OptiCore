@@ -33,6 +33,12 @@ final class LinuxCatalog {
                 .roots("/var/cache/apt/archives", "/var/cache/pacman/pkg", "/var/cache/dnf/*/packages",
                         "/var/cache/libdnf5/*/packages", "/var/cache/zypp/packages/*/*")
                 .files("*.{deb,rpm,pkg.tar.zst,pkg.tar.xz}").admin().deep().build());
+        l.add(c("unused-packages", Group.SYSTEM, tr("Ненужные пакеты и старые ядра"),
+                tr("Остались от удалённых программ и прошлых обновлений, ни одной программе они больше не нужны. Список составляет сама система."))
+                .roots("/var/lib/apt").kind(Kind.UNUSED_PACKAGES).admin().manual().build());
+        l.add(c("unused-flatpak", Group.SYSTEM, tr("Неиспользуемые части Flatpak"),
+                tr("Общие библиотеки удалённых программ Flatpak. Понадобятся — скачаются снова."))
+                .roots("/var/lib/flatpak", "%DATA%/flatpak").kind(Kind.UNUSED_FLATPAK).manual().build());
         l.add(c("snap-cache", Group.SYSTEM, tr("Скачанные пакеты Snap"), tr("Копии пакетов Snap, которые уже установлены."))
                 .roots("/var/lib/snapd/cache").admin().aged().deep().build());
         l.add(c("snap-old", Group.SYSTEM, tr("Старые версии Snap"),

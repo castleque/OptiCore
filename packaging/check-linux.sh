@@ -38,6 +38,9 @@ tap 645 304; sleep 6; shot 01-first-start; close_window
 
 mkdir -p "$HOME/.config/autostart"
 printf '[Desktop Entry]\nType=Application\nName=Chat\nComment=Messages from friends\nExec=chat --hidden\n' > "$HOME/.config/autostart/chat.desktop"
+# a package nobody needs, for Cleanup
+sudo apt-get -y -q autoremove >/dev/null
+sudo apt-get install -y -q cowsay flatpak >/dev/null; sudo apt-mark auto cowsay
 for lang in en ru; do
   mkdir -p "$config"
   echo "{\"ui\":{\"language\":\"$lang\",\"bootSequence\":false}}" > "$config/settings.json"
@@ -65,6 +68,7 @@ for lang in en ru; do
   go 60 119 3 cleaner-again
   tap 1170 320; sleep 2; tap 793 375; sleep 8; shot "$lang-cleaner-packages"
   [ -z "$(ls /var/cache/apt/archives/*.deb 2>/dev/null)" ] || echo "packages are still there"
+  tap 1140 410; sleep 2; shot "$lang-cleaner-unneeded-ask"; xdotool key Escape; sleep 1; tap 1204 410; sleep 2; shot "$lang-cleaner-unneeded-list"; xdotool key Escape; sleep 1
   tap 1195 722; sleep 2; shot "$lang-cleaner-sure"; tap 788 349; sleep 5; shot "$lang-cleaner-done"
   test ! -e "$HOME/.cache/thumbnails/large/a.png"
   fi
@@ -83,6 +87,21 @@ $app --auto-sort; (cd "$HOME/Downloads"; find . -type f) | sort | tee "$out/down
 test ! -e "$HOME/Downloads/setup.deb"; test -e "$HOME/Downloads/.hidden"
 sudo $app --clean-only=packages --min-age=0 | tee "$out/admin.txt"
 grep -q '^cleaned ' "$out/admin.txt"
+
+echo "== packages and parts of Flatpak nobody needs"
+apt-get -s autoremove | grep Remv
+$app --clean-only=unused-packages | grep -q 'no rights'; command -v /usr/games/cowsay
+sudo $app --clean-only=unused-packages | tee "$out/packages.txt"; [ ! -e /usr/games/cowsay ]
+grep -Eq '^cleaned [1-9][0-9]* 1 0' "$out/packages.txt"; dpkg -s opticore flatpak >/dev/null
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user -y --noninteractive flathub org.gtk.Gtk3theme.Adwaita-dark//3.22
+flatpak pin --user; flatpak pin --user --remove runtime/org.gtk.Gtk3theme.Adwaita-dark/x86_64/3.22 || true
+flatpak uninstall --unused < /dev/null | cat -A || true
+LC_ALL=C flatpak list --all --columns=application,branch,size | cat -A
+echo '{"ui":{"language":"en","bootSequence":false},"cleaner":{"selected":["unused-flatpak"]}}' > "$config/settings.json"
+$app --auto-clean; tail -3 "$config/actions.log"; flatpak list --all --user
+tail -1 "$config/actions.log" | grep -Eq 'freed [0-9.]*[1-9][0-9.]* .*deleted 1'
+[ -z "$(flatpak list --all --user | grep Adwaita || true)" ]
 
 echo "== old versions of Snap and the old system log"
 sudo snap install hello-world --revision=28 && sudo snap refresh hello-world --revision=29; snap list --all | tee "$out/snaps.txt"

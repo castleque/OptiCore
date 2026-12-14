@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.4 | 15.12.2026 | More space on Linux
+- Linux: Cleanup finds unneeded packages and old kernels left over from removed programs and updates (Ubuntu, Debian and Mint), and unused parts of Flatpak
+- Linux: before anything is removed you see what exactly will go. The arrow on the right opens the whole list
+- Windows with lists now close with the Esc key
+
 ## 12.3 | 14.12.2026 | Services and power on Linux
 - Linux: a new section «Services and power». Printing, Bluetooth, modems, Docker, databases and other background services can be turned off if you do not use them, and turned on again later
 - Linux: if the computer has no printer, Bluetooth or modem, OptiCore points out the service that is not needed

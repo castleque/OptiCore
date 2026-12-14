@@ -4,7 +4,10 @@ import com.winx.ui.Logo;
 import com.winx.ui.Theme;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -49,6 +52,13 @@ public final class Dialogs {
         Theme.apply(scene);
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) stage.close();
+        });
+        // a list or a table keeps Esc to itself even when there is nothing to edit in it
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ESCAPE && (e.getTarget() instanceof ListView<?> l && !l.isEditable() || e.getTarget() instanceof TableView<?> t && !t.isEditable())) {
+                e.consume();
+                stage.close();
+            }
         });
         stage.setScene(scene);
         stage.setOnShown(e -> {

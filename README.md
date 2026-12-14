@@ -143,7 +143,7 @@ The numbers and files in the pictures are examples.
 | **Internet** | Speed, ping under load, a game test, where the problem is, DNS comparison, monitoring. |
 | **Benchmark** | Processor, memory, disk and graphics scores, a stress test and hardware advice. |
 
-**On Linux** there are Cleanup, Startup, Services and power, Sorting, Transfer, Internet and Benchmark. Cleanup knows the caches of browsers, programs and games, downloaded packages of the system, old Snap versions, old system logs and the trash. Startup turns off programs that open by themselves after signing in and shows what the system spent its start on. Services and power switches the power mode and turns off background services you do not use, such as printing or Bluetooth; they can be turned on again. The other sections change Windows itself or work inside Explorer, so they are not there. DNS is compared but not changed, and the program works only while its window is open.
+**On Linux** there are Cleanup, Startup, Services and power, Sorting, Transfer, Internet and Benchmark. Cleanup knows the caches of browsers, programs and games, downloaded packages of the system, packages and kernels that are no longer needed (Ubuntu, Debian, Mint), unused parts of Flatpak, old Snap versions, old system logs and the trash. Startup turns off programs that open by themselves after signing in and shows what the system spent its start on. Services and power switches the power mode and turns off background services you do not use, such as printing or Bluetooth; they can be turned on again. The other sections change Windows itself or work inside Explorer, so they are not there. DNS is compared but not changed, and the program works only while its window is open.
 
 Optimization changes nothing until you confirm it. OptiCore remembers the earlier values of Windows settings and can put them back. Removed apps, cleaned files and old update files do not come back this way: apps are installed again from Microsoft Store. Create a restore point before big changes; there is a button for it.
 
@@ -184,4 +184,4 @@ bash packaging/build-linux.sh
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v12.3`
+Current version: `OPTICORE v12.4`

@@ -23,6 +23,7 @@ class LinuxCatalogTest {
         Set<String> ids = new HashSet<>();
         for (CleanCategory c : LinuxCatalog.build()) {
             assertTrue(ids.add(c.id()), "twice: " + c.id());
+            if (c.kind().byCommand()) continue; // its folder only tells that there is something to ask about
             for (String r : c.roots()) {
                 assertTrue(r.startsWith("/var/") == c.admin(), c.id() + ": " + r);
                 assertTrue(r.startsWith("/var/") || r.matches("%(HOME|CACHE|CONFIG|DATA)%/.+/.+|%CACHE%/(thumbnails|pip|yarn|mesa_shader_cache|mesa_shader_cache_db|radv_builtin_shaders)"), c.id() + ": " + r);
