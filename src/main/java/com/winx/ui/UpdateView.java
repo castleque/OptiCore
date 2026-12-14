@@ -90,8 +90,17 @@ public final class UpdateView extends ScrollPane {
             ctx.settings().ui.checkUpdates = v;
             ctx.saveSettings();
         });
+        CheckBox tests = new CheckBox(tr("Получать тестовые версии"));
+        tests.setSelected(ctx.settings().ui.testVersions);
+        tests.selectedProperty().addListener((o, a, v) -> {
+            ctx.settings().ui.testVersions = v;
+            ctx.saveSettings();
+            message = null;
+            updater.check();
+        });
         Panel main = new Panel(tr("Версия"), installed, status, buttons, note, auto,
-                hint(tr("При запуске и раз в несколько часов OptiCore спрашивает у GitHub номер последней версии. О вас и вашем компьютере ничего не передаётся.")));
+                hint(tr("При запуске и раз в несколько часов OptiCore спрашивает у GitHub номер последней версии. О вас и вашем компьютере ничего не передаётся.")),
+                tests, hint(tr("Тестовые версии выходят раньше обычных, но в них могут быть ошибки.")));
         main.setSpacing(12);
 
         progress = new TaskProgressPanel(() -> ctx.taskRunner().cancelCurrent());
@@ -126,7 +135,7 @@ public final class UpdateView extends ScrollPane {
             case UNKNOWN -> tr("[ -- ]  Новые версии ещё не искали");
             case CHECKING -> tr("[ .. ]  Спрашиваю у GitHub…");
             case LATEST -> tr("[ OK ]  Это последняя версия. Проверено в {0}", updater.checkedAt().format(TIME));
-            case AVAILABLE -> tr("[ ↑ ]  Вышла версия {0}", r == null ? "" : r.version());
+            case AVAILABLE -> r != null && r.test() ? tr("[ ↑ ]  Вышла тестовая версия {0}", r.version()) : tr("[ ↑ ]  Вышла версия {0}", r == null ? "" : r.version());
             case FAILED -> "[ !! ]  " + updater.problem();
         });
         Release.Asset file = r == null ? null : installer.fileOf(r);

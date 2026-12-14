@@ -42,6 +42,7 @@ public final class Updater implements AutoCloseable {
     });
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
+    private volatile BooleanSupplier tests = () -> false;
     private volatile State state = State.UNKNOWN;
     private volatile Release release;
     private volatile List<News.Entry> news = List.of();
@@ -62,6 +63,11 @@ public final class Updater implements AutoCloseable {
         this.current = current;
     }
 
+    /** Versions that are still being tried out are offered too while {@code wanted}. */
+    public void testVersions(BooleanSupplier wanted) {
+        tests = wanted;
+    }
+
     /** Checks soon after the start and then every few hours while {@code allowed}. */
     public void begin(BooleanSupplier allowed) {
         worker.scheduleWithFixedDelay(() -> {
@@ -70,9 +76,9 @@ public final class Updater implements AutoCloseable {
         }, 5, 30 * 60, TimeUnit.SECONDS);
     }
 
-    /** Checks now. */
+    /** Checks now; after a check that is already running, because the settings may have changed since it began. */
     public void check() {
-        if (state != State.CHECKING) worker.execute(this::ask);
+        worker.execute(this::ask);
     }
 
     public void onChange(Runnable listener) {
@@ -95,7 +101,8 @@ public final class Updater implements AutoCloseable {
     void ask() {
         set(State.CHECKING);
         try (HttpClient client = client()) {
-            Release found = Release.parse(get(client, api + "/releases/latest"), downloads);
+            Release found = tests.getAsBoolean() ? Release.newest(get(client, api + "/releases?per_page=10"), downloads)
+                    : Release.parse(get(client, api + "/releases/latest"), downloads);
             boolean newer = Release.newer(found.version(), current);
             List<News.Entry> changes = newer ? changes(client, found.version()) : List.of();
             news = changes;

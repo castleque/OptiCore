@@ -8,8 +8,12 @@ import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A published version of OptiCore, as GitHub describes it. */
-public record Release(String version, List<Asset> assets) {
+/**
+ * A published version of OptiCore, as GitHub describes it.
+ *
+ * @param test still being tried out; GitHub calls it a pre-release and leaves it out of "releases/latest"
+ */
+public record Release(String version, boolean test, List<Asset> assets) {
 
     /** @param sha256 in lower case */
     public record Asset(String name, String url, long size, String sha256) {}
@@ -20,7 +24,33 @@ public record Release(String version, List<Asset> assets) {
      */
     static Release parse(String json, String downloads) {
         try {
-            JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+            return read(JsonParser.parseString(json).getAsJsonObject(), downloads);
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new IllegalArgumentException("not a release", e);
+        }
+    }
+
+    /** Reads the answer of "releases", the list with the test versions, and takes the newest one. */
+    static Release newest(String json, String downloads) {
+        Release best = null;
+        try {
+            for (JsonElement e : JsonParser.parseString(json).getAsJsonArray()) {
+                try {
+                    Release r = read(e.getAsJsonObject(), downloads);
+                    if (best == null || newer(r.version(), best.version())) best = r;
+                } catch (IllegalArgumentException other) {
+                    // something else on the page, not a version of the program
+                }
+            }
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new IllegalArgumentException("not a list of releases", e);
+        }
+        if (best == null) throw new IllegalArgumentException("no releases");
+        return best;
+    }
+
+    private static Release read(JsonObject o, String downloads) {
+        try {
             String tag = o.get("tag_name").getAsString();
             if (!tag.matches("v\\d+(\\.\\d+)+")) throw new IllegalArgumentException("tag " + tag);
             List<Asset> assets = new ArrayList<>();
@@ -31,8 +61,8 @@ public record Release(String version, List<Asset> assets) {
                 if (!url.startsWith(downloads) || !digest.matches("sha256:[0-9a-fA-F]{64}")) continue;
                 assets.add(new Asset(a.get("name").getAsString(), url, a.get("size").getAsLong(), digest.substring(7).toLowerCase()));
             }
-            return new Release(tag.substring(1), List.copyOf(assets));
-        } catch (JsonParseException | IllegalStateException | NullPointerException | UnsupportedOperationException | NumberFormatException e) {
+            return new Release(tag.substring(1), o.has("prerelease") && o.get("prerelease").getAsBoolean(), List.copyOf(assets));
+        } catch (IllegalStateException | NullPointerException | UnsupportedOperationException | NumberFormatException e) {
             throw new IllegalArgumentException("not a release", e);
         }
     }

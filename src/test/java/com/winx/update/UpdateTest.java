@@ -96,6 +96,37 @@ class UpdateTest {
     }
 
     @Test
+    void testVersionsAreOfferedOnlyToThoseWhoAskedForThem() throws Exception {
+        String usual = json("v12.1", "OptiCore-12.1-windows-x64.zip", new byte[]{1});
+        String test = json("v12.10", "OptiCore-12.10-windows-x64.zip", new byte[]{2}).replace("{\"tag_name\"", "{\"prerelease\":true,\"tag_name\"");
+        String older = test.replace("12.10", "12.9");
+        pages.put("/api/releases/latest", usual.getBytes());
+        pages.put("/api/releases", ("[{\"tag_name\":\"notes\",\"assets\":[]}," + older + "," + test + "," + usual + "]").getBytes());
+        try (Updater u = updater("12.1")) {
+            u.ask();
+            assertEquals(Updater.State.LATEST, u.state());
+            boolean[] wanted = {true};
+            u.testVersions(() -> wanted[0]);
+            u.ask();
+            assertEquals("12.10", u.release().version());
+            assertTrue(u.release().test());
+            assertNotNull(u.release().asset("-windows-x64.zip"));
+            wanted[0] = false;
+            u.ask();
+            assertEquals(Updater.State.LATEST, u.state());
+            assertNull(u.release());
+        }
+        try (Updater u = updater("12.11")) { // newer than everything published: nothing older is offered
+            u.testVersions(() -> true);
+            u.ask();
+            assertEquals(Updater.State.LATEST, u.state());
+        }
+        assertFalse(Release.parse(usual, "").test());
+        for (String bad : List.of("[]", "{}", "<html>", "[1]"))
+            assertThrows(IllegalArgumentException.class, () -> Release.newest(bad, ""));
+    }
+
+    @Test
     void badAnswersAreExplained() {
         try (Updater u = updater("12.0")) {
             u.ask(); // 404

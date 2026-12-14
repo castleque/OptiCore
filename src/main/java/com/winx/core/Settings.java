@@ -186,6 +186,8 @@ public final class Settings {
         public String newsSeen;
         /** Ask GitHub now and then whether there is a newer version. */
         public boolean checkUpdates = true;
+        /** Offer versions that are still being tried out, before everybody gets them. */
+        public boolean testVersions = false;
         /** Static CRT scanline overlay. Off by default to keep rendering cheap. */
         public boolean scanlines = false;
         /** White theme with black text; false = dark. */

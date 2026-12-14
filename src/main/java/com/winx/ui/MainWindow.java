@@ -89,6 +89,7 @@ public final class MainWindow {
                 new Sidebar.Entry(SETTINGS, tr("НАСТРОЙКИ"), null));
         sidebar = new Sidebar(main, secondary, VERSION, this::show);
 
+        updater.testVersions(() -> ctx.settings().ui.testVersions);
         updater.onChange(() -> Platform.runLater(() -> {
             var found = updater.release();
             sidebar.rename(UPDATE, found == null ? tr("ОБНОВЛЕНИЕ") : tr("ОБНОВЛЕНИЕ {0}", found.version()), found != null);

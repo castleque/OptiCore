@@ -66,7 +66,7 @@ There is no separate Java to set up: everything OptiCore needs is inside.
 
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Windows greets programs without a paid digital signature this way.
 
-To update, open **Update** in the menu on the left and press the button: OptiCore downloads the new version, checks it and opens again. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
+To update, open **Update** in the menu on the left and press the button: OptiCore downloads the new version, checks it and opens again. With **Get test versions** there, new versions come earlier, before they are offered to everybody. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
 
 **Linux**
 
@@ -184,4 +184,4 @@ bash packaging/build-linux.sh
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v12.0`
+Current version: `OPTICORE v12.1`

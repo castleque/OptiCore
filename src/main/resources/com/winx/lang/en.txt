@@ -3645,10 +3645,14 @@
   Installed version: {0}
 = Проверять новые версии самостоятельно
   Check for new versions automatically
+= Получать тестовые версии
+  Get test versions
 = Версия
   Version
 = При запуске и раз в несколько часов OptiCore спрашивает у GitHub номер последней версии. О вас и вашем компьютере ничего не передаётся.
   At the start and every few hours OptiCore asks GitHub for the number of the latest version. Nothing about you or your computer is sent.
+= Тестовые версии выходят раньше обычных, но в них могут быть ошибки.
+  Test versions come out earlier than the usual ones, but they may contain errors.
 = Останавливаю…
   Stopping…
 = Обновление
@@ -3665,6 +3669,8 @@
   [ .. ]  Asking GitHub…
 = [ OK ]  Это последняя версия. Проверено в {0}
   [ OK ]  This is the latest version. Checked at {0}
+= [ ↑ ]  Вышла тестовая версия {0}
+  [ ↑ ]  Test version {0} is out
 = [ ↑ ]  Вышла версия {0}
   [ ↑ ]  Version {0} is out
 = [ ОБНОВИТЬ ДО {0} · {1} ]

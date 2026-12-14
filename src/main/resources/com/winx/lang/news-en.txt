@@ -1,4 +1,7 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.1 | 14.12.2026 | Test versions
+- Update: a new checkbox «Get test versions». With it new features arrive earlier than for everybody else and are installed with the same button. It is off by default
+
 ## 12.0 | 14.12.2026 | Updates right in the program
 - New «Update» tab in the menu on the left: OptiCore finds a new version by itself, shows what has changed and installs it with one button. No need to download the archive from GitHub any more
 - After the installation the program closes and opens again as the new version. Settings and history stay
