@@ -51,12 +51,12 @@ for lang in en ru; do
   shot "$lang-overview"
   go() { xdotool mousemove --window "$id" "$1" "$2" click 1; sleep "$3"; shot "$lang-$4"; }
   go 60 119 4 cleaner;   go 1223 687 4 cleaner-ask; xdotool key Escape; sleep 1
-  go 60 146 5 startup
-  go 60 204 3 sorter;    go 60 231 3 transfer
-  go 60 258 2 network;   go 395 115 2 network-where; go 320 217 25 network-where-result
+  go 60 146 5 startup;   go 60 173 6 services
+  go 60 231 3 sorter;    go 60 258 3 transfer
+  go 60 285 2 network;   go 395 115 2 network-where; go 320 217 25 network-where-result
   go 498 115 3 network-dns
-  go 60 285 2 benchmark; go 653 187 5 benchmark-hardware; go 556 187 4 benchmark-graphics
-  go 60 334 2 update;    go 60 363 2 journal;   go 60 392 2 settings
+  go 60 312 2 benchmark; go 653 187 5 benchmark-hardware; go 556 187 4 benchmark-graphics
+  go 60 361 2 update;    go 60 390 2 journal;   go 60 419 2 settings
   if [ $lang = en ]; then
   go 60 146 2 startup-again; tap 252 198; sleep 1; tap 295 267; sleep 2; shot en-startup-ask
   xdotool key Return; sleep 3; shot en-startup-off; grep -q "^Hidden=true" "$HOME/.config/autostart/chat.desktop"
@@ -74,7 +74,7 @@ done
 echo "== drawn through OpenGL"
 JAVA_TOOL_OPTIONS=-Dprism.forceGPU=true $app & pid=$!
 wait_window OptiCore; id=$(xdotool search --onlyvisible --name OptiCore | tail -1); xdotool windowsize "$id" 1280 780; sleep 5
-lang=gl; go 60 285 2 benchmark; go 556 187 4 graphics; go 285 315 12 balls; xdotool key Escape; sleep 2; close_window
+lang=gl; go 60 312 2 benchmark; go 556 187 4 graphics; go 285 315 12 balls; xdotool key Escape; sleep 2; close_window
 
 echo "== without a window"
 echo x > "$HOME/.cache/thumbnails/large/a.png"; touch -d '5 days ago' "$HOME/.cache/thumbnails/large/a.png" "$HOME"/Downloads/*

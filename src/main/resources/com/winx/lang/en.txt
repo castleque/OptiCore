@@ -3827,3 +3827,87 @@
   Could not reach GitHub. Check the internet and try again.
 = GitHub ответил не так, как ожидалось. Попробуйте позже.
   GitHub gave an unexpected answer. Try again later.
+= Печать
+  Printing
+= Нужна, только если вы печатаете на принтере.
+  Needed only if you print on a printer.
+= Нужен для беспроводных наушников, мышей и геймпадов.
+  Needed for wireless headphones, mice and gamepads.
+= Мобильные модемы
+  Mobile modems
+= Нужны, только если интернет идёт через модем с SIM-картой.
+  Needed only if the internet comes through a modem with a SIM card.
+= Поиск устройств в домашней сети
+  Finding devices in the home network
+= Сам находит сетевые принтеры, телевизоры и другие компьютеры. Обычный интернет работает и без него.
+  Finds network printers, TVs and other computers by itself. Ordinary internet works without it.
+= Ожидание интернета при включении
+  Waiting for the internet at the start
+= Из-за него компьютер может включаться дольше. Не выключайте, если при входе подключаются сетевые папки.
+  The computer may start more slowly because of it. Leave it on if network folders are connected when you sign in.
+= Общие папки для Windows (Samba)
+  Shared folders for Windows (Samba)
+= Нужны, если другие компьютеры открывают папки на этом.
+  Needed if other computers open folders on this one.
+= Нужен для контейнеров. Работающие контейнеры остановятся.
+  Needed for containers. Running containers will stop.
+= Виртуальные машины (libvirt)
+  Virtual machines (libvirt)
+= Нужны для программ вроде «Виртуальные машины» и virt-manager.
+  Needed for programs like Virtual Machine Manager (virt-manager).
+= База данных. Нужна, если на этом компьютере работает сайт или вы программируете.
+  A database. Needed if a website runs on this computer or you are a programmer.
+= Сервер сайтов. Нужен, если на этом компьютере работает сайт или вы программируете.
+  A web server. Needed if a website runs on this computer or you are a programmer.
+= Экономия
+  Power saver
+= Баланс
+  Balanced
+= Производительность
+  Performance
+= Батареи хватает дольше, вентилятор тише. Игры и тяжёлые программы работают медленнее.
+  The battery lasts longer and the fan is quieter. Games and heavy programs work more slowly.
+= Обычный режим: быстро, когда нужно, и экономно в остальное время.
+  The usual mode: fast when needed and economical the rest of the time.
+= Самая высокая скорость. Компьютер греется и шумит сильнее, батарея садится быстрее.
+  The highest speed. The computer gets warmer and louder, and the battery runs down faster.
+= Режим питания
+  Power mode
+= Режим питания: {0}
+  Power mode: {0}
+= Фоновые службы
+  Background services
+= В этой системе нет переключателя питания. Он появится, если установить программу power-profiles-daemon.
+  This system has no power mode switch. It appears after the program power-profiles-daemon is installed.
+= Режима «Производительность» у этого компьютера нет.
+  This computer has no «Performance» mode.
+= [ OK ] Включено: {0}
+  [ OK ] Turned on: {0}
+= [ ERR ] Система не переключила режим.
+  [ ERR ] The system did not switch the mode.
+= Служб, без которых можно обойтись, здесь не нашлось.
+  No services you could do without were found here.
+= Отметка — служба работает и включается вместе с компьютером. Снимите её у того, чем не пользуетесь. Служба останется на компьютере, и её всегда можно включить снова.
+  A tick means the service works and starts with the computer. Remove it from what you do not use. The service stays on the computer and can always be turned on again.
+= ПОХОЖЕ, НЕ НУЖНА
+  PROBABLY NOT NEEDED
+= OptiCore не нашёл на этом компьютере устройства, для которого она работает.
+  OptiCore did not find on this computer the device it works for.
+= Система попросит пароль.
+  The system will ask for the password.
+= Меняю…
+  Changing…
+= [ ERR ] В системе нет программы pkexec, без неё пароль не спросить.
+  [ ERR ] The system has no pkexec program, so the password cannot be asked for.
+= [ -- ] Пароль не введён, ничего не изменено.
+  [ -- ] The password was not entered, nothing has changed.
+= [ OK ] Готово. Изменения уже действуют.
+  [ OK ] Done. The changes are already in effect.
+= Службы: {0}
+  Services: {0}
+= СЛУЖБЫ И ПИТАНИЕ
+  SERVICES AND POWER
+= Службы и питание
+  Services and power
+= Режим питания и службы, которые работают в фоне, даже если вам не нужны.
+  The power mode, and services that work in the background even if you do not need them.

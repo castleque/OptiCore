@@ -140,6 +140,7 @@ public final class App extends Application {
         return new ToolRegistry()
                 .register(new com.winx.tools.cleaner.CleanerTool(ctx))
                 .register(new com.winx.tools.tweaks.LinuxStartTool(ctx))
+                .register(new com.winx.tools.tweaks.LinuxServicesTool(ctx))
                 .register(new SorterTool(ctx))
                 .register(transfer)
                 .register(new com.winx.tools.network.NetworkTool(ctx))

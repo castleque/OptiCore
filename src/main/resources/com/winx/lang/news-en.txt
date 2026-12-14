@@ -1,4 +1,10 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.3 | 14.12.2026 | Services and power on Linux
+- Linux: a new section «Services and power». Printing, Bluetooth, modems, Docker, databases and other background services can be turned off if you do not use them, and turned on again later
+- Linux: if the computer has no printer, Bluetooth or modem, OptiCore points out the service that is not needed
+- Linux: the power mode is switched with one button: power saver, balanced or performance
+- Nothing has changed on Windows
+
 ## 12.2 | 14.12.2026 | Optimization on Linux
 - Linux: a new section «Startup». It shows which programs open by themselves after you sign in; any of them can be turned off with a tick and turned on again later
 - Linux: it also shows how long the latest start took, which services were the slowest and what each one is for

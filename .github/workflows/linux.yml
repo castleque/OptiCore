@@ -31,7 +31,13 @@ jobs:
           cache: maven
 
       - name: Virtual screen
-        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox xdotool imagemagick desktop-file-utils policykit-1 libgtk-3-0 libxtst6
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb openbox xdotool imagemagick desktop-file-utils policykit-1 libgtk-3-0 libxtst6 power-profiles-daemon cups-daemon cups-client bluez
+
+      # the tests really switch a service and the power mode: here nobody can answer the question for the password
+      - name: Rights without questions
+        run: |
+          sudo mkdir -p /etc/polkit-1/localauthority/50-local.d
+          printf '[tests]\nIdentity=unix-user:*\nAction=org.freedesktop.policykit.exec;net.hadess.PowerProfiles.*\nResultAny=yes\nResultInactive=yes\nResultActive=yes\n' | sudo tee /etc/polkit-1/localauthority/50-local.d/tests.pkla
 
       - name: Tests
         run: |
