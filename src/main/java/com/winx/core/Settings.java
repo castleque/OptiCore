@@ -184,6 +184,8 @@ public final class Settings {
         public boolean bootSequence = true;
         /** Newest «Новости» entry the user has opened; an unseen newer one gets a НОВОЕ mark. */
         public String newsSeen;
+        /** Ask GitHub now and then whether there is a newer version. */
+        public boolean checkUpdates = true;
         /** Static CRT scanline overlay. Off by default to keep rendering cheap. */
         public boolean scanlines = false;
         /** White theme with black text; false = dark. */

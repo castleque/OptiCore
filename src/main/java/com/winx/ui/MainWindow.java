@@ -7,6 +7,9 @@ import com.winx.tools.Tool;
 import com.winx.tools.ToolRegistry;
 import com.winx.ui.components.ViewHeader;
 import com.winx.ui.components.WinxDialog;
+import com.winx.update.Installer;
+import com.winx.update.Updater;
+import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -35,6 +38,7 @@ import static com.winx.core.L.tr;
 public final class MainWindow {
 
     public static final String OVERVIEW = "overview";
+    public static final String UPDATE = Installer.SCREEN;
     public static final String LOG = "log";
     public static final String SETTINGS = "settings";
 
@@ -56,6 +60,8 @@ public final class MainWindow {
     private final Map<String, Node> views = new HashMap<>();
     private final Sidebar sidebar;
     private final StatusBar statusBar;
+    private final Updater updater = new Updater();
+    private final Installer installer = new Installer();
     private OverviewView overview;
 
     /** Puts the window together: the menu from the list of tools, the screens and the status bar. */
@@ -78,9 +84,16 @@ public final class MainWindow {
             }
         }
         List<Sidebar.Entry> secondary = List.of(
+                new Sidebar.Entry(UPDATE, tr("ОБНОВЛЕНИЕ"), null),
                 new Sidebar.Entry(LOG, tr("ЖУРНАЛ"), null),
                 new Sidebar.Entry(SETTINGS, tr("НАСТРОЙКИ"), null));
         sidebar = new Sidebar(main, secondary, VERSION, this::show);
+
+        updater.onChange(() -> Platform.runLater(() -> {
+            var found = updater.release();
+            sidebar.rename(UPDATE, found == null ? tr("ОБНОВЛЕНИЕ") : tr("ОБНОВЛЕНИЕ {0}", found.version()), found != null);
+            if (overview != null) overview.showUpdate(found == null ? null : found.version());
+        }));
 
         statusBar = new StatusBar(ctx.systemInfo(), ctx.admin(), ctx.settings().ui.statusBarRefreshSec);
         ctx.taskRunner().addListener(statusBar::onTaskChanged);
@@ -159,7 +172,29 @@ public final class MainWindow {
         stage.requestFocus();
     }
 
+    /** Looks for a new version now and then, if the user allows it. */
+    public void startUpdateChecks() {
+        installer.cleanUpLater();
+        if (installer.kind() != Installer.Kind.SOURCE) updater.begin(() -> ctx.settings().ui.checkUpdates && ctx.taskRunner().current().isEmpty());
+    }
+
+    /** The program was started by an update: tells how it went. */
+    public void updateFinished(boolean ok) {
+        openTool(UPDATE);
+        ((UpdateView) views.get(UPDATE)).finished(ok);
+    }
+
+    private boolean transferring() {
+        return tools.find("transfer").map(t -> ((com.winx.tools.transfer.TransferTool) t).transferring()).orElse(false);
+    }
+
+    private void exit() {
+        saveBounds();
+        Platform.exit();
+    }
+
     public void shutdown() {
+        updater.close();
         statusBar.shutdown();
     }
 
@@ -175,7 +210,8 @@ public final class MainWindow {
     /** Creates a screen when it is opened for the first time. */
     private Node createView(String id) {
         return switch (id) {
-            case OVERVIEW -> overview = new OverviewView(ctx, tools.all(), sidebar::select);
+            case OVERVIEW -> overview = new OverviewView(ctx, tools.all(), sidebar::select, updater.release() == null ? null : updater.release().version());
+            case UPDATE -> new UpdateView(ctx, updater, installer, this::transferring, this::exit);
             case LOG -> new LogView(ctx);
             case SETTINGS -> new SettingsView(ctx, this::setScanlines, statusBar::setPeriodSec);
             default -> {

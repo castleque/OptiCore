@@ -69,7 +69,8 @@ public final class Privileges {
 
     private static List<String> relaunchArguments() {
         List<String> args = new ArrayList<>(List.of(ProcessHandle.current().info().arguments().orElse(new String[0])));
-        args.removeIf(a -> a.equals(RELAUNCH_FLAG) || a.equals(Autostart.FLAG));
+        args.removeIf(a -> a.equals(RELAUNCH_FLAG) || a.equals(Autostart.FLAG)
+                || a.equals(com.winx.update.Installer.DONE_FLAG) || a.equals(com.winx.update.Installer.FAILED_FLAG));
         args.add(RELAUNCH_FLAG);
         return args;
     }

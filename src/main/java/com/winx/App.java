@@ -111,6 +111,9 @@ public final class App extends Application {
         if (!(getParameters().getRaw().contains(Autostart.FLAG) && Background.active())) window.show();
         getParameters().getRaw().stream().filter(a -> a.startsWith(OPEN_FLAG)).findFirst()
                 .ifPresent(a -> window.openTool(a.substring(OPEN_FLAG.length())));
+        if (getParameters().getRaw().contains(com.winx.update.Installer.DONE_FLAG)) window.updateFinished(true);
+        if (getParameters().getRaw().contains(com.winx.update.Installer.FAILED_FLAG)) window.updateFinished(false);
+        window.startUpdateChecks();
         singleInstance.listen(() -> Platform.runLater(window::activate));
 
         AppLog.info("Started in " + (System.nanoTime() - startNanos) / 1_000_000 + " ms, admin=" + ctx.admin());

@@ -10,6 +10,12 @@ public final class Launcher {
 
     public static void main(String[] args) {
         java.util.List<String> all = java.util.Arrays.asList(args);
+        // the helper of an update: puts the new version in place of the old one, starts it and ends
+        for (String a : args) {
+            if (!a.startsWith(com.winx.update.Installer.FINISH_FLAG)) continue;
+            com.winx.update.Installer.finish(a);
+            System.exit(0);
+        }
         if (all.contains(com.winx.tools.sorter.logic.SortSchedule.AUTO_SORT_FLAG) || all.contains(com.winx.tools.cleaner.AutoClean.FLAG)) {
             com.winx.core.L.use(new com.winx.core.SettingsStore(com.winx.core.AppPaths.fromEnvironment().settingsFile()).load());
         }

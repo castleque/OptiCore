@@ -37,8 +37,11 @@ public final class OverviewView extends ScrollPane {
     private final VBox systemLines = new VBox(3);
     private final Label lowSpaceText = new Label();
     private final HBox lowSpace;
+    private final Label updateText = new Label();
+    private final HBox update;
 
-    public OverviewView(AppContext ctx, List<Tool> tools, Consumer<String> openTool) {
+    /** @param newVersion a version that can be installed; null when there is none */
+    public OverviewView(AppContext ctx, List<Tool> tools, Consumer<String> openTool, String newVersion) {
         this.tools = tools;
         this.openTool = openTool;
         setFitToWidth(true);
@@ -80,13 +83,34 @@ public final class OverviewView extends ScrollPane {
         lowSpace.setAlignment(Pos.CENTER_LEFT);
         lowSpace.getStyleClass().add("notice-row");
 
-        VBox content = new VBox(22, top, recoveryNotice(), lowSpace, sections);
-        if (Os.LINUX) content.getChildren().remove(1); // restore points are a part of Windows
+        Button toUpdate = new Button(tr("[ ОБНОВИТЬ ]"));
+        toUpdate.getStyleClass().add("primary");
+        toUpdate.setMinWidth(Region.USE_PREF_SIZE);
+        toUpdate.setOnAction(e -> openTool.accept(MainWindow.UPDATE));
+        updateText.getStyleClass().add("bright");
+        updateText.setWrapText(true);
+        updateText.setMinWidth(0);
+        Region updateGap = new Region();
+        HBox.setHgrow(updateGap, Priority.ALWAYS);
+        update = new HBox(12, updateText, updateGap, toUpdate);
+        update.setAlignment(Pos.CENTER_LEFT);
+        update.getStyleClass().add("notice-row");
+        update.managedProperty().bind(update.visibleProperty());
+        showUpdate(newVersion);
+
+        VBox content = new VBox(22, top, update, recoveryNotice(), lowSpace, sections);
+        if (Os.LINUX) content.getChildren().remove(2); // restore points are a part of Windows
         content.getStyleClass().add("content");
         setContent(content);
 
         refresh();
         ctx.systemSnapshot().thenAccept(s -> Platform.runLater(() -> showSystem(s)));
+    }
+
+    /** The line about a new version; null hides it. */
+    void showUpdate(String version) {
+        update.setVisible(version != null);
+        if (version != null) updateText.setText(tr("[ ↑ ]  Вышла версия {0}. Поставить её можно прямо здесь.", version));
     }
 
     /** Rebuilds the cards (cheap). Called every time the screen is opened. */

@@ -82,5 +82,39 @@ echo "== the archive"
 mkdir unpacked; tar -C unpacked -xzf dist/OptiCore-*-linux-x64.tar.gz
 unpacked/OptiCore/bin/OptiCore --clean-only=nothing | grep -q 'unknown category'
 
+echo "== updates"
+srv=$PWD/update-server; mkdir -p "$srv/api/releases" "$srv/dl" update-classes
+javac -cp "target/app/*" -d update-classes packaging/check/UpdateCheck.java
+instead() { # puts the check in the place of the main class of a packaged program: folder with "lib", sudo or nothing
+  $2 cp -r update-classes "$1/lib/app/check"
+  $2 sed -i 's/^app.mainclass=.*/app.mainclass=com.winx.update.UpdateCheck/; 0,/^app.classpath=/s//app.classpath=$APPDIR\/check\n&/' "$1/lib/app/OptiCore.cfg"
+}
+instead unpacked/OptiCore ""
+cp -r unpacked new; echo new > new/OptiCore/lib/app/new.txt; touch unpacked/OptiCore/mine.txt
+tar -C new -czf "$srv/dl/OptiCore-99.0-linux-x64.tar.gz" OptiCore
+dpkg-deb -R dist/OptiCore-*-linux-x64.deb new-deb; sed -i 's/^Version: .*/Version: 99.0/' new-deb/DEBIAN/control; echo new > new-deb/opt/opticore/lib/app/new.txt
+dpkg-deb --root-owner-group -Zgzip --build new-deb "$srv/dl/OptiCore-99.0-linux-x64.deb"
+python3 - "$srv" <<'PY'
+import hashlib, json, os, sys
+d = sys.argv[1] + '/dl/'
+json.dump({'tag_name': 'v99.0', 'assets': [{'name': n, 'size': os.path.getsize(d + n), 'digest': 'sha256:' + hashlib.sha256(open(d + n, 'rb').read()).hexdigest(),
+    'browser_download_url': 'http://127.0.0.1:48777/dl/' + n} for n in os.listdir(d)]}, open(sys.argv[1] + '/api/releases/latest', 'w'))
+PY
+python3 -m http.server 48777 --bind 127.0.0.1 --directory "$srv" >/dev/null 2>&1 & server=$!
+trap 'kill $xvfb $server 2>/dev/null || true' EXIT
+sleep 2
+export UPDATE_RESULT=$PWD/update-result.txt
+unpacked/OptiCore/bin/OptiCore http://127.0.0.1:48777
+for _ in $(seq 60); do [ -f "$UPDATE_RESULT" ] && break; sleep 1; done
+cat "$UPDATE_RESULT"; ls -la unpacked/OptiCore
+grep -q -- --updated "$UPDATE_RESULT"
+test -f unpacked/OptiCore/lib/app/new.txt; test -f unpacked/OptiCore/mine.txt; test ! -e unpacked/OptiCore/.update
+
+instead /opt/opticore sudo
+$app http://127.0.0.1:48777 # apt puts the usual main class back, so the real program opens
+wait_window OptiCore; sleep 6; shot updated-deb
+dpkg -s opticore | grep -q '^Version: 99.0'; test -f /opt/opticore/lib/app/new.txt; test ! -e "$config/update"
+xdotool key alt+F4
+
 cp "$config"/*.log "$out/"
 ! grep -n "UnsatisfiedLink\|NoClassDef\|SEVERE" "$out"/*.log

@@ -94,6 +94,8 @@
     -fx-font-family: "__WINX_FONT__";
 }
 
+.sidebar-item.sidebar-fresh { -fx-text-fill: -winx-text-bright; -fx-font-weight: bold; }
+
 .sidebar-separator {
     -fx-background-color: -winx-border;
     -fx-pref-height: 1;

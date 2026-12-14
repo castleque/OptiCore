@@ -1,4 +1,10 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.0 | 14.12.2026 | Updates right in the program
+- New «Update» tab in the menu on the left: OptiCore finds a new version by itself, shows what has changed and installs it with one button. No need to download the archive from GitHub any more
+- After the installation the program closes and opens again as the new version. Settings and history stay
+- The downloaded file is checked before the installation. If something goes wrong, the earlier version stays
+- A line on the Overview tells about a new version. The automatic check can be turned off on the Update tab
+
 ## 11.9 | 13.12.2026 | The file list in the style of the program
 - Sorting: names, sizes and folders in the file list use the font of the program and line up with the checkboxes
 

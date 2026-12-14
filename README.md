@@ -66,7 +66,7 @@ There is no separate Java to set up: everything OptiCore needs is inside.
 
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Windows greets programs without a paid digital signature this way.
 
-To update, replace the folder with the new one. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
+To update, open **Update** in the menu on the left and press the button: OptiCore downloads the new version, checks it and opens again. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
 
 **Linux**
 
@@ -83,7 +83,7 @@ tar -xzf OptiCore-*-linux-x64.tar.gz
 ./OptiCore/bin/OptiCore
 ```
 
-To update, install the new file the same way. To remove it, run `sudo apt remove opticore` or delete the folder; settings and history are kept in `~/.config/OptiCore`.
+To update, open **Update** in the menu on the left. If OptiCore was installed from the `.deb`, the system asks for the password. To remove it, run `sudo apt remove opticore` or delete the folder; settings and history are kept in `~/.config/OptiCore`.
 
 <h2>
 <picture>
@@ -96,7 +96,7 @@ To update, install the new file the same way. To remove it, run `sudo apt remove
 - About 100 MB of free disk space.
 - Languages: Kyrgyz, Russian and English. Dark and white theme.
 - Administrator rights only for some actions; OptiCore asks when it needs them.
-- Internet only for the internet check and for a few Windows components that Windows downloads itself.
+- Internet only for the internet check, for updates and for a few Windows components that Windows downloads itself.
 
 <h2>
 <picture>
@@ -147,7 +147,7 @@ The numbers and files in the pictures are examples.
 
 Optimization changes nothing until you confirm it. OptiCore remembers the earlier values of Windows settings and can put them back. Removed apps, cleaned files and old update files do not come back this way: apps are installed again from Microsoft Store. Create a restore point before big changes; there is a button for it.
 
-The internet check exchanges test data with public servers such as Cloudflare. OptiCore does not send your settings, history or log anywhere.
+The internet check exchanges test data with public servers such as Cloudflare. Every few hours OptiCore asks GitHub for the number of the latest version; this can be turned off in Update. OptiCore does not send your settings, history or log anywhere.
 
 <h2>
 <picture>
@@ -184,4 +184,4 @@ bash packaging/build-linux.sh
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v11.9`
+Current version: `OPTICORE v12.0`

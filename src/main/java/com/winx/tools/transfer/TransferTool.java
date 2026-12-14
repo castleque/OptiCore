@@ -160,6 +160,11 @@ public final class TransferTool implements ResidentTool {
         if (on) start();
     }
 
+    /** Files are going to or from the phone right now. */
+    public synchronized boolean transferring() {
+        return hub != null && hub.busy();
+    }
+
     synchronized Hub hub() {
         start();
         return hub;

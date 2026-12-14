@@ -101,6 +101,15 @@ public final class Sidebar extends VBox {
         }
     }
 
+    /** Gives an entry another text; {@code bright} makes it stand out. */
+    public void rename(String id, String title, boolean bright) {
+        ToggleButton b = buttons.get(id);
+        b.setUserData(title);
+        b.setText((b.isSelected() ? "> " : "  ") + title);
+        b.getStyleClass().remove("sidebar-fresh");
+        if (bright) b.getStyleClass().add("sidebar-fresh");
+    }
+
     /** A button of the menu on the left. */
     private ToggleButton button(Entry e) {
         ToggleButton b = new ToggleButton("  " + e.title());

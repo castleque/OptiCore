@@ -67,7 +67,7 @@ public final class News {
         }
     }
 
-    static List<Entry> parse(List<String> lines) {
+    public static List<Entry> parse(List<String> lines) {
         List<Entry> out = new ArrayList<>();
         String version = null;
         String date = null;

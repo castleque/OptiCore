@@ -130,7 +130,7 @@ public final class SettingsView extends ScrollPane {
         Button openData = new Button(tr("[ ОТКРЫТЬ ПАПКУ ]"));
         openData.setOnAction(e -> Desktop.openFolder(ctx.paths().dataDir()));
         Panel data = new Panel(tr("Данные"), dataPath, openData,
-                hint(tr("Настройки, история и журнал. OptiCore ничего не отправляет в интернет.")));
+                hint(tr("Настройки, история и журнал. OptiCore никуда их не отправляет.")));
 
         Label aboutText = new Label(tr("OptiCore {0}\nУтилита обслуживания Windows.\nJava {1} · JavaFX {2}", News.versionLabel(), Runtime.version().feature(), System.getProperty("javafx.runtime.version", "?")));
         aboutText.getStyleClass().add("secondary");
