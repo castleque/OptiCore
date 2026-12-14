@@ -35,6 +35,12 @@ final class LinuxCatalog {
                 .files("*.{deb,rpm,pkg.tar.zst,pkg.tar.xz}").admin().deep().build());
         l.add(c("snap-cache", Group.SYSTEM, tr("Скачанные пакеты Snap"), tr("Копии пакетов Snap, которые уже установлены."))
                 .roots("/var/lib/snapd/cache").admin().aged().deep().build());
+        l.add(c("snap-old", Group.SYSTEM, tr("Старые версии Snap"),
+                tr("Snap хранит прошлые версии программ, чтобы к ним можно было вернуться. Сами программы и ваши данные остаются, но вернуть прошлую версию потом не получится."))
+                .roots("/var/lib/snapd/snaps").kind(Kind.OLD_SNAPS).admin().manual().build());
+        l.add(c("system-log", Group.SYSTEM, tr("Старые журналы системы"),
+                tr("Записи о работе системы за прошлые месяцы. Последние 200 МБ остаются: их хватает, чтобы разобраться в сбое."))
+                .roots("/var/log/journal").kind(Kind.SYSTEM_LOG).admin().deep().build());
         l.add(c("coredumps", Group.SYSTEM, tr("Снимки памяти упавших программ"),
                 tr("Большие файлы, которые система сохраняет при сбоях. Нужны только разработчикам программ."))
                 .roots("/var/lib/systemd/coredump").admin().aged().deep().build());

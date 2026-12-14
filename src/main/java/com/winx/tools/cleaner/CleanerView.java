@@ -626,7 +626,7 @@ final class CleanerView extends VBox {
         List<Cleaner.CategoryScan> sel = selectedScans();
         if (sel.isEmpty()) return;
         long bytes = sel.stream().mapToLong(Cleaner.CategoryScan::bytes).sum();
-        long files = sel.stream().filter(s -> s.category().kind() == CleanCategory.Kind.FILES)
+        long files = sel.stream().filter(s -> s.category().kind() != CleanCategory.Kind.RECYCLE_BIN)
                 .mapToLong(Cleaner.CategoryScan::files).sum();
         boolean bin = sel.stream().anyMatch(s -> s.category().kind() == CleanCategory.Kind.RECYCLE_BIN);
         List<String> running = sel.stream().filter(Cleaner.CategoryScan::appRunning).map(s -> s.category().title()).toList();

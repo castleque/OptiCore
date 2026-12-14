@@ -139,6 +139,7 @@ public final class App extends Application {
     private ToolRegistry linuxTools(com.winx.tools.transfer.TransferTool transfer) {
         return new ToolRegistry()
                 .register(new com.winx.tools.cleaner.CleanerTool(ctx))
+                .register(new com.winx.tools.tweaks.LinuxStartTool(ctx))
                 .register(new SorterTool(ctx))
                 .register(transfer)
                 .register(new com.winx.tools.network.NetworkTool(ctx))

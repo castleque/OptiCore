@@ -45,13 +45,14 @@ final class TweaksContext {
         this(app, new WinRegistry());
     }
 
+    /** @param reg null on Linux: there is no registry */
     TweaksContext(AppContext app, Registry reg) {
         this.app = app;
         this.reg = reg;
         this.backup = new TweakBackup(app.paths().dataDir().resolve("tweaks-backup.json"));
         this.engine = new TweakEngine(reg, backup, app.admin(), admin);
         this.undo = new UndoStore(app.paths().dataDir().resolve("changes-backup.json"));
-        this.build = Windows.build(reg);
+        this.build = reg == null ? 0 : Windows.build(reg);
     }
 
     /** Reads something slow (PowerShell, powercfg) off the UI thread, then shows it. */

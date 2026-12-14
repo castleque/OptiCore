@@ -1207,6 +1207,14 @@
   Downloaded Snap packages
 = Копии пакетов Snap, которые уже установлены.
   Copies of Snap packages that are already installed.
+= Старые версии Snap
+  Old Snap versions
+= Snap хранит прошлые версии программ, чтобы к ним можно было вернуться. Сами программы и ваши данные остаются, но вернуть прошлую версию потом не получится.
+  Snap keeps earlier versions of programs so that you can go back to them. The programs and your data stay, but you will not be able to go back to an earlier version.
+= Старые журналы системы
+  Old system logs
+= Записи о работе системы за прошлые месяцы. Последние 200 МБ остаются: их хватает, чтобы разобраться в сбое.
+  Records of how the system worked in the past months. The latest 200 MB stay: that is enough to look into a failure.
 = Снимки памяти упавших программ
   Memory dumps of crashed programs
 = Большие файлы, которые система сохраняет при сбоях. Нужны только разработчикам программ.
@@ -2911,6 +2919,54 @@
    The change finishes after a restart.
 = Компоненты Windows: {0}
   Windows features: {0}
+= ЗАПУСК
+  STARTUP
+= Запуск системы
+  System startup
+= Что открывается само после входа и почему компьютер долго включается.
+  What opens by itself after you sign in, and why the computer starts slowly.
+= Программ в автозапуске: {0}
+  Programs that start by themselves: {0}
+= Покажет, что замедляет включение
+  Shows what slows the start down
+= Спрашиваю у системы…
+  Asking the system…
+= Автозапуск программ
+  Programs that start with Windows
+= Сколько длилось включение
+  How long the start took
+= Лишних программ в автозапуске нет.
+  No extra programs start by themselves.
+= Запускается после входа: {0} из {1}. Отметка — программа открывается сама. Снимите её, и программа останется на компьютере, просто перестанет открываться сама.
+  Started after you sign in: {0} of {1}. A tick means the program opens by itself. Remove it, and the program stays on the computer but no longer opens by itself.
+= Части рабочего стола, без которых он может сломаться. Здесь их нельзя выключить: {0}.
+  Parts of the desktop that it may not work without. They cannot be turned off here: {0}.
+= Автозапуск
+  Startup
+= + запускать: 
+  + start: 
+= − не запускать: 
+  − do not start: 
+= [ OK ] Готово. Изменения — при следующем входе в систему.
+  [ OK ] Done. The changes take effect at the next sign-in.
+= [ ERR ] Не изменено: {0}
+  [ ERR ] Not changed: {0}
+= Автозапуск: {0}
+  Startup: {0}
+= Эта система не считает время включения или ещё не закончила запускаться.
+  This system does not measure its start, or it has not finished starting yet.
+= Последнее включение: {0}
+  The latest start: {0}
+= Самые медленные службы
+  The slowest services
+= Службы запускаются одновременно, поэтому их время не складывается. Важнее всего те, что с меткой «ДЕРЖИТ»: остальные их ждали. Здесь только просмотр, ничего не меняется.
+  Services start at the same time, so their times do not add up. The ones marked «HOLDS» matter most: the others waited for them. This is only for viewing, nothing is changed.
+= ДЕРЖИТ
+  HOLDS
+= Остальные службы ждали, пока она запустится.
+  The other services waited until it had started.
+= {0} мин {1} с
+  {0} min {1} s
 = ПРОВЕРИТЬ И ПОЧИНИТЬ
   CHECK AND REPAIR
 = Починка системных файлов
@@ -2971,24 +3027,12 @@
   [ -- ] Windows did not create a new point: it usually makes no more than one a day. Earlier points are still there.
 = [ ERR ] Точка НЕ создана. Включите «Защиту системы» для диска C: и попробуйте снова.
   [ ERR ] The point was NOT created. Turn on “System Protection” for drive C: and try again.
-= Автозапуск программ
-  Programs that start with Windows
 = Ничего не запускается вместе с Windows.
   Nothing starts with Windows.
 = Запускается с Windows: {0} из {1}. Отметка — программа запускается сама. Выключение — как в Диспетчере задач: программа остаётся, просто не стартует вместе с Windows.
   Starts with Windows: {0} of {1}. A tick means the program starts by itself. Turning it off works like in Task Manager: the program stays, it just does not start with Windows.
-= Автозапуск
-  Startup
-= + запускать: 
-  + start: 
-= − не запускать: 
-  − do not start: 
 = [ OK ] Готово. Изменения — при следующем входе в Windows.
   [ OK ] Done. Takes effect the next time you sign in to Windows.
-= [ ERR ] Не изменено: {0}
-  [ ERR ] Not changed: {0}
-= Автозапуск: {0}
-  Startup: {0}
 = Читаю планировщик заданий…
   Reading the Task Scheduler…
 = ВЕРНУТЬ ЗАДАЧИ КАК БЫЛО
@@ -3081,6 +3125,58 @@
   Turn off the startup animation
 = Без крутящихся точек на экране загрузки.
   No spinning dots on the startup screen.
+= Проверка железа (BIOS/UEFI)
+  Hardware check (BIOS/UEFI)
+= Меню выбора системы
+  System selection menu
+= Службы и программы
+  Services and programs
+= Ядро системы
+  System kernel
+= Подключает одну из программ Snap. Чем их меньше, тем быстрее включение.
+  Connects one of the Snap programs. The fewer there are, the faster the start.
+= Проверяет диск на ошибки. Нужна.
+  Checks the disk for errors. Needed.
+= Ждёт, пока появится интернет. Домашнему компьютеру обычно не нужна, но без неё могут не подключиться сетевые папки.
+  Waits until there is internet. A home computer usually does not need it, but network folders may not connect without it.
+= Показывает заставку, пока всё остальное загружается. Сама ничего не задерживает.
+  Shows the splash screen while everything else loads. It does not delay anything itself.
+= Подключает интернет. Нужна.
+  Connects the internet. Needed.
+= Магазин и программы Snap.
+  The Snap store and programs.
+= Ищет и ставит обновления системы в фоне. Включению почти не мешает.
+  Looks for system updates and installs them in the background. Hardly affects the start.
+= Ищет обновления для устройств компьютера.
+  Looks for updates for the devices of the computer.
+= Время от времени обслуживает систему в фоне.
+  Looks after the system in the background from time to time.
+= Контейнеры Docker. Нужны только тем, кто с ними работает.
+  Docker containers. Only for those who work with them.
+= База данных или сервер сайтов. Нужны только тем, кто с ними работает.
+  A database or a web server. Only for those who work with them.
+= Виртуальные машины. Нужны только тем, кто с ними работает.
+  Virtual machines. Only for those who work with them.
+= Печать. Нужна, если есть принтер.
+  Printing. Needed if there is a printer.
+= Наушники, мыши и другие устройства Bluetooth.
+  Headphones, mice and other Bluetooth devices.
+= Мобильные модемы с SIM-картой.
+  Mobile modems with a SIM card.
+= Находит принтеры и другие компьютеры в домашней сети.
+  Finds printers and other computers in the home network.
+= Экран входа. Нужен.
+  The sign-in screen. Needed.
+= Часть рабочего стола. Нужна.
+  A part of the desktop. Needed.
+= Настройка облачных серверов. Домашнему компьютеру не нужна.
+  Setup of cloud servers. A home computer does not need it.
+= Готовит видеокарту к работе.
+  Gets the graphics card ready.
+= Защита системы. Нужна.
+  Protection of the system. Needed.
+= Часть самой системы. Нужна.
+  A part of the system itself. Needed.
 = Новости (Microsoft Start)
   News (Microsoft Start)
 = Лента новостей MSN.

@@ -36,6 +36,8 @@ $app & pid=$!
 wait_window OptiCore; sleep 3; shot 00-language
 tap 645 304; sleep 6; shot 01-first-start; close_window
 
+mkdir -p "$HOME/.config/autostart"
+printf '[Desktop Entry]\nType=Application\nName=Chat\nComment=Messages from friends\nExec=chat --hidden\n' > "$HOME/.config/autostart/chat.desktop"
 for lang in en ru; do
   mkdir -p "$config"
   echo "{\"ui\":{\"language\":\"$lang\",\"bootSequence\":false}}" > "$config/settings.json"
@@ -49,11 +51,16 @@ for lang in en ru; do
   shot "$lang-overview"
   go() { xdotool mousemove --window "$id" "$1" "$2" click 1; sleep "$3"; shot "$lang-$4"; }
   go 60 119 4 cleaner;   go 1223 687 4 cleaner-ask; xdotool key Escape; sleep 1
-  go 60 177 3 sorter;    go 60 204 3 transfer
-  go 60 231 2 network;   go 395 115 2 network-where; go 320 217 25 network-where-result
+  go 60 146 5 startup
+  go 60 204 3 sorter;    go 60 231 3 transfer
+  go 60 258 2 network;   go 395 115 2 network-where; go 320 217 25 network-where-result
   go 498 115 3 network-dns
-  go 60 258 2 benchmark; go 653 187 5 benchmark-hardware; go 556 187 4 benchmark-graphics
-  go 60 307 2 journal;   go 60 336 2 settings
+  go 60 285 2 benchmark; go 653 187 5 benchmark-hardware; go 556 187 4 benchmark-graphics
+  go 60 334 2 update;    go 60 363 2 journal;   go 60 392 2 settings
+  if [ $lang = en ]; then
+  go 60 146 2 startup-again; tap 252 198; sleep 1; tap 295 267; sleep 2; shot en-startup-ask
+  xdotool key Return; sleep 3; shot en-startup-off; grep -q "^Hidden=true" "$HOME/.config/autostart/chat.desktop"
+  fi
   if [ $lang = en ]; then # the buttons of the questions stand elsewhere in another language
   go 60 119 3 cleaner-again
   tap 1170 320; sleep 2; tap 793 375; sleep 8; shot "$lang-cleaner-packages"
@@ -67,7 +74,7 @@ done
 echo "== drawn through OpenGL"
 JAVA_TOOL_OPTIONS=-Dprism.forceGPU=true $app & pid=$!
 wait_window OptiCore; id=$(xdotool search --onlyvisible --name OptiCore | tail -1); xdotool windowsize "$id" 1280 780; sleep 5
-lang=gl; go 60 258 2 benchmark; go 556 187 4 graphics; go 285 315 12 balls; xdotool key Escape; sleep 2; close_window
+lang=gl; go 60 285 2 benchmark; go 556 187 4 graphics; go 285 315 12 balls; xdotool key Escape; sleep 2; close_window
 
 echo "== without a window"
 echo x > "$HOME/.cache/thumbnails/large/a.png"; touch -d '5 days ago' "$HOME/.cache/thumbnails/large/a.png" "$HOME"/Downloads/*
@@ -76,6 +83,18 @@ $app --auto-sort; (cd "$HOME/Downloads"; find . -type f) | sort | tee "$out/down
 test ! -e "$HOME/Downloads/setup.deb"; test -e "$HOME/Downloads/.hidden"
 sudo $app --clean-only=packages --min-age=0 | tee "$out/admin.txt"
 grep -q '^cleaned ' "$out/admin.txt"
+
+echo "== old versions of Snap and the old system log"
+sudo snap install hello-world --revision=28 && sudo snap refresh hello-world --revision=29; snap list --all | tee "$out/snaps.txt"
+grep -q disabled "$out/snaps.txt"
+sudo $app --clean-only=snap-old | tee -a "$out/admin.txt"; snap list --all
+[ -z "$(snap list --all | grep disabled || true)" ]
+snap list hello-world
+for _ in $(seq 45); do head -c 6000000 /dev/urandom | base64 -w 30000 | systemd-cat -t check; sudo journalctl --rotate; done
+journalctl --disk-usage
+sudo $app --clean-only=system-log | tee "$out/log.txt"; journalctl --disk-usage
+grep -Eq '^cleaned [1-9][0-9]* [1-9]' "$out/log.txt"
+systemd-analyze time; systemd-analyze blame --no-pager | head -20; systemd-analyze critical-chain --no-pager
 systemd-analyze calendar 'Fri *-*-* 18:00:00' '*-*-* 03:30:00'
 
 echo "== the archive"

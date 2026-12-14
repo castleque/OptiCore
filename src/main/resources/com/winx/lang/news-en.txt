@@ -1,4 +1,10 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.2 | 14.12.2026 | Optimization on Linux
+- Linux: a new section «Startup». It shows which programs open by themselves after you sign in; any of them can be turned off with a tick and turned on again later
+- Linux: it also shows how long the latest start took, which services were the slowest and what each one is for
+- Linux: Cleanup removes old Snap versions and old system logs. The latest 200 MB of the logs stay
+- Nothing has changed on Windows
+
 ## 12.1 | 14.12.2026 | Test versions
 - Update: a new checkbox «Get test versions». With it new features arrive earlier than for everybody else and are installed with the same button. It is off by default
 

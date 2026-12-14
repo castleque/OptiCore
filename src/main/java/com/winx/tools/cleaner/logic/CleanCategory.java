@@ -56,7 +56,18 @@ public record CleanCategory(String id, Group group, String title, String about, 
     /** QUICK: ticked by «Быстро» and «Тщательно»; DEEP: only by «Тщательно»; MANUAL: never by a preset. */
     public enum Preset { QUICK, DEEP, MANUAL }
 
-    public enum Kind { FILES, RECYCLE_BIN }
+    public enum Kind {
+        FILES, RECYCLE_BIN,
+        /** Earlier versions of Snap programs; see {@link SystemJunk}. */
+        OLD_SNAPS,
+        /** The old part of the Linux system log; see {@link SystemJunk}. */
+        SYSTEM_LOG;
+
+        /** Counted and removed through the commands of the system, not file by file. */
+        boolean byCommand() {
+            return this == OLD_SNAPS || this == SYSTEM_LOG;
+        }
+    }
 
     public boolean inQuick() {
         return preset == Preset.QUICK;

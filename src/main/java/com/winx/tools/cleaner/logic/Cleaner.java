@@ -113,6 +113,8 @@ public final class Cleaner {
     private final Clock clock;
     private final RecycleBin bin;
     private final Services services;
+    /** Replaceable in tests. */
+    SystemJunk systemJunk = new SystemJunk();
 
     /**
      * @param env     environment variables (case-insensitive, see {@link Roots#environment})
@@ -161,6 +163,11 @@ public final class Cleaner {
         // on Linux these folders can be looked at without rights, so the size is known
         if (blocked && !com.winx.core.Os.LINUX) {
             return new CategoryScan(c, roots, true, 0, 0, 0, List.of(), appRunning, install(c));
+        }
+        if (c.kind().byCommand()) {
+            List<FileEntry> found = roots.isEmpty() ? List.of() : systemJunk.find(c.kind());
+            return new CategoryScan(c, roots, blocked, found.size(), bytes(found), 0, found.stream()
+                    .sorted(Comparator.comparingLong(FileEntry::size).reversed()).limit(BIGGEST).toList(), false, install(c));
         }
         long[] count = new long[3]; // files, bytes, kept
         PriorityQueue<FileEntry> top = new PriorityQueue<>(Comparator.comparingLong(FileEntry::size));
@@ -217,6 +224,17 @@ public final class Cleaner {
                     total[2]++;
                     l.log(Level.ERROR, tr("Корзину очистить не удалось"));
                 }
+            } else if (c.kind().byCommand()) {
+                List<FileEntry> before = systemJunk.find(c.kind());
+                try {
+                    systemJunk.remove(c.kind(), t);
+                } catch (CancellationException e) {
+                    cancelled = true;
+                }
+                List<FileEntry> after = systemJunk.find(c.kind());
+                total[0] += Math.max(0, bytes(before) - bytes(after));
+                total[1] += Math.max(0, before.size() - after.size());
+                total[2] += after.size();
             } else {
                 List<String> stopped = stopServices(c, l);
                 try {
@@ -233,6 +251,10 @@ public final class Cleaner {
         }
         l.progress(1, "");
         return new CleanResult(total[0], total[1], total[2], total[3], byCategory, Duration.between(start, clock.instant()), cancelled);
+    }
+
+    private static long bytes(List<FileEntry> files) {
+        return files.stream().mapToLong(FileEntry::size).sum();
     }
 
     private void cleanCategory(CleanCategory c, boolean appRunning, ProgressListener l, CancellationToken t, long[] total) {
