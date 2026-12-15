@@ -3987,8 +3987,8 @@
   Turn off
 = Отключить службу телеметрии DiagTrack
   Disable the DiagTrack telemetry service
-= Подсказки Windows
-  Windows hints
+= Советы и подсказки
+  Tips and hints
 = После обновлений не появляется экран «Что нового», Windows не просит «завершить настройку устройства» и не показывает всплывающие советы.
   No "What's new" screen after updates, no "finish setting up your device" requests and no pop-up tips.
 = Приложений: {0}.

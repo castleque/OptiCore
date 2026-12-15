@@ -117,7 +117,7 @@ class UndoTest {
     @Test
     void settingsStandInNamedGroups() {
         assertEquals(List.of("Игры", "Мышь и клавиатура", "Проводник и файлы", "Панель задач", "Меню и буфер обмена"), captions(Section.BASIC));
-        assertEquals(List.of("Оформление", "Окна программ", "Панель задач", "Подсказки Windows", "Рабочий стол"), captions(Section.CUSTOM));
+        assertEquals(List.of("Оформление", "Окна программ", "Панель задач", "Советы и подсказки", "Рабочий стол"), captions(Section.CUSTOM));
         assertEquals("Проводник и файлы", TweakCatalog.find("explorer-this-pc").orElseThrow().group());
     }
 

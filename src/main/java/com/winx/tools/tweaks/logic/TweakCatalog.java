@@ -171,7 +171,7 @@ public final class TweakCatalog {
                 .dword(HKCU, CDM, "SubscribedContent-310093Enabled", 0, 1, 1)
                 .dword(HKCU, CDM, "SubscribedContent-338389Enabled", 0, 1, 1)
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "ScoobeSystemSettingEnabled", 0, 1, 1)
-                .group(tr("Подсказки Windows")).build());
+                .group(tr("Советы и подсказки")).build());
         l.add(Tweak.of("this-pc-icon", Section.CUSTOM, tr("«Этот компьютер» на рабочем столе"),
                         tr("Значок с дисками на рабочем столе."))
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
