@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.6 | 15.12.2026 | Less memory
+- Windows: while the window is minimized, hidden near the clock or stays behind other programs for a long time, OptiCore gives the memory back to the system. The Task Manager shows about 10 MB instead of 300–500 MB
+- Windows: after the window is opened again the program takes about half the memory it used to, and works just as fast
+
 ## 12.5 | 15.12.2026 | Only the updates you need
 - Update: OptiCore no longer offers versions that change nothing for your system. On Windows there is no need to download what was made only for Linux, and the other way round
 - News show only what concerns your system

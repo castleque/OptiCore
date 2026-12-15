@@ -69,6 +69,7 @@ public final class MainWindow {
         this.stage = stage;
         this.ctx = ctx;
         this.tools = tools;
+        com.winx.core.MemoryTrim.watch(stage);
 
         List<Sidebar.Entry> main = new ArrayList<>();
         main.add(new Sidebar.Entry(OVERVIEW, tr("ОБЗОР"), "Ctrl+1"));

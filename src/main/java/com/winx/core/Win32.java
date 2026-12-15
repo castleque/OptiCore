@@ -48,6 +48,9 @@ public final class Win32 {
 
         /** OEM code page used by console programs, e.g. 866 on Russian Windows. */
         int GetOEMCP();
+
+        /** With -1 and -1 the pages go back to Windows; they return as soon as they are used again. */
+        boolean SetProcessWorkingSetSize(com.sun.jna.platform.win32.WinNT.HANDLE process, long min, long max);
     }
 
     /** Charset that console tools such as schtasks.exe print in. */
