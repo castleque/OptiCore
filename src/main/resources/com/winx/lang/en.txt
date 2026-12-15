@@ -3927,3 +3927,113 @@
   {0} and {1} more
 = Объектов: {0} · {1}. Удаляет их сама система.
   Items: {0} · {1}. The system itself removes them.
+= BitLocker отключён на диске {0}
+  BitLocker turned off on drive {0}
+= Edge будет удалён, а Центру обновления запрещено ставить его снова. Вернуть Edge можно с сайта Microsoft. Windows спросит права администратора.
+  Edge will be removed, and Windows Update will not be allowed to install it again. You can get Edge back from the Microsoft website. Windows will ask for administrator rights.
+= Microsoft Edge не установлен.
+  Microsoft Edge is not installed.
+= Microsoft Edge установлен.
+  Microsoft Edge is installed.
+= [ ERR ] BitLocker не отключился.
+  [ ERR ] BitLocker did not turn off.
+= [ ERR ] Edge не удалился.
+  [ ERR ] Edge was not removed.
+= [ ERR ] «{0}» не удалилось — Windows его защищает.
+  [ ERR ] "{0}" was not removed: Windows protects it.
+= [ OK ] BitLocker отключается: диск расшифровывается в фоне.
+  [ OK ] BitLocker is turning off: the drive is being decrypted in the background.
+= [ OK ] Microsoft Edge удалён.
+  [ OK ] Microsoft Edge removed.
+= [ OK ] «{0}» удалено.
+  [ OK ] "{0}" removed.
+= [ OK ] Теперь {0}. Уже работает: откройте любое меню правым кликом.
+  [ OK ] Now {0}. It works already: open any menu with a right click.
+= [ ОТКЛЮЧИТЬ BITLOCKER ]
+  [ TURN OFF BITLOCKER ]
+= {0} мс
+  {0} ms
+= {0} мс — как в Windows
+  {0} ms — Windows default
+= {0} мс — советуем
+  {0} ms — recommended
+= «{0}» будет удалено для вашей учётной записи. Вернуть его можно из Microsoft Store или с сайта программы.
+  "{0}" will be removed for your account. You can get it back from the Microsoft Store or the program's website.
+= Без приветствий и советов Windows
+  No Windows welcome screens and tips
+= Все установленные приложения
+  All installed apps
+= Выключает «Получайте последние обновления, как только они будут доступны» в Центре обновления. Обновления безопасности приходят как прежде, а новые функции — позже, уже проверенными.
+  Turns off "Get the latest updates as soon as they're available" in Windows Update. Security updates arrive as before; new features come later, once they are tested.
+= Диск {0} будет расшифрован. Это идёт в фоне от нескольких минут до пары часов; компьютером можно пользоваться и даже перезагружать его. Windows больше не станет включать шифрование сама.\n\nПосле этого файлы на диске может прочитать любой, у кого он окажется в руках. Включить BitLocker снова можно в Параметрах.\n\nWindows спросит права администратора.
+  Drive {0} will be decrypted. This runs in the background for a few minutes to a couple of hours; you can keep using the computer and even restart it. Windows will no longer turn encryption on by itself.\n\nAfter that, anyone who gets hold of the drive can read its files. You can turn BitLocker on again in Settings.\n\nWindows will ask for administrator rights.
+= Другие браузеры: {0}. Если нужен ещё один — например Helium: бесплатный, на основе Chromium, со встроенной блокировкой рекламы.
+  Other browsers: {0}. If you want one more, there is Helium: free, based on Chromium, with a built-in ad blocker.
+= Других браузеров не найдено: без Edge сайты будет нечем открыть. Сначала скачайте другой браузер, например Helium — бесплатный, на основе Chromium, со встроенной блокировкой рекламы.
+  No other browser found: without Edge there will be nothing to open websites with. Download another browser first, for example Helium: free, based on Chromium, with a built-in ad blocker.
+= Других приложений нет.
+  No other apps.
+= Задержка контекстного меню
+  Context menu delay
+= Задержка контекстного меню: {0}
+  Context menu delay: {0}
+= Задержка:
+  Delay:
+= Не получать новые функции Windows раньше всех
+  Don't get new Windows features early
+= Отключаю BitLocker…
+  Turning off BitLocker…
+= Отключить
+  Turn off
+= Отключить службу телеметрии DiagTrack
+  Disable the DiagTrack telemetry service
+= Подсказки Windows
+  Windows hints
+= После обновлений не появляется экран «Что нового», Windows не просит «завершить настройку устройства» и не показывает всплывающие советы.
+  No "What's new" screen after updates, no "finish setting up your device" requests and no pop-up tips.
+= Приложений: {0}.
+  Apps: {0}.
+= Программы из Microsoft Store и установленные пакетами, по размеру. Системные части Windows, сам Store и то, что нужно играм, сюда не попадают.
+  Microsoft Store apps and apps installed as packages, by size. Parts of Windows, the Store itself and what games need are not listed.
+= Скачать Helium
+  Download Helium
+= Сколько меню по правому клику ждёт, прежде чем раскрыть вложенный список, например «Создать» или «Отправить». В Windows — 400 мс. Советуем 20 мс: быстро, и списки не мелькают, когда курсор проходит мимо. 0 мс — мгновенно, но список раскрывается, едва его коснёшься. На игры не влияет.
+  How long the right-click menu waits before it opens a submenu such as "New" or "Send to". Windows uses 400 ms. We suggest 20 ms: fast, and submenus don't flicker when the pointer passes by. 0 ms is instant, but a submenu opens as soon as you touch it. Games are not affected.
+= Тип запуска службы «Функциональные возможности для подключённых пользователей и телеметрия» — «Отключена». Она собирает и отправляет диагностические данные в Microsoft; программам и играм она не нужна.
+  Sets the startup type of the "Connected User Experiences and Telemetry" service to "Disabled". It collects diagnostic data and sends it to Microsoft; programs and games don't need it.
+= УДАЛИТЬ
+  REMOVE
+= УДАЛИТЬ EDGE
+  REMOVE EDGE
+= Удалить Edge
+  Remove Edge
+= Удалить Microsoft Edge
+  Remove Microsoft Edge
+= Удалить приложение
+  Remove app
+= Удаляется его собственным установщиком. WebView2, которым пользуются многие программы, остаётся. Закладки и пароли сохраните заранее: они удалятся вместе с Edge, если не включена синхронизация.
+  Removed by its own installer. WebView2, which many programs use, stays. Save your bookmarks and passwords first: they go together with Edge unless sync is on.
+= Удаляю Edge…
+  Removing Edge…
+= Удаляю «{0}»…
+  Removing "{0}"…
+= Удалён Microsoft Edge
+  Microsoft Edge removed
+= Установщик Edge не найден — удалить его отсюда нельзя.
+  The Edge installer was not found, so it cannot be removed from here.
+= Шифрование диска {0} — {1}. Без него диск и процессор не тратят силы на шифрование — это заметно на слабых ПК. Но если компьютер украдут, файлы можно будет прочитать, просто вынув диск.
+  Encryption of drive {0} — {1}. Without it the drive and processor spend no effort on encryption, which shows on slow PCs. But if the computer is stolen, the files can be read just by taking the drive out.
+= включается — диск шифруется
+  turning on: the drive is being encrypted
+= включён
+  on
+= включён: диск зашифрован, но ключ ещё не сохранён
+  on: the drive is encrypted, but the key is not saved yet
+= выключается — диск расшифровывается
+  turning off: the drive is being decrypted
+= выключен
+  off
+= недоступен на этом компьютере
+  not available on this computer
+= приостановлен, диск зашифрован
+  suspended, the drive is encrypted

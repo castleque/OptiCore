@@ -78,6 +78,65 @@ public final class Debloat {
         return KNOWN.stream().filter(a -> installed.contains(a.pkg())).toList();
     }
 
+    // ------------------------------------------------------------ everything else installed
+
+    /** An app from the Store or a package installed by the user, with the name Windows shows and its size on the disk. */
+    public record Installed(String pkg, String title, long bytes) {}
+
+    /**
+     * Never offered: Windows, the Store, the language of Windows and the parts games and programs need.
+     * Edge has its own button; Microsoft.Windows.Photos and the calculator are ordinary apps and stay offered.
+     */
+    static final List<String> PROTECTED = List.of("Microsoft.WindowsStore", "Microsoft.StorePurchaseApp", "Microsoft.DesktopAppInstaller",
+            "Microsoft.Winget.Source", "Microsoft.LanguageExperiencePack", "MicrosoftCorporationII.WinAppRuntime", "Microsoft.WindowsAppRuntime",
+            "Microsoft.VCLibs", "Microsoft.UI.Xaml", "Microsoft.NET.Native", "Microsoft.SecHealthUI", "Microsoft.MicrosoftEdge",
+            "Microsoft.WebView", "Microsoft.WidgetsPlatformRuntime", "Microsoft.ApplicationCompatibilityEnhancements",
+            "Microsoft.Xbox.TCUI", "Microsoft.XboxIdentityProvider", "Microsoft.Services.Store", "MicrosoftWindows.", "Windows.");
+
+    private static final String LIST_SCRIPT = String.join(" ",
+            "Add-Type -Namespace OptiCore -Name Res -MemberDefinition '[DllImport(\"shlwapi.dll\", CharSet=CharSet.Unicode)] public static extern int SHLoadIndirectString(string s, System.Text.StringBuilder o, int n, IntPtr r);';",
+            "$r = foreach ($p in Get-AppxPackage | Where-Object { -not $_.IsFramework -and -not $_.NonRemovable -and $_.SignatureKind -ne 'System' }) {",
+            "$n = ''; try { $n = [string]($p | Get-AppxPackageManifest).Package.Properties.DisplayName } catch {}",
+            "if ($n -like 'ms-resource:*') { $b = New-Object Text.StringBuilder 512; $x = $n.Substring(12);",
+            "$u = if ($x -like '//*') { 'ms-resource:' + $x } elseif ($x -like '*/*') { 'ms-resource://' + $p.Name + '/' + $x } else { 'ms-resource://' + $p.Name + '/Resources/' + $x };",
+            "if ([OptiCore.Res]::SHLoadIndirectString('@{' + $p.PackageFullName + '?' + $u + '}', $b, 512, [IntPtr]::Zero) -eq 0) { $n = $b.ToString() } else { $n = '' } }",
+            "$s = 0; if ($p.InstallLocation) { $s = (Get-ChildItem -LiteralPath $p.InstallLocation -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum }",
+            "[pscustomobject]@{Name=$p.Name; Title=$n; Bytes=[long]$s} };",
+            "ConvertTo-Json -InputObject @($r) -Compress");
+
+    /** The removable apps installed for this user that are not in {@link #KNOWN}, biggest first; null when Windows did not answer. */
+    public static List<Installed> others() {
+        String json = Shell.powershellEncoded(LIST_SCRIPT, 120);
+        if (json == null || json.isBlank()) return null;
+        return others(json);
+    }
+
+    static List<Installed> others(String json) {
+        Set<String> known = new java.util.HashSet<>();
+        KNOWN.forEach(a -> known.add(a.pkg()));
+        List<Installed> out = new ArrayList<>();
+        for (JsonObject o : Json.objects(json)) {
+            String pkg = Json.str(o, "Name");
+            if (pkg.isEmpty() || !SAFE_NAME.matcher(pkg).matches() || known.contains(pkg) || isProtected(pkg)) continue;
+            String title = Json.str(o, "Title").strip();
+            out.add(new Installed(pkg, title.isEmpty() ? pkg : title, Math.max(0, Json.num(o, "Bytes"))));
+        }
+        out.sort(java.util.Comparator.comparingLong(Installed::bytes).reversed().thenComparing(Installed::title));
+        return out;
+    }
+
+    static boolean isProtected(String pkg) {
+        return PROTECTED.stream().anyMatch(pkg::startsWith);
+    }
+
+    /** Removes one app for the current user; true when it is gone. */
+    public static boolean removeOne(String pkg) {
+        if (!SAFE_NAME.matcher(pkg).matches() || isProtected(pkg)) return false;
+        Shell.powershell("Get-AppxPackage -Name '" + pkg + "' | Remove-AppxPackage -ErrorAction SilentlyContinue", 300);
+        Set<String> after = installed();
+        return after != null && !after.contains(pkg);
+    }
+
     /** Removes them for the current user; returns the ones still installed afterwards. */
     public static List<App> remove(List<App> apps) {
         List<String> parts = new ArrayList<>();
@@ -95,7 +154,14 @@ public final class Debloat {
     public static List<App> removed(UndoStore undo, Set<String> installed) {
         Map<String, String> m = undo.all("app:");
         m.keySet().stream().filter(installed::contains).forEach(p -> undo.forget("app:" + p));
-        return KNOWN.stream().filter(a -> m.containsKey(a.pkg()) && !installed.contains(a.pkg())).toList();
+        List<App> out = new ArrayList<>(KNOWN.stream().filter(a -> m.containsKey(a.pkg()) && !installed.contains(a.pkg())).toList());
+        // removed from «Все приложения»: the name Windows showed was kept instead of "removed"
+        m.forEach((pkg, title) -> {
+            if (!"removed".equals(title) && !installed.contains(pkg) && KNOWN.stream().noneMatch(a -> a.pkg().equals(pkg))) {
+                out.add(new App(pkg, title, "", false));
+            }
+        });
+        return out;
     }
 
     // ------------------------------------------------------------ OneDrive

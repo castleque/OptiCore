@@ -82,10 +82,6 @@ public final class TweakCatalog {
                         tr("Правый клик сразу показывает полное меню, как в Windows 10, без пункта «Показать дополнительные параметры»."))
                 .value(new RegValue(HKCU, CLASSIC_MENU + "\\InprocServer32", "", "", null, null, CLASSIC_MENU))
                 .after(Effect.EXPLORER).win11().group(tr("Меню и буфер обмена")).build());
-        l.add(Tweak.of("menu-delay", Section.BASIC, tr("Быстрее открывать контекстное меню"),
-                        tr("Меню по правому клику: вложенные списки, например «Создать», раскрываются через 0,1 с вместо 0,4 с."))
-                .string(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100", "400", "400")
-                .after(Effect.RELOGIN).group(tr("Меню и буфер обмена")).build());
         l.add(Tweak.of("clipboard-history", Section.BASIC, tr("Журнал буфера обмена (Win+V)"),
                         tr("Win+V показывает последние скопированные тексты и картинки, а не только самое последнее. Скопированные пароли тоже могут там остаться; после перезагрузки журнал очищается, кроме закреплённого."))
                 .dword(HKCU, "Software\\Microsoft\\Clipboard", "EnableClipboardHistory", 1, 0, 0).group(tr("Меню и буфер обмена")).build());
@@ -127,6 +123,10 @@ public final class TweakCatalog {
                 .dword(HKCU, SEARCH, "BingSearchEnabled", 0, 1, 1)
                 .dword(HKCU, "Software\\Policies\\Microsoft\\Windows\\Explorer", "DisableSearchBoxSuggestions", 1, null, 0)
                 .after(Effect.EXPLORER).build());
+        l.add(Tweak.of("diagtrack-off", Section.PRIVACY, tr("Отключить службу телеметрии DiagTrack"),
+                        tr("Тип запуска службы «Функциональные возможности для подключённых пользователей и телеметрия» — «Отключена». Она собирает и отправляет диагностические данные в Microsoft; программам и играм она не нужна."))
+                .dword(HKLM, "SYSTEM\\CurrentControlSet\\Services\\DiagTrack", "Start", 4, 2, 2)
+                .after(Effect.REBOOT).build());
 
         // ---------------------------------------------------------------- customization
         l.add(Tweak.of("dark-theme", Section.CUSTOM, tr("Тёмная тема"),
@@ -166,6 +166,12 @@ public final class TweakCatalog {
         l.add(Tweak.of("clock-seconds", Section.CUSTOM, tr("Секунды на часах"),
                         tr("Часы на панели задач показывают секунды."))
                 .dword(HKCU, ADV, "ShowSecondsInSystemClock", 1, 0, 0).after(Effect.EXPLORER).win11().group(tr("Панель задач")).build());
+        l.add(Tweak.of("welcome-tips-off", Section.CUSTOM, tr("Без приветствий и советов Windows"),
+                        tr("После обновлений не появляется экран «Что нового», Windows не просит «завершить настройку устройства» и не показывает всплывающие советы."))
+                .dword(HKCU, CDM, "SubscribedContent-310093Enabled", 0, 1, 1)
+                .dword(HKCU, CDM, "SubscribedContent-338389Enabled", 0, 1, 1)
+                .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "ScoobeSystemSettingEnabled", 0, 1, 1)
+                .group(tr("Подсказки Windows")).build());
         l.add(Tweak.of("this-pc-icon", Section.CUSTOM, tr("«Этот компьютер» на рабочем столе"),
                         tr("Значок с дисками на рабочем столе."))
                 .dword(HKCU, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
@@ -184,6 +190,10 @@ public final class TweakCatalog {
         l.add(Tweak.of("do-p2p-off", Section.BACKGROUND, tr("Не раздавать обновления другим компьютерам"),
                         tr("Windows скачивает обновления только с серверов Microsoft и не отдаёт их чужим ПК через ваш интернет."))
                 .dword(HKLM, "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DODownloadMode", 0, null, 1).build());
+        l.add(Tweak.of("early-features-off", Section.BACKGROUND, tr("Не получать новые функции Windows раньше всех"),
+                        tr("Выключает «Получайте последние обновления, как только они будут доступны» в Центре обновления. Обновления безопасности приходят как прежде, а новые функции — позже, уже проверенными."))
+                .dword(HKLM, "SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "IsContinuousInnovationOptedIn", 0, 1, 0)
+                .since(22621).build());
 
         return List.copyOf(l);
     }
@@ -191,6 +201,10 @@ public final class TweakCatalog {
     /** Settings of sections removed in 7.8: no longer offered, kept so an earlier change can still be undone. */
     public static List<Tweak> retired() {
         List<Tweak> l = new ArrayList<>();
+        // ---------------------------------------------------------------- replaced by the delay picker in 12.9
+        l.add(Tweak.of("menu-delay", Section.MAINTENANCE, tr("Быстрее открывать контекстное меню"),
+                        tr("Меню по правому клику: вложенные списки, например «Создать», раскрываются через 0,1 с вместо 0,4 с."))
+                .string(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100", "400", "400").build());
         // ---------------------------------------------------------------- NVIDIA
         l.add(Tweak.of("nvidia-telemetry-off", Section.MAINTENANCE, tr("Не отправлять NVIDIA данные об использовании"),
                         tr("Панель управления NVIDIA перестаёт отправлять статистику использования."))

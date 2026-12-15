@@ -47,6 +47,17 @@ public final class Shell {
         return s;
     }
 
+    /** Like {@link #powershell}, for a script with double quotes: it goes as Base64, so no quote is lost on the way. */
+    public static String powershellEncoded(String script, int timeoutSec) {
+        String full = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'; " + script;
+        String b64 = java.util.Base64.getEncoder().encodeToString(full.getBytes(StandardCharsets.UTF_16LE));
+        Result r = run(List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", b64), timeoutSec);
+        if (r == null) return null;
+        String s = r.out().strip();
+        if (s.startsWith("\uFEFF")) s = s.substring(1);
+        return s;
+    }
+
     /** Console programs (powercfg, schtasks) print in the OEM code page; PowerShell above in UTF-8. */
     static String decode(byte[] b) {
         String utf = new String(b, StandardCharsets.UTF_8);

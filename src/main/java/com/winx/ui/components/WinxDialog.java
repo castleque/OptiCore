@@ -53,6 +53,36 @@ public final class WinxDialog {
         return result[0];
     }
 
+    /**
+     * Offers several actions besides «Отмена». The last one is the dangerous one: it is red and Enter does not press it.
+     *
+     * @return the index of the pressed action, -1 when cancelled
+     */
+    public static int choose(Window owner, String title, String message, String... labels) {
+        int[] result = {-1};
+        Stage stage = newStage(owner);
+        Button cancel = new Button(tr("[ ОТМЕНА ]"));
+        cancel.setCancelButton(true);
+        cancel.setOnAction(e -> stage.close());
+        Button[] buttons = new Button[labels.length + 1];
+        buttons[0] = cancel;
+        for (int i = 0; i < labels.length; i++) {
+            boolean last = i == labels.length - 1;
+            Button b = new Button("[ " + (last ? "! " : "") + labels[i].toUpperCase() + " ]");
+            b.getStyleClass().add(last ? "danger" : "primary");
+            int index = i;
+            b.setOnAction(e -> {
+                result[0] = index;
+                stage.close();
+            });
+            buttons[i + 1] = b;
+        }
+        show(stage, title, message, buttons);
+        cancel.requestFocus();
+        stage.showAndWait();
+        return result[0];
+    }
+
     /** Shows a message with a single OK button. */
     public static void info(Window owner, String title, String message) {
         Stage stage = newStage(owner);

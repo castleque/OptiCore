@@ -1,4 +1,13 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.9 | 16.12.2026 | All apps, Edge, BitLocker
+- Windows: «Debloat» shows every installed app with its size and a «Remove» button, not only the known list. Parts of Windows, the Store itself and what games need are not listed
+- Windows: Microsoft Edge can be removed; before that OptiCore offers to download another browser, Helium
+- Windows: «Context menu delay» in «Basics»: a choice from 0 to 400 ms that works at once, without signing out
+- Windows: «No Windows welcome screens and tips» in «Customization»
+- Windows: turning off the DiagTrack telemetry service in «Privacy»
+- Windows: «Don't get new Windows features early» in «Background activity»
+- Windows: turning off BitLocker on the system drive in «Cleanup»
+
 ## 12.8 | 15.12.2026 | The menu folds
 - Menu on the left: the «Optimization» and «Tools» sections fold away when you click their title. OptiCore remembers it until the next start
 - If a tab of a folded section is opened with Ctrl+number or from the Overview, the section opens by itself

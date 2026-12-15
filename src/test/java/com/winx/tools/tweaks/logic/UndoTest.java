@@ -102,7 +102,7 @@ class UndoTest {
 
     @Test
     void turningOffSomethingThatWasOnCanBePutBackToo() throws Exception {
-        Tweak t = TweakCatalog.find("menu-delay").orElseThrow();
+        Tweak t = TweakCatalog.retired().stream().filter(x -> x.id().equals("menu-delay")).findFirst().orElseThrow();
         reg.set(HKCU, "Control Panel\\Desktop", "MenuShowDelay", "100");
         TweakEngine e = new TweakEngine(reg, new TweakBackup(null), true, l -> 0);
         e.apply(Map.of(t, false));
@@ -117,7 +117,7 @@ class UndoTest {
     @Test
     void settingsStandInNamedGroups() {
         assertEquals(List.of("Игры", "Мышь и клавиатура", "Проводник и файлы", "Панель задач", "Меню и буфер обмена"), captions(Section.BASIC));
-        assertEquals(List.of("Оформление", "Окна программ", "Панель задач", "Рабочий стол"), captions(Section.CUSTOM));
+        assertEquals(List.of("Оформление", "Окна программ", "Панель задач", "Подсказки Windows", "Рабочий стол"), captions(Section.CUSTOM));
         assertEquals("Проводник и файлы", TweakCatalog.find("explorer-this-pc").orElseThrow().group());
     }
 

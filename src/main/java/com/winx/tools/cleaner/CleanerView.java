@@ -16,7 +16,9 @@ import com.winx.tools.cleaner.logic.Cleaner;
 import com.winx.tools.cleaner.logic.DiskSpace;
 import com.winx.tools.cleaner.logic.SpaceAnalyzer;
 import com.winx.tools.sorter.logic.SortSchedule;
+import com.winx.tools.cleaner.logic.BitLocker;
 import com.winx.tools.tweaks.logic.AdminScript;
+import com.winx.tools.tweaks.logic.TweakEngine;
 import com.winx.tools.tweaks.logic.Maintenance;
 import com.winx.ui.components.ConsoleView;
 import com.winx.ui.components.FxProgress;
@@ -199,6 +201,9 @@ final class CleanerView extends VBox {
 
     private boolean busy;
     private boolean scanned;
+    private final VBox bitLockerBox = new VBox(2);
+    private BitLocker.State bitLocker; // null until Windows has said
+    private boolean bitLockerAsked;
 
     CleanerView(AppContext ctx) {
         super(12);
@@ -542,6 +547,10 @@ final class CleanerView extends VBox {
             }
             listBox.getChildren().add(groupBox);
         });
+        if (!Os.LINUX) {
+            listBox.getChildren().add(bitLockerBox);
+            showBitLocker();
+        }
         addNote(nothing, tr("Установлено, но чистить нечего: "));
         addNote(noFolders, tr("Папок для очистки нет: "));
         addNote(notInstalled, tr("Не установлено на этом компьютере: "));
@@ -718,6 +727,69 @@ final class CleanerView extends VBox {
         VBox box = new VBox(2, head, about);
         box.getStyleClass().add("clean-row");
         return box;
+    }
+
+    /** Encryption of the system drive: its state, and a button while it is on. */
+    private void showBitLocker() {
+        if (bitLocker == null && !bitLockerAsked) {
+            bitLockerAsked = true;
+            CompletableFuture.supplyAsync(BitLocker::state).whenComplete((st, e) -> Platform.runLater(() -> {
+                bitLocker = st;
+                bitLockerAsked = false;
+                if (st != null) showBitLocker();
+            }));
+        }
+        bitLockerBox.getChildren().clear();
+        bitLockerBox.getStyleClass().setAll("clean-row");
+        if (bitLocker == null || bitLocker == BitLocker.State.NONE) {
+            bitLockerBox.setManaged(false);
+            bitLockerBox.setVisible(false);
+            return;
+        }
+        bitLockerBox.setManaged(true);
+        bitLockerBox.setVisible(true);
+        Label title = new Label("BitLocker");
+        title.getStyleClass().add("summary-total");
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox head = new HBox(8, title, badge("ADMIN", tr("Нужны права администратора.")), spacer);
+        head.setAlignment(Pos.CENTER_LEFT);
+        if (bitLocker.canTurnOff()) {
+            Button off = new Button(tr("[ ОТКЛЮЧИТЬ BITLOCKER ]"));
+            off.setMinWidth(Region.USE_PREF_SIZE);
+            off.setOnAction(e -> turnOffBitLocker());
+            head.getChildren().add(off);
+        }
+        Label about = new Label(tr("Шифрование диска {0} — {1}. Без него диск и процессор не тратят силы на шифрование — это заметно на слабых ПК. Но если компьютер украдут, файлы можно будет прочитать, просто вынув диск.", BitLocker.drive(), bitLocker.label()));
+        about.getStyleClass().addAll("muted", "small");
+        about.setWrapText(true);
+        bitLockerBox.getChildren().addAll(head, about);
+    }
+
+    private void turnOffBitLocker() {
+        if (!WinxDialog.confirm(window(), "BitLocker",
+                tr("Диск {0} будет расшифрован. Это идёт в фоне от нескольких минут до пары часов; компьютером можно пользоваться и даже перезагружать его. Windows больше не станет включать шифрование сама.\n\nПосле этого файлы на диске может прочитать любой, у кого он окажется в руках. Включить BitLocker снова можно в Параметрах.\n\nWindows спросит права администратора.", BitLocker.drive()), tr("Отключить"), true)) return;
+        resultLine.setText(tr("Отключаю BitLocker…"));
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                return new AdminScript(5 * 60_000L).run(BitLocker.offCommands());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return -1;
+            }
+        }).whenComplete((code, e) -> {
+            BitLocker.State st = BitLocker.state();
+            Platform.runLater(() -> {
+                if (code != null && code == TweakEngine.DECLINED) resultLine.setText(tr("[ -- ] Права администратора не даны."));
+                else if (st == BitLocker.State.DECRYPTING || st == BitLocker.State.OFF) {
+                    resultLine.setText(tr("[ OK ] BitLocker отключается: диск расшифровывается в фоне."));
+                    ctx.actionLog().append("cleaner", tr("BitLocker отключён на диске {0}", BitLocker.drive()));
+                } else resultLine.setText(tr("[ ERR ] BitLocker не отключился."));
+                if (st != null) bitLocker = st;
+                showBitLocker();
+            });
+        });
     }
 
     /** Removes old versions of Windows files. They cannot be brought back, so it asks first. */
