@@ -1,4 +1,7 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.7 | 15.12.2026 | A shorter menu
+- Windows: the menu on the left no longer has the «Legacy» section. Old Windows components can still be turned on and off in «Turn Windows features on or off»
+
 ## 12.6 | 15.12.2026 | Less memory
 - Windows: while the window is minimized, hidden near the clock or stays behind other programs for a long time, OptiCore gives the memory back to the system. The Task Manager shows about 10 MB instead of 300–500 MB
 - Windows: after the window is opened again the program takes about half the memory it used to, and works just as fast

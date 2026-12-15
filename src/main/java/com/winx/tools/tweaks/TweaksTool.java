@@ -41,7 +41,10 @@ public final class TweaksTool implements Tool {
             return one[0];
         };
         List<Tool> out = new ArrayList<>();
-        for (Section s : Section.values()) out.add(new TweaksTool(ctx, s, shared));
+        for (Section s : Section.values()) {
+            if (s == Section.LEGACY) continue; // the user took it out of the menu for now; it comes back with the choice of tabs
+            out.add(new TweaksTool(ctx, s, shared));
+        }
         return out;
     }
 
