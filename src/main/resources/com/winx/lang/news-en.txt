@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 12.8 | 15.12.2026 | The menu folds
+- Menu on the left: the «Optimization» and «Tools» sections fold away when you click their title. OptiCore remembers it until the next start
+- If a tab of a folded section is opened with Ctrl+number or from the Overview, the section opens by itself
+
 ## 12.7 | 15.12.2026 | A shorter menu
 - Windows: the menu on the left no longer has the «Legacy» section. Old Windows components can still be turned on and off in «Turn Windows features on or off»
 

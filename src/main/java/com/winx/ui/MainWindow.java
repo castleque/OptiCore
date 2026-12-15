@@ -77,7 +77,7 @@ public final class MainWindow {
         for (com.winx.tools.ToolSection section : com.winx.tools.ToolSection.values()) {
             List<Tool> inSection = tools.in(section);
             if (inSection.isEmpty()) continue;
-            main.add(Sidebar.Entry.section(section.title()));
+            main.add(Sidebar.Entry.section(section.name(), section.title()));
             for (Tool t : inSection) {
                 boolean hasKey = t.primary() && key <= DIGITS.length;
                 main.add(new Sidebar.Entry(t.id(), t.title(), hasKey ? "Ctrl+" + key : null));
@@ -88,7 +88,7 @@ public final class MainWindow {
                 new Sidebar.Entry(UPDATE, tr("ОБНОВЛЕНИЕ"), null),
                 new Sidebar.Entry(LOG, tr("ЖУРНАЛ"), null),
                 new Sidebar.Entry(SETTINGS, tr("НАСТРОЙКИ"), null));
-        sidebar = new Sidebar(main, secondary, VERSION, this::show);
+        sidebar = new Sidebar(main, secondary, VERSION, this::show, ctx.settings().ui.foldedSections, ctx::saveSettings);
 
         updater.testVersions(() -> ctx.settings().ui.testVersions);
         updater.onChange(() -> Platform.runLater(() -> {

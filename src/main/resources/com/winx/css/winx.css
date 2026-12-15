@@ -785,7 +785,10 @@
     -fx-font-size: 11px;
     -fx-font-family: "__WINX_FONT__";
     -fx-text-fill: -winx-text-muted;
+    -fx-cursor: hand;
 }
+
+.sidebar-section:hover { -fx-text-fill: -winx-text-primary; }
 
 .sidebar-item.sidebar-subitem {
     -fx-padding: 7 16 7 26;

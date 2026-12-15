@@ -12,9 +12,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Left navigation: brand, main entries, a separator and secondary entries. */
@@ -22,18 +24,36 @@ public final class Sidebar extends VBox {
 
     /**
      * One navigation entry. {@code shortcut} is shown as a tooltip, may be null.
-     * An entry without an id is a group caption («ОПТИМИЗАЦИЯ»); entries after it are indented.
+     * A {@code section} is a group caption («ОПТИМИЗАЦИЯ»): entries after it are indented and fold away with it.
      */
-    public record Entry(String id, String title, String shortcut) {
-        public static Entry section(String title) {
-            return new Entry(null, title, null);
+    public record Entry(String id, String title, String shortcut, boolean section) {
+        public Entry(String id, String title, String shortcut) {
+            this(id, title, shortcut, false);
+        }
+
+        /** @param key stays the same in every language: it is what the settings remember */
+        public static Entry section(String key, String title) {
+            return new Entry(key, title, null, true);
         }
     }
 
+    /** A caption and the entries under it. */
+    private record Group(Label caption, VBox items, String title) {}
+
     private final ToggleGroup group = new ToggleGroup();
     private final Map<String, ToggleButton> buttons = new LinkedHashMap<>();
+    private final Map<String, Group> groups = new LinkedHashMap<>();
+    /** Which entry lies in which group. */
+    private final Map<String, String> groupOf = new HashMap<>();
+    private final Set<String> folded;
+    private final Runnable foldedChanged;
 
-    public Sidebar(List<Entry> main, List<Entry> secondary, String version, Consumer<String> onSelect) {
+    /**
+     * @param folded keys of the sections that are folded; the sidebar changes it and calls {@code foldedChanged}
+     */
+    public Sidebar(List<Entry> main, List<Entry> secondary, String version, Consumer<String> onSelect, Set<String> folded, Runnable foldedChanged) {
+        this.folded = folded;
+        this.foldedChanged = foldedChanged;
         getStyleClass().add("sidebar");
 
         ImageView mark = Logo.small(18);
@@ -47,18 +67,30 @@ public final class Sidebar extends VBox {
         getChildren().add(brand);
 
         VBox items = new VBox();
-        boolean inSection = false;
+        String section = null;
         for (Entry e : main) {
-            if (e.id() == null) {
-                Label caption = new Label(e.title());
+            if (e.section()) {
+                Label caption = new Label();
                 caption.getStyleClass().add("sidebar-section");
                 caption.setMaxWidth(Double.MAX_VALUE);
-                items.getChildren().add(caption);
-                inSection = true;
+                VBox under = new VBox();
+                under.managedProperty().bind(under.visibleProperty());
+                Group g = new Group(caption, under, e.title());
+                groups.put(e.id(), g);
+                String key = e.id();
+                caption.setOnMouseClicked(m -> fold(key, !folded.contains(key)));
+                show(key, g);
+                items.getChildren().addAll(caption, under);
+                section = e.id();
             } else {
                 ToggleButton b = button(e);
-                if (inSection) b.getStyleClass().add("sidebar-subitem");
-                items.getChildren().add(b);
+                if (section != null) {
+                    b.getStyleClass().add("sidebar-subitem");
+                    groups.get(section).items().getChildren().add(b);
+                    groupOf.put(e.id(), section);
+                } else {
+                    items.getChildren().add(b);
+                }
             }
         }
 
@@ -97,8 +129,30 @@ public final class Sidebar extends VBox {
     public void select(String id) {
         ToggleButton b = buttons.get(id);
         if (b != null) {
+            String g = groupOf.get(id);
+            if (g != null && folded.contains(g)) fold(g, false); // what is opened must be seen
             b.setSelected(true);
         }
+    }
+
+    /** Folds a section away or opens it, and remembers it. */
+    void fold(String key, boolean away) {
+        Group g = groups.get(key);
+        if (g == null || folded.contains(key) == away) return;
+        if (away) folded.add(key);
+        else folded.remove(key);
+        show(key, g);
+        foldedChanged.run();
+    }
+
+    boolean folded(String key) {
+        return folded.contains(key);
+    }
+
+    private void show(String key, Group g) {
+        boolean away = folded.contains(key);
+        g.caption().setText((away ? "[+] " : "[-] ") + g.title());
+        g.items().setVisible(!away);
     }
 
     /** Gives an entry another text; {@code bright} makes it stand out. */

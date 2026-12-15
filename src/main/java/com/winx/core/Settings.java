@@ -188,6 +188,8 @@ public final class Settings {
         public boolean checkUpdates = true;
         /** Offer versions that are still being tried out, before everybody gets them. */
         public boolean testVersions = false;
+        /** Sections of the menu on the left that are folded, by the name of the section: "OPTIMIZATION", "TOOLS". */
+        public java.util.Set<String> foldedSections = new java.util.LinkedHashSet<>();
         /** Static CRT scanline overlay. Off by default to keep rendering cheap. */
         public boolean scanlines = false;
         /** White theme with black text; false = dark. */
@@ -215,6 +217,7 @@ public final class Settings {
     /** Clamps values that may have been edited by hand to a sane range. */
     public Settings normalized() {
         if (ui == null) ui = new Ui();
+        if (ui.foldedSections == null) ui.foldedSections = new java.util.LinkedHashSet<>();
         if (window == null) window = new WindowState();
         if (sorter == null) sorter = new Sorter();
         if (sorter.rules != null && sorter.rules.isEmpty()) sorter.rules = null;
