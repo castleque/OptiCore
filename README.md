@@ -261,6 +261,6 @@ One category has many items. The table of records reads them with `item JOIN cat
 
 Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://github.com/castleque/OptiCore/releases) and run it. It installs for the current user without administrator rights, adds OptiCore to the Start menu and the desktop, and needs no Java. Remove it in *Settings → Apps → Installed apps*.
 
-The user guide is [`docs/guide/OptiCore-Vault-User-Guide.pdf`](docs/guide/OptiCore-Vault-User-Guide.pdf). How AI was used is in [`AI_LOG.md`](AI_LOG.md).
+The user guide is [`docs/guide/OptiCore-Vault-User-Guide.pdf`](docs/guide/OptiCore-Vault-User-Guide.pdf), in Russian [`OptiCore-Vault-User-Guide-RU.pdf`](docs/guide/OptiCore-Vault-User-Guide-RU.pdf). How AI was used is in [`AI_LOG.md`](AI_LOG.md).
 
 Current version: `OPTICORE v13.4`
