@@ -105,7 +105,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* main screen */
 main { max-width: var(--page); margin: 0 auto; padding: 0 24px; }
 
-.hero { padding: 52px 0 130px; }
+.hero { padding: 52px 0 260px; }
 .logo { display: flex; align-items: center; justify-content: center; gap: 26px; }
 .logo canvas { display: block; image-rendering: pixelated; }
 .tagline {
@@ -264,7 +264,7 @@ h1::before, h2::before { content: "// "; color: var(--text-muted); }
   .tools b { padding: 16px 16px 6px; }
   .tools span { padding: 0 16px 16px; }
   .logo { flex-direction: column; gap: 13px; }
-  .hero { padding: 39px 0 91px; }
+  .hero { padding: 39px 0 182px; }
   .tagline { margin-bottom: 39px; }
   .hero-row { grid-template-columns: 1fr; gap: 39px; }
 }
