@@ -34,12 +34,12 @@ Write-Host '[ OK ] OptiCore runs'
 Stop-Process -Id $run.Id -Force
 Start-Sleep -Seconds 2
 
-$entry = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' |
-    Get-ItemProperty | Where-Object { $_.DisplayName -eq 'OptiCore' } | Select-Object -First 1
-if (-not $entry) { throw 'no entry in Installed apps' }
-Write-Host "[ OK ] Installed apps: $($entry.DisplayName) $($entry.DisplayVersion)"
-$code = $entry.PSChildName
-$u = Start-Process msiexec.exe -ArgumentList "/x $code /quiet" -Wait -PassThru
+# the Windows Installer knows the product, whatever key of the registry it is listed under
+$msi = New-Object -ComObject WindowsInstaller.Installer
+$product = @($msi.ProductsEx('', '', 7)) | Where-Object { $_.InstallProperty('ProductName') -eq 'OptiCore' } | Select-Object -First 1
+if (-not $product) { throw 'Windows Installer does not know OptiCore: no way to remove it' }
+Write-Host "[ OK ] Installed apps: OptiCore $($product.InstallProperty('VersionString'))"
+$u = Start-Process msiexec.exe -ArgumentList "/x $($product.ProductCode) /quiet" -Wait -PassThru
 if ($u.ExitCode -ne 0) { throw "uninstall exit code $($u.ExitCode)" }
 if (Test-Path $exe) { throw 'OptiCore.exe is still there after removal' }
 Write-Host '[ OK ] removed'
