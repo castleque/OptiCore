@@ -6,10 +6,15 @@
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1            # build
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Shortcut  # build + desktop shortcut
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Zip       # build + dist\OptiCore-<version>-windows-x64.zip
+    powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Installer # build + dist\OptiCore-<version>-windows-x64-setup.exe
+
+  The installer needs the WiX Toolset 3 (candle.exe and light.exe on PATH). It installs for the current
+  user only, without administrator rights, into %LOCALAPPDATA%\OptiCore, with shortcuts in the Start menu
+  and on the desktop, and an entry in "Installed apps" to remove it.
 
   The zip is what people download from GitHub Releases: unpack, run OptiCore.exe, no Java needed.
 #>
-param([switch]$Shortcut, [switch]$Zip)
+param([switch]$Shortcut, [switch]$Zip, [switch]$Installer)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,7 +26,7 @@ $jdkBin = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' } else {
         Select-String 'java.home' | ForEach-Object { ($_ -split '=')[1].Trim() + '\bin\java.exe' })
 }
 $jpackage = Join-Path $jdkBin 'jpackage.exe'
-if (-not (Test-Path $jpackage)) { throw "jpackage not found in $jdkBin. Install a full JDK 21." }
+if (-not (Test-Path $jpackage)) { throw "jpackage not found in $jdkBin. Install a full JDK 25." }
 
 # The program version is the newest entry of the changelog ("## 3.3 | date | title").
 $newsFile = Join-Path $root 'src\main\resources\com\winx\news.txt'
@@ -55,7 +60,7 @@ Write-Host '> jpackage' -ForegroundColor Gray
     --main-class com.winx.Launcher `
     --add-modules $modules `
     --jlink-options '--strip-debug --no-header-files --no-man-pages --compress=zip-6' `
-    --java-options '-Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' `
+    --java-options '--enable-native-access=ALL-UNNAMED -Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' `
     --dest $dist
 if ($LASTEXITCODE -ne 0) { throw 'jpackage failed' }
 
@@ -69,6 +74,33 @@ if ($Zip) {
     Compress-Archive -Path (Join-Path $dist 'OptiCore') -DestinationPath $zipFile -CompressionLevel Optimal
     $zipMb = [math]::Round((Get-Item $zipFile).Length / 1MB, 1)
     Write-Host "[ OK ] $zipFile  ($zipMb MB)" -ForegroundColor White
+}
+
+if ($Installer) {
+    Write-Host '> jpackage: installer' -ForegroundColor Gray
+    $tmp = Join-Path $dist 'installer'
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    # the same upgrade code in every version: a newer installer replaces the older installation
+    & $jpackage `
+        --type exe `
+        --name OptiCore `
+        --app-version $version `
+        --vendor 'OptiCore' `
+        --description 'Windows maintenance toolkit' `
+        --app-image (Join-Path $dist 'OptiCore') `
+        --win-per-user-install `
+        --win-menu `
+        --win-menu-group 'OptiCore' `
+        --win-shortcut `
+        --win-upgrade-uuid '6f1d3c52-8a4e-4b7a-9c2d-0e5b7a1f4c33' `
+        --dest $tmp
+    if ($LASTEXITCODE -ne 0) { throw 'jpackage installer failed (is the WiX Toolset 3 on PATH?)' }
+    $setup = Join-Path $dist "OptiCore-$version-windows-x64-setup.exe"
+    if (Test-Path $setup) { Remove-Item -Force $setup }
+    Move-Item (Get-ChildItem $tmp -Filter '*.exe' | Select-Object -First 1).FullName $setup
+    Remove-Item -Recurse -Force $tmp
+    $setupMb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
+    Write-Host "[ OK ] $setup  ($setupMb MB)" -ForegroundColor White
 }
 
 if ($Shortcut) {

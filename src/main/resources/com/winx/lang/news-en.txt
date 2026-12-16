@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.5 | 16.12.2026 | Installer and Java 25
+- Windows: an installer, OptiCore-…-windows-x64-setup.exe. It installs the program without administrator rights, adds shortcuts to Start and the desktop, and is removed in Settings → Apps
+- OptiCore runs on Java 25 and JavaFX 25
+- A user guide in PDF, in English and Russian, is on the OptiCore page on GitHub
+
 ## 13.4 | 16.12.2026 | White marks in the benchmark
 - «Benchmark»: grades are white marks, as in the internet test. A new block on what the computer is good for: everyday tasks, games, video editing and 3D, many programs at once, starting programs. Each has a mark and a few words on why
 - These lines are in the copied report too
