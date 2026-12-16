@@ -105,11 +105,24 @@ public final class SetupWizard extends Application {
             Setup.install(home.get(), new Setup.Choice(LANGS.contains(l) ? l : "en", white, Path.of(dir), true, true, false), data, (s, f) -> {});
             return 0;
         } catch (Setup.Problem p) {
-            System.err.println(p.getMessage());
+            report(p.toString());
             return p.kind == Setup.Problem.Kind.RUNNING ? 3 : 4;
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (Exception | Error e) {
+            java.io.StringWriter w = new java.io.StringWriter();
+            e.printStackTrace(new java.io.PrintWriter(w));
+            report(w.toString());
             return 1;
+        }
+    }
+
+    /** A quiet run has no window: what went wrong goes to %TEMP%\\OptiCore-setup-error.txt. */
+    private static void report(String what) {
+        try {
+            java.nio.file.Files.writeString(Path.of(System.getProperty("java.io.tmpdir"), "OptiCore-setup-error.txt"),
+                    java.time.LocalDateTime.now() + " wizard: " + what + System.lineSeparator(), java.nio.charset.StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException ignored) {
+            // nowhere to tell it
         }
     }
 

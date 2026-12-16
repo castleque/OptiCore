@@ -57,7 +57,7 @@ static class SetupStub
         {
             if (splash != null) splash.Close();
             if (!quiet) MessageBox.Show(Text("Не удалось подготовить установку", "Setup could not start", "Орнотууну даярдоо мүмкүн болгон жок") + ":\n" + e.Message, "OptiCore", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            else Console.Error.WriteLine(e);
+            else Report(e.ToString());
             code = 1;
         }
         finally
@@ -65,6 +65,13 @@ static class SetupStub
             Clean(temp);
         }
         return code;
+    }
+
+    /** Quiet runs have no window: what went wrong goes to %TEMP%\OptiCore-setup-error.txt. */
+    static void Report(string what)
+    {
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "OptiCore-setup-error.txt"), DateTime.Now + " setup.exe: " + what + Environment.NewLine); }
+        catch (Exception) { }
     }
 
     static void Unpack(string to)

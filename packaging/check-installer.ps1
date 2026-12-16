@@ -8,6 +8,11 @@
     6. removes the program and checks it is gone while the data of the user stays.
 #>
 $ErrorActionPreference = 'Stop'
+trap {
+    $log = Join-Path $env:TEMP 'OptiCore-setup-error.txt'
+    if (Test-Path $log) { Write-Host '--- OptiCore-setup-error.txt'; Get-Content $log -Encoding UTF8 | Write-Host }
+    break
+}
 $root = Split-Path -Parent $PSScriptRoot
 $setup = Get-ChildItem (Join-Path $root 'dist') -Filter '*-setup.exe' | Select-Object -First 1
 if (-not $setup) { throw 'No installer in dist' }
