@@ -26,7 +26,7 @@ $jdkBin = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' } else {
         Select-String 'java.home' | ForEach-Object { ($_ -split '=')[1].Trim() + '\bin\java.exe' })
 }
 $jpackage = Join-Path $jdkBin 'jpackage.exe'
-if (-not (Test-Path $jpackage)) { throw "jpackage not found in $jdkBin. Install a full JDK 21." }
+if (-not (Test-Path $jpackage)) { throw "jpackage not found in $jdkBin. Install a full JDK 25." }
 
 # The program version is the newest entry of the changelog ("## 3.3 | date | title").
 $newsFile = Join-Path $root 'src\main\resources\com\winx\news.txt'
@@ -60,7 +60,7 @@ Write-Host '> jpackage' -ForegroundColor Gray
     --main-class com.winx.Launcher `
     --add-modules $modules `
     --jlink-options '--strip-debug --no-header-files --no-man-pages --compress=zip-6' `
-    --java-options '-Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' `
+    --java-options '--enable-native-access=ALL-UNNAMED -Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' `
     --dest $dist
 if ($LASTEXITCODE -ne 0) { throw 'jpackage failed' }
 

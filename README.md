@@ -15,7 +15,7 @@
   <a href="https://github.com/castleque/OptiCore/releases"><img src="https://img.shields.io/github/downloads/castleque/OptiCore/total?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Downloads"></a>
   <a href="https://github.com/castleque/OptiCore/stargazers"><img src="https://img.shields.io/github/stars/castleque/OptiCore?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Stars"></a>
   <br>
-  <a href="https://openjdk.org/projects/jdk/21/"><img src="https://img.shields.io/badge/Java-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=openjdk&logoColor=white" alt="Java 21"></a>
+  <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=openjdk&logoColor=white" alt="Java 25"></a>
   <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="JavaFX 21"></a>
   <a href="https://maven.apache.org/"><img src="https://img.shields.io/badge/build-Maven-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=apachemaven&logoColor=white" alt="Built with Maven"></a>
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Windows 10 and 11"></a>
@@ -156,14 +156,14 @@ The internet check exchanges test data with public servers such as Cloudflare. E
 </picture>
 </h2>
 
-You need JDK 21 and Maven.
+You need JDK 25. Maven is not needed: `mvnw` (Linux, macOS) and `mvnw.cmd` (Windows) download it.
 
 ```powershell
-mvn javafx:run
+.\mvnw.cmd javafx:run
 ```
 
 ```powershell
-mvn test
+.\mvnw.cmd test
 ```
 
 Build `dist\OptiCore\OptiCore.exe` with its own Java inside (close OptiCore first):
@@ -180,7 +180,7 @@ bash packaging/build-linux.sh
 
 `-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page. A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
 
-- Java 21, JavaFX 21. The package is still called `com.winx`, after the first name of the program, WINX.
+- Java 25, JavaFX 25. The package is still called `com.winx`, after the first name of the program, WINX.
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 

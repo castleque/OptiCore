@@ -3,7 +3,7 @@
 #   dist/OptiCore-<version>-linux-x64.tar.gz   unpack and run OptiCore/bin/OptiCore
 #   dist/OptiCore-<version>-linux-x64.deb      for Ubuntu, Debian, Mint: installs into /opt, adds a menu entry
 #
-# Needs a JDK 21 with jpackage, Maven and dpkg-deb. Build on an old system (Ubuntu 22.04):
+# Needs a JDK 25 with jpackage, Maven and dpkg-deb. Build on an old system (Ubuntu 22.04):
 # a program made on a new one does not start on older ones.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,7 +26,7 @@ jpackage --type app-image "${common[@]}" \
   --input target/app --main-jar winx.jar --main-class com.winx.Launcher \
   --add-modules "$modules" \
   --jlink-options '--strip-debug --no-header-files --no-man-pages --compress=zip-6' \
-  --java-options '-Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' \
+  --java-options '--enable-native-access=ALL-UNNAMED -Xms32m -XX:MaxRAMPercentage=60 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:+UseSerialGC -XX:ReservedCodeCacheSize=48m -Xss512k -Dfile.encoding=UTF-8' \
   --dest dist/linux
 
 tar -C dist/linux -czf "dist/OptiCore-$version-linux-x64.tar.gz" --owner=0 --group=0 OptiCore

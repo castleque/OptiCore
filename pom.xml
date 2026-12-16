@@ -4,17 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.winx</groupId>
+    <groupId>kg.ecla</groupId>
     <artifactId>winx</artifactId>
     <version>13.4</version>
     <name>OptiCore</name>
     <description>Maintenance toolkit for Windows and Linux</description>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <javafx.version>21.0.5</javafx.version>
+        <javafx.version>25.0.5.1</javafx.version>
         <oshi.version>6.6.5</oshi.version>
         <gson.version>2.11.0</gson.version>
         <pdfbox.version>3.0.5</pdfbox.version>

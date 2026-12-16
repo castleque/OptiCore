@@ -77,7 +77,7 @@ jobs:
         if: steps.version.outputs.exists == 'False'
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
 
       - name: Tests
