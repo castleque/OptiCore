@@ -40,6 +40,9 @@ public final class VaultSession {
             } catch (Exception e) {
                 AppLog.error("«Сейф»", e);
                 Platform.runLater(() -> failed.accept(e));
+            } catch (Throwable t) { // a missing library or module: still an answer, not an endless wait
+                AppLog.error("«Сейф»", t);
+                Platform.runLater(() -> failed.accept(new IllegalStateException(t.toString(), t)));
             }
         });
     }

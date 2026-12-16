@@ -181,4 +181,15 @@ class VaultTest {
         assertEquals(Kind.NOTE, VaultCheck.guess("купить хлеб"));
         assertEquals(Kind.NOTE, VaultCheck.guess("123"));
     }
+
+    /** FXMLLoader needs javax.script: without java.scripting the packaged program waited on «Открываю сейф…» for ever. */
+    @Test
+    void packagedProgramHasTheModulesOfTheVault() throws Exception {
+        for (String script : List.of("packaging/build-exe.ps1", "packaging/build-linux.sh")) {
+            String text = java.nio.file.Files.readString(Path.of(script));
+            for (String module : List.of("java.scripting", "java.sql")) {
+                assertTrue(text.matches("(?s).*modules\\W[^\\n]*\\b" + java.util.regex.Pattern.quote(module) + "\\b.*"), script + " has no " + module);
+            }
+        }
+    }
 }

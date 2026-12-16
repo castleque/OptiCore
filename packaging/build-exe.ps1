@@ -44,8 +44,8 @@ $dist = Join-Path $root 'dist'
 if (Test-Path (Join-Path $dist 'OptiCore')) { Remove-Item -Recurse -Force (Join-Path $dist 'OptiCore') }
 
 # Modules found with jdeps, plus java.net.http and jdk.crypto.ec for the internet test (stage 4),
-# jdk.httpserver for web pages in the quick look.
-$modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.net.http,java.sql,jdk.crypto.ec,jdk.httpserver,jdk.jfr,jdk.unsupported'
+# jdk.httpserver for web pages in the quick look, java.scripting for FXML (the screens of «Сейф»).
+$modules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.net.http,java.scripting,java.sql,jdk.crypto.ec,jdk.httpserver,jdk.jfr,jdk.unsupported'
 
 Write-Host '> jpackage' -ForegroundColor Gray
 & $jpackage `

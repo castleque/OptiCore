@@ -18,7 +18,7 @@ mvn -q -B -DskipTests package
 mkdir -p dist/linux
 
 # the same modules and memory settings as in build-exe.ps1
-modules=java.base,java.compiler,java.desktop,java.logging,java.management,java.net.http,java.sql,jdk.crypto.ec,jdk.httpserver,jdk.jfr,jdk.unsupported
+modules=java.base,java.compiler,java.desktop,java.logging,java.management,java.net.http,java.scripting,java.sql,jdk.crypto.ec,jdk.httpserver,jdk.jfr,jdk.unsupported
 common=(--name OptiCore --app-version "$version" --vendor OptiCore --description "Keeps the computer clean and in order" --icon packaging/winx-256.png)
 
 echo "> jpackage: program"

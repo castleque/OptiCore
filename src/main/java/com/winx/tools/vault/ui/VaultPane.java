@@ -96,9 +96,14 @@ public final class VaultPane extends VBox implements VaultHost {
         screen = null;
         getChildren().setAll(Dialogs.hint(tr("Открываю сейф…")));
         session.run(() -> session.vault().prepare() ? session.vault().username() : null, user -> {
-            if (session.vault().isOpen()) showRecords();
-            else if (user == null) showIntro();
-            else showLogin(user);
+            try {
+                if (session.vault().isOpen()) showRecords();
+                else if (user == null) showIntro();
+                else showLogin(user);
+            } catch (RuntimeException | LinkageError e) { // the screen itself did not load
+                com.winx.core.AppLog.error("«Сейф»", e);
+                getChildren().setAll(Dialogs.hint(tr("Сейф не открывается: {0}", e.toString())));
+            }
         }, e -> getChildren().setAll(Dialogs.hint(tr("Сейф не открывается: {0}", e.getMessage()))));
     }
 

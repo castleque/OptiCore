@@ -1,5 +1,6 @@
 # The English news: entries here replace those of the same version in news.txt.
 ## 13.5 | 16.12.2026 | Installer and Java 25
+- The Vault opens in the installed program: before, it stayed on "Opening the vault…" for ever
 - Windows: an installer, OptiCore-…-windows-x64-setup.exe. It installs the program without administrator rights, adds shortcuts to Start and the desktop, and is removed in Settings → Apps
 - OptiCore runs on Java 25 and JavaFX 25
 - A user guide in PDF, in English and Russian, is on the OptiCore page on GitHub
