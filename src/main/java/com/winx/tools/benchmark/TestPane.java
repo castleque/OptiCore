@@ -447,8 +447,8 @@ final class TestPane extends VBox {
         total.getStyleClass().add("big-number");
         Label change = new Label(prev == null ? "" : tr("{0} к прошлому такому же тесту ({1})", BenchmarkTool.diff(r.total(), prev.total()), BenchmarkTool.when(prev.time())));
         change.getStyleClass().add("secondary");
-        Label grade = new Label(com.winx.tools.benchmark.logic.Grade.of(r.total()).label().toUpperCase());
-        grade.getStyleClass().add("summary-total");
+        Label grade = new Label("[ " + com.winx.tools.benchmark.logic.Grade.of(r.total()).label().toUpperCase() + " ]");
+        grade.getStyleClass().add("rating-badge");
         HBox head = new HBox(14, caption, total, grade, change);
         head.setAlignment(Pos.BASELINE_LEFT);
         Label verdict = new Label(com.winx.tools.benchmark.logic.Grade.verdict(r));
@@ -478,8 +478,8 @@ final class TestPane extends VBox {
             details.getStyleClass().add("secondary");
             details.setWrapText(true);
             details.setMinWidth(0);
-            Label g = new Label(com.winx.tools.benchmark.logic.Grade.of(score).label().toUpperCase());
-            g.getStyleClass().add("secondary");
+            Label g = new Label("[ " + com.winx.tools.benchmark.logic.Grade.of(score).label().toUpperCase() + " ]");
+            g.getStyleClass().add("rating-badge");
             g.setMinWidth(Region.USE_PREF_SIZE);
             Double before = prev == null ? null : prev.block(b);
             Label d = new Label(before == null ? "" : BenchmarkTool.diff(score, before));
@@ -535,7 +535,30 @@ final class TestPane extends VBox {
         machine.visibleProperty().bind(machine.managedProperty());
         Region div = new Region();
         div.getStyleClass().add("divider");
-        resultBox.getChildren().add(new Panel(tr("Результат"), head, verdict, blocks, div, tests, skipped, machine, meta, exportRow(r)));
+        GridPane uses = new GridPane();
+        uses.setHgap(18);
+        uses.setVgap(6);
+        int u = 0;
+        for (com.winx.tools.benchmark.logic.Uses.Row x : com.winx.tools.benchmark.logic.Uses.of(r)) {
+            Label t = new Label(x.title());
+            t.setMinWidth(Region.USE_PREF_SIZE);
+            Label m = new Label(x.rating().mark());
+            m.getStyleClass().add("rating-badge");
+            m.setMinWidth(Region.USE_PREF_SIZE);
+            Label why = new Label(x.text());
+            why.getStyleClass().add("secondary");
+            why.setWrapText(true);
+            why.setMinWidth(0);
+            GridPane.setHgrow(why, Priority.ALWAYS);
+            uses.addRow(u++, t, m, why);
+        }
+        Region div2 = new Region();
+        div2.getStyleClass().add("divider");
+        uses.setVisible(u > 0);
+        uses.setManaged(u > 0);
+        div2.setVisible(u > 0);
+        div2.setManaged(u > 0);
+        resultBox.getChildren().add(new Panel(tr("Результат"), head, verdict, blocks, div2, uses, div, tests, skipped, machine, meta, exportRow(r)));
     }
 
     // ================================================================== export

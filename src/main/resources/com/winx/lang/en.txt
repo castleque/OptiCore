@@ -4351,3 +4351,45 @@
   Restarting Explorer…
 = [ OK ] Проводник перезапущен.
   [ OK ] Explorer restarted.
+= [ СЛАБО   ]
+  [ WEAK    ]
+= ПОВСЕДНЕВНЫЕ ЗАДАЧИ
+  EVERYDAY TASKS
+= браузер, документы и видео без задержек
+  browser, documents and video without delays
+= браузер и документы — нормально
+  browser and documents are fine
+= даже браузер может подтормаживать
+  even the browser may lag
+= ИГРЫ
+  GAMES
+= процессор и память не сдерживают видеокарту
+  the processor and memory do not hold the graphics card back
+= большинство игр пойдут, в тяжёлых упрётся процессор или память
+  most games run; heavy ones hit the limit of the processor or memory
+= в новых играх будут тормозить процессор или память
+  in new games the processor or memory will slow things down
+= МОНТАЖ ВИДЕО И 3D
+  VIDEO EDITING AND 3D
+= все ядра быстрые, рендер идёт быстро
+  all cores are fast, rendering is quick
+= справится, но рендер займёт время
+  it copes, but rendering takes a while
+= рендер будет идти очень долго
+  rendering will take very long
+= МНОГО ПРОГРАММ СРАЗУ
+  MANY PROGRAMS AT ONCE
+= память быстрая, переключение без задержек
+  memory is fast, switching without delays
+= десятки вкладок и пара программ — без проблем
+  dozens of tabs and a couple of programs are no problem
+= медленная память: поможет второй модуль или XMP/EXPO
+  slow memory: a second module or XMP/EXPO helps
+= ЗАПУСК ПРОГРАММ И ФАЙЛЫ
+  STARTING PROGRAMS AND FILES
+= программы и файлы открываются почти сразу
+  programs and files open almost at once
+= открывается быстро, большие файлы — с паузой
+  opens quickly, big files with a pause
+= программы открываются долго: поможет SSD
+  programs open slowly: an SSD helps

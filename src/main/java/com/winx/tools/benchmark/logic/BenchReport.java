@@ -53,6 +53,7 @@ public final class BenchReport {
 
         s.append('\n').append(tr("ОБЩИЙ БАЛЛ: ")).append(Math.round(r.total())).append(" — ").append(Grade.of(r.total()).label()).append('\n')
                 .append(Grade.verdict(r)).append('\n');
+        for (Uses.Row x : Uses.of(r)) s.append(x.title()).append(' ').append(x.rating().mark()).append(' ').append(x.text()).append('\n');
         r.blocks().forEach((k, v) -> s.append(k.equals("DISK") ? tr("ДИСК") : k).append(": ").append(Math.round(v)).append(" — ").append(Grade.of(v).label()).append('\n'));
         s.append('\n');
         for (BenchResult.TestResult t : r.tests()) {

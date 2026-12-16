@@ -827,6 +827,15 @@
     -fx-font-family: "__WINX_FONT__";
 }
 
+/* a flat white mark with dark text: the benchmark grades */
+.rating-badge {
+    -fx-text-fill: -winx-bg-root;
+    -fx-padding: 0 2 0 2;
+    -fx-background-color: -winx-text-primary;
+    -fx-font-weight: bold;
+    -fx-font-family: "__WINX_FONT__";
+}
+
 .info-mark {
     -fx-text-fill: -winx-text-muted;
     -fx-font-family: "__WINX_FONT__";

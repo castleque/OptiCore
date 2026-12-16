@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.4 | 16.12.2026 | White marks in the benchmark
+- «Benchmark»: grades are white marks, as in the internet test. A new block on what the computer is good for: everyday tasks, games, video editing and 3D, many programs at once, starting programs. Each has a mark and a few words on why
+- These lines are in the copied report too
+
 ## 13.3 | 16.12.2026 | Explorer restarts by itself
 - Windows: after changes that need Explorer to restart (for example «Old context menu»), OptiCore offers to restart it right away. Before there was only a button, and without it the switch seemed not to work
 - Windows: Explorer restarts more reliably and no longer opens an extra folder window
