@@ -6,7 +6,7 @@
 
     <groupId>kg.ecla</groupId>
     <artifactId>winx</artifactId>
-    <version>13.4</version>
+    <version>13.5</version>
     <name>OptiCore</name>
     <description>Maintenance toolkit for Windows and Linux</description>
 

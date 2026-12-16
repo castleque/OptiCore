@@ -1,7 +1,8 @@
 # Builds OptiCore and publishes it on the Releases page whenever news.txt gets a new version.
 # It comes out as a test version (pre-release): only those who turned on test versions are offered it.
 # When it has been tried out, everybody gets it: gh release edit v<version> --prerelease=false --latest
-# What people download: OptiCore-<version>-windows-x64.zip — unpack, run OptiCore.exe, no Java needed;
+# What people download: OptiCore-<version>-windows-x64-setup.exe — the installer, no Java needed;
+# OptiCore-<version>-windows-x64.zip — unpack, run OptiCore.exe (the self-update uses it);
 # OptiCore-<version>-linux-x64.deb and .tar.gz for Linux; OptiCore-android.apk for the phone.
 name: Release
 
@@ -84,10 +85,15 @@ jobs:
         if: steps.version.outputs.exists == 'False'
         run: mvn -q -B test
 
-      - name: Build OptiCore.exe and zip
+      - name: WiX Toolset 3
         if: steps.version.outputs.exists == 'False'
         shell: pwsh
-        run: ./packaging/build-exe.ps1 -Zip
+        run: ./packaging/wix.ps1
+
+      - name: Build OptiCore.exe, zip and installer
+        if: steps.version.outputs.exists == 'False'
+        shell: pwsh
+        run: ./packaging/build-exe.ps1 -Zip -Installer
 
       - uses: actions/download-artifact@v4
         if: steps.version.outputs.exists == 'False'
@@ -107,6 +113,6 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           Move-Item dist/app-release.apk dist/OptiCore-android.apk
-          gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" "dist/OptiCore-$v-linux-x64.deb" "dist/OptiCore-$v-linux-x64.tar.gz" dist/OptiCore-android.apk `
+          gh release create "v$v" "dist/OptiCore-$v-windows-x64.zip" "dist/OptiCore-$v-windows-x64-setup.exe" "dist/OptiCore-$v-linux-x64.deb" "dist/OptiCore-$v-linux-x64.tar.gz" dist/OptiCore-android.apk `
             --title "OptiCore ${v}: ${{ steps.version.outputs.title }}" `
             --notes-file notes.md --prerelease --target $env:GITHUB_SHA
