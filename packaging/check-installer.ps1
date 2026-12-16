@@ -11,6 +11,8 @@ $ErrorActionPreference = 'Stop'
 trap {
     $log = Join-Path $env:TEMP 'OptiCore-setup-error.txt'
     if (Test-Path $log) { Write-Host '--- OptiCore-setup-error.txt'; Get-Content $log -Encoding UTF8 | Write-Host }
+    $app = Join-Path $env:APPDATA 'OptiCore\opticore0.log'
+    if (Test-Path $app) { Write-Host '--- opticore0.log'; Get-Content $app -Encoding UTF8 -Tail 40 | Write-Host }
     break
 }
 $root = Split-Path -Parent $PSScriptRoot
@@ -45,8 +47,16 @@ if ($p.ExitCode -ne 0) { throw "13.5 installer exit code $($p.ExitCode)" }
 if (-not (Get-OldProduct)) { throw '13.5 is not installed' }
 Write-Host '[ OK ] 13.5 installed'
 
-# 2. the new one
-$dir = Join-Path $env:LOCALAPPDATA 'Мои программы\OptiCore'
+# 2. the new one. A folder in letters outside the code page of Windows is refused: Java could not start from it.
+$ansi = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.ANSICodePage)
+$foreign = Join-Path $env:LOCALAPPDATA 'Өңүр программы\OptiCore'
+if ($ansi.GetString($ansi.GetBytes($foreign)) -ne $foreign) {
+    $p = Start-Process $setup.FullName -ArgumentList '--quiet', "`"--dir=$foreign`"" -Wait -PassThru
+    if ($p.ExitCode -ne 4) { throw "a folder Java cannot start from: exit code $($p.ExitCode), 4 expected" }
+    if (Test-Path $foreign) { throw 'the refused folder was made' }
+    Write-Host "[ OK ] refused: $foreign (code page $($ansi.CodePage))"
+}
+$dir = Join-Path $env:LOCALAPPDATA 'My Apps\OptiCore'
 Write-Host "> install $($setup.Name) into $dir"
 $p = Start-Process $setup.FullName -ArgumentList '--quiet', "`"--dir=$dir`"", '--lang=ru', '--theme=white' -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "setup exit code $($p.ExitCode)" }

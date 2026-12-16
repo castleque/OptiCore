@@ -62,7 +62,7 @@ public final class Setup {
     public static final class Problem extends IOException {
         public final Kind kind;
 
-        public enum Kind { EMPTY, RELATIVE, NOT_EMPTY, NO_ACCESS, RUNNING, COPY }
+        public enum Kind { EMPTY, RELATIVE, LETTERS, NOT_EMPTY, NO_ACCESS, RUNNING, COPY }
 
         Problem(Kind kind, String detail) {
             super(kind + (detail == null ? "" : ": " + detail));
@@ -119,7 +119,22 @@ public final class Setup {
     /** Where it goes when the user changes nothing: the folder of the user, no administrator needed. */
     public static Path defaultFolder() {
         String local = System.getenv("LOCALAPPDATA");
-        return Path.of(local == null ? System.getProperty("user.home") : local, "Programs", "OptiCore");
+        Path p = Path.of(local == null ? System.getProperty("user.home") : local, "Programs", "OptiCore");
+        // a user name in letters Java cannot start from: a folder on the disk itself
+        return javaCanStartFrom(p) ? p : Path.of(p.getRoot() == null ? "C:\\" : p.getRoot().toString(), "OptiCore");
+    }
+
+    /**
+     * Java finds its own files through the old code page of Windows. From a folder with other letters (Kyrgyz ң, ө, ү
+     * on a Russian Windows, Cyrillic on an English one) the installed program would not start at all.
+     */
+    static boolean javaCanStartFrom(Path folder) {
+        String cp = System.getProperty("sun.jnu.encoding");
+        try {
+            return cp == null || java.nio.charset.Charset.forName(cp).newEncoder().canEncode(folder.toString());
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     /** Where it was installed before, so a new version goes to the same place. */
@@ -142,6 +157,7 @@ public final class Setup {
     public static void checkFolder(Path folder) throws Problem {
         if (folder == null || folder.toString().isBlank()) throw new Problem(Problem.Kind.EMPTY, null);
         if (!folder.isAbsolute() || folder.getRoot() == null) throw new Problem(Problem.Kind.RELATIVE, folder.toString());
+        if (!javaCanStartFrom(folder)) throw new Problem(Problem.Kind.LETTERS, folder.toString());
         if (Files.isDirectory(folder) && !isProgram(folder) && !isEmpty(folder)) throw new Problem(Problem.Kind.NOT_EMPTY, folder.toString());
         Path probe = null;
         try {

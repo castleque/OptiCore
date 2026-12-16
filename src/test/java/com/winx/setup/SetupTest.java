@@ -54,6 +54,21 @@ class SetupTest {
     }
 
     @Test
+    void aFolderJavaCannotStartFromIsRefused() {
+        String cp = System.getProperty("sun.jnu.encoding");
+        try {
+            System.setProperty("sun.jnu.encoding", "windows-1252");
+            assertEquals(Setup.Problem.Kind.LETTERS, refused(dir.resolve("Мои программы")));
+            assertNull(refused(dir.resolve("My Apps")));
+            System.setProperty("sun.jnu.encoding", "windows-1251");
+            assertNull(refused(dir.resolve("Мои программы")), "Cyrillic is fine on a Russian Windows");
+            assertEquals(Setup.Problem.Kind.LETTERS, refused(dir.resolve("Өңүр")), "Kyrgyz letters are not");
+        } finally {
+            System.setProperty("sun.jnu.encoding", cp);
+        }
+    }
+
+    @Test
     void anEarlierInstallationIsReplacedAndOtherFilesInItStay() throws IOException {
         Path from = program("new", "13.6");
         Path to = program("installed", "13.5");

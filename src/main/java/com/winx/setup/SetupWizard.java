@@ -234,6 +234,9 @@ public final class SetupWizard extends Application {
         return switch (p.kind) {
             case EMPTY -> t("Укажите папку.", "Choose a folder.", "Папканы көрсөтүңүз.");
             case RELATIVE -> t("Нужен полный путь, например C:\\Programs\\OptiCore.", "A full path is needed, like C:\\Programs\\OptiCore.", "Толук жол керек, мисалы C:\\Programs\\OptiCore.");
+            case LETTERS -> t("В пути есть буквы, с которыми программа на этой Windows не запустится. Выберите папку с латинскими буквами, например C:\\OptiCore.",
+                    "The path has letters the program cannot start from on this Windows. Choose a folder in Latin letters, like C:\\OptiCore.",
+                    "Жолдо бул Windowsто программа ачыла албаган тамгалар бар. Латын тамгалуу папканы тандаңыз, мисалы C:\\OptiCore.");
             case NOT_EMPTY -> t("В папке уже есть другие файлы. Выберите пустую папку: при удалении программы папка удаляется.",
                     "The folder already has other files. Choose an empty one: removing the program deletes its folder.",
                     "Папкада башка файлдар бар. Бош папканы тандаңыз: программаны өчүргөндө папка да өчөт.");
