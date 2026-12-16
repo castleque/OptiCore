@@ -72,6 +72,21 @@ public final class SetupWizard extends Application {
     private String problem;
     private Timeline demoTimer;
     private Stage stage;
+    private double zoom = 1;
+
+    /** The layout size; the window is this times {@link #zoom}. */
+    private static final double WIDTH = 780, HEIGHT = 500;
+    /** Text of 100 % looked small in the wizard: at least this, more if the program is set larger. */
+    private static final double ZOOM = 1.25;
+
+    /** As large as asked, but the window still fits the screen. */
+    static double zoomFor(double chosen) {
+        javafx.geometry.Rectangle2D screen = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double fits = Math.min(screen.getWidth() * 0.95 / WIDTH, screen.getHeight() * 0.9 / HEIGHT);
+        double z = Math.max(ZOOM, chosen);
+        while (z > 1 && z > fits) z -= com.winx.ui.UiScale.STEP;
+        return Math.max(1, z);
+    }
 
     public static void main(String[] args) {
         launch(args);
@@ -141,6 +156,7 @@ public final class SetupWizard extends Application {
         folder = (removing && home.isPresent() ? home.get() : Setup.installedFolder().orElse(Setup.defaultFolder())).toString();
         Theme.configure(earlier.map(s -> s.ui.pixelFont).orElse(true));
         Theme.setLight(light);
+        zoom = zoomFor(earlier.map(s -> s.ui.scale).orElse(1.0));
 
         VBox side = new VBox(18);
         side.getStyleClass().add("sidebar");
@@ -172,7 +188,8 @@ public final class SetupWizard extends Application {
         root.setLeft(side);
         root.setCenter(right);
 
-        Scene scene = new Scene(root, 780, 500);
+        com.winx.ui.UiScale.set(zoom);
+        Scene scene = new Scene(com.winx.ui.UiScale.wrap(root, WIDTH, HEIGHT), WIDTH * zoom, HEIGHT * zoom);
         Theme.apply(scene);
         stage.setScene(scene);
         stage.getIcons().addAll(Logo.icon(16), Logo.icon(32), Logo.icon(48));

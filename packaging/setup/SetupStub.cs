@@ -1,4 +1,4 @@
-// setup.exe of OptiCore. It carries the program (the same zip as on GitHub) inside itself, unpacks it into a
+﻿// setup.exe of OptiCore. It carries the program (the same zip as on GitHub) inside itself, unpacks it into a
 // temporary folder and starts the wizard of that copy: "OptiCore.exe --setup". The wizard (Java, in the style
 // of OptiCore) copies the program to the folder the user chooses. When the wizard closes, the temporary folder
 // goes. Built by packaging\build-exe.ps1 -Installer with the C# compiler that comes with Windows.
@@ -119,26 +119,34 @@ static class SetupStub
         return l == "ru" ? ru : l == "ky" ? ky : en;
     }
 
-    /** A small dark window while the program is unpacked: a few seconds. */
-    static Form Splash()
+    /** The logo with the name, on a small dark window, while the program is unpacked: a few seconds. */
+    internal static Form Splash()
     {
-        Color bg = Color.FromArgb(17, 17, 17), fg = Color.FromArgb(232, 232, 232), dim = Color.FromArgb(140, 140, 140);
+        Color bg = Color.FromArgb(17, 17, 17);
+        Image logo = null;
+        using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("logo.png"))
+        {
+            if (s != null) logo = Image.FromStream(s);
+        }
+        // the picture is 1275 x 264: 40 % keeps the pixels square and fits any screen
+        int w = logo == null ? 0 : logo.Width * 2 / 5, h = logo == null ? 0 : logo.Height * 2 / 5;
         var f = new Form
         {
             FormBorderStyle = FormBorderStyle.None,
             StartPosition = FormStartPosition.CenterScreen,
-            Size = new Size(380, 120),
+            Size = new Size(Math.Max(w + 96, 360), Math.Max(h + 80, 140)),
             BackColor = bg,
             ShowInTaskbar = true,
             Text = "OptiCore",
-            TopMost = false,
         };
         try { f.Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch (Exception) { }
-        f.Paint += (o, e) => e.Graphics.DrawRectangle(new Pen(Color.FromArgb(58, 58, 58)), 0, 0, f.Width - 1, f.Height - 1);
-        var name = new Label { Text = "OPTICORE", ForeColor = fg, Font = new Font("Consolas", 16f, FontStyle.Bold), AutoSize = true, Location = new Point(24, 26) };
-        var what = new Label { Text = Text("> ГОТОВЛЮ УСТАНОВКУ…", "> PREPARING SETUP…", "> ОРНОТУУНУ ДАЯРДАП ЖАТАМ…"), ForeColor = dim, Font = new Font("Consolas", 10f), AutoSize = true, Location = new Point(26, 70) };
-        f.Controls.Add(name);
-        f.Controls.Add(what);
+        f.Paint += (o, e) =>
+        {
+            e.Graphics.DrawRectangle(new Pen(Color.FromArgb(58, 58, 58)), 0, 0, f.Width - 1, f.Height - 1);
+            if (logo == null) return;
+            e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            e.Graphics.DrawImage(logo, (f.Width - w) / 2, (f.Height - h) / 2, w, h);
+        };
         return f;
     }
 }

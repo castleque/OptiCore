@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.7 | 17.12.2026 | Larger setup
+- Windows: the setup and removal wizard has larger text, buttons and logo. If OptiCore is set even larger, the wizard takes its zoom
+- Windows: while setup gets ready, it shows the OptiCore logo with the name instead of a line of text
+
 ## 13.6 | 17.12.2026 | Setup wizard
 - Windows: a new installer in the style of OptiCore: welcome, a choice of language, theme and folder, a progress bar. The program opens with the chosen language and theme
 - Windows: setup does not let you choose a folder with other files and waits until you close an open OptiCore

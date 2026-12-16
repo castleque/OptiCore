@@ -95,6 +95,7 @@ if ($Installer) {
         "/out:$setup" `
         "/win32icon:$(Join-Path $PSScriptRoot 'winx.ico')" `
         "/resource:$(Join-Path $tmp 'payload.zip'),payload.zip" `
+        "/resource:$(Join-Path $root 'docs\logo-dark.png'),logo.png" `
         /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll `
         /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
         (Join-Path $PSScriptRoot 'setup\SetupStub.cs')
