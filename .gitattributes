@@ -1,0 +1,3 @@
+# the wrapper script for Linux and macOS must keep Unix line ends
+mvnw text eol=lf
+*.sh text eol=lf
