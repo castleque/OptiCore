@@ -72,6 +72,36 @@ public final class Setup {
 
     private Setup() {}
 
+    private interface CommandLine extends com.sun.jna.Library {
+        CommandLine KERNEL = com.sun.jna.Native.load("kernel32", CommandLine.class);
+
+        com.sun.jna.WString GetCommandLineW();
+    }
+
+    /**
+     * The arguments as Windows has them. Java gets them in the old code page of the system, where Cyrillic
+     * (and the letters ң, ө, ү of Kyrgyz) can turn into "?": a folder in --dir= would be lost.
+     */
+    public static List<String> arguments(List<String> java) {
+        if (com.winx.core.Os.LINUX) return java;
+        try {
+            com.sun.jna.ptr.IntByReference n = new com.sun.jna.ptr.IntByReference();
+            com.sun.jna.Pointer argv = com.sun.jna.platform.win32.Shell32.INSTANCE.CommandLineToArgvW(CommandLine.KERNEL.GetCommandLineW(), n);
+            if (argv == null) return java;
+            try {
+                List<String> all = new ArrayList<>();
+                for (com.sun.jna.Pointer a : argv.getPointerArray(0, n.getValue())) all.add(a.getWideString(0));
+                // the first is the program itself; the launcher may add nothing else, so the last ones are ours
+                int skip = all.size() - java.size();
+                return skip >= 1 ? List.copyOf(all.subList(skip, all.size())) : java;
+            } finally {
+                com.sun.jna.platform.win32.Kernel32.INSTANCE.LocalFree(argv);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            return java;
+        }
+    }
+
     // ---- where the program is ----
 
     /** The folder of the running program, or empty when it was started from the source code (the demo). */

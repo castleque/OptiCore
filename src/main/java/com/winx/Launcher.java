@@ -18,7 +18,7 @@ public final class Launcher {
         }
         // setup.exe and "Installed apps": the wizard, not the program
         if (all.contains(com.winx.setup.Setup.SETUP_FLAG) || all.contains(com.winx.setup.Setup.UNINSTALL_FLAG)) {
-            if (all.contains(com.winx.setup.Setup.QUIET_FLAG)) System.exit(com.winx.setup.SetupWizard.quiet(all));
+            if (all.contains(com.winx.setup.Setup.QUIET_FLAG)) System.exit(com.winx.setup.SetupWizard.quiet(com.winx.setup.Setup.arguments(all)));
             javafx.application.Application.launch(com.winx.setup.SetupWizard.class, args);
             System.exit(0);
         }
