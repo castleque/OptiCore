@@ -19,6 +19,10 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Maven wrapper works
+        shell: pwsh
+        run: ./mvnw.cmd -q -B -v
+
       - name: WiX Toolset 3
         shell: pwsh
         run: ./packaging/wix.ps1
