@@ -1,4 +1,9 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.0 | 16.12.2026 | A clear benchmark result
+- «Benchmark»: every score now has a grade: weak, below average, average, good or excellent
+- Under the total there is a short verdict: how fast the computer is and, if one part lags behind, which one and what helps
+- The note about the scale and the reference PC is gone. The copied report has the grades and the verdict too
+
 ## 12.9 | 16.12.2026 | All apps, Edge, BitLocker
 - Windows: «Debloat» shows every installed app with its size and a «Remove» button, not only the known list. Parts of Windows, the Store itself and what games need are not listed
 - Windows: Microsoft Edge can be removed; before that OptiCore offers to download another browser, Helium

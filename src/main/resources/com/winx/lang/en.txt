@@ -4037,3 +4037,33 @@
   not available on this computer
 = приостановлен, диск зашифрован
   suspended, the drive is encrypted
+= {0} баллов · {1}
+  {0} points · {1}
+= Если можно, поставьте вторую планку памяти для двухканального режима и включите XMP или EXPO в BIOS.
+  If you can, add a second memory module for dual-channel mode and turn on XMP or EXPO in the BIOS.
+= Ниже среднего: браузер и документы — нормально, тяжёлые программы будут тормозить.
+  Below average: the browser and documents are fine, heavy programs will be slow.
+= Отличный результат: компьютер быстрый, тяжёлые программы ему по силам.
+  Excellent result: the computer is fast and can handle heavy programs.
+= Проверьте схему питания и охлаждение: перегретый процессор сбрасывает частоту.
+  Check the power plan and cooling: an overheated processor lowers its clock speed.
+= Система на SSD, лучше NVMe, загружается и открывает программы в разы быстрее.
+  A system on an SSD, preferably NVMe, starts and opens programs many times faster.
+= Слабое место — {0} ({1}). {2}
+  Weak spot: {0} ({1}). {2}
+= Слабый результат: компьютер будет медленным даже в повседневных задачах.
+  Weak result: the computer will be slow even in everyday tasks.
+= Средний результат: повседневные задачи идут без задержек, тяжёлые — медленнее.
+  Average result: everyday tasks run smoothly, heavy ones more slowly.
+= Хороший результат: компьютер заметно быстрее среднего.
+  Good result: the computer is noticeably faster than average.
+= ниже среднего
+  below average
+= отлично
+  excellent
+= слабо
+  weak
+= средне
+  average
+= хорошо
+  good

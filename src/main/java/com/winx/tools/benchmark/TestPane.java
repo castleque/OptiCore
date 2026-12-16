@@ -447,8 +447,15 @@ final class TestPane extends VBox {
         total.getStyleClass().add("big-number");
         Label change = new Label(prev == null ? "" : tr("{0} к прошлому такому же тесту ({1})", BenchmarkTool.diff(r.total(), prev.total()), BenchmarkTool.when(prev.time())));
         change.getStyleClass().add("secondary");
-        HBox head = new HBox(14, caption, total, change);
+        Label grade = new Label(com.winx.tools.benchmark.logic.Grade.of(r.total()).label().toUpperCase());
+        grade.getStyleClass().add("summary-total");
+        HBox head = new HBox(14, caption, total, grade, change);
         head.setAlignment(Pos.BASELINE_LEFT);
+        Label verdict = new Label(com.winx.tools.benchmark.logic.Grade.verdict(r));
+        verdict.getStyleClass().add("secondary");
+        verdict.setWrapText(true);
+        verdict.setMinHeight(Region.USE_PREF_SIZE);
+        verdict.setPadding(new javafx.geometry.Insets(0, 0, 6, 0));
 
         GridPane blocks = new GridPane();
         blocks.setHgap(14);
@@ -471,19 +478,22 @@ final class TestPane extends VBox {
             details.getStyleClass().add("secondary");
             details.setWrapText(true);
             details.setMinWidth(0);
+            Label g = new Label(com.winx.tools.benchmark.logic.Grade.of(score).label().toUpperCase());
+            g.getStyleClass().add("secondary");
+            g.setMinWidth(Region.USE_PREF_SIZE);
             Double before = prev == null ? null : prev.block(b);
             Label d = new Label(before == null ? "" : BenchmarkTool.diff(score, before));
             d.getStyleClass().add("muted");
-            blocks.addRow(row++, name, bar, pts, d, details);
+            blocks.addRow(row++, name, bar, pts, g, d, details);
         }
-        ColumnConstraints[] cc = new ColumnConstraints[5];
-        for (int i = 0; i < 5; i++) {
+        ColumnConstraints[] cc = new ColumnConstraints[6];
+        for (int i = 0; i < 6; i++) {
             cc[i] = new ColumnConstraints();
             cc[i].setMinWidth(Region.USE_PREF_SIZE);
         }
         cc[1].setMinWidth(160);
-        cc[4].setHgrow(Priority.ALWAYS);
-        cc[4].setMinWidth(0);
+        cc[5].setHgrow(Priority.ALWAYS);
+        cc[5].setMinWidth(0);
         blocks.getColumnConstraints().addAll(cc);
 
         GridPane tests = new GridPane();
@@ -495,7 +505,7 @@ final class TestPane extends VBox {
             n.getStyleClass().add("secondary");
             Label v = new Label(BenchmarkRunner.fmt(t.value()) + " " + t.test().unit());
             v.getStyleClass().add("summary-total");
-            Label s = new Label(tr("{0} баллов", BenchmarkTool.points(t.score())));
+            Label s = new Label(tr("{0} баллов · {1}", BenchmarkTool.points(t.score()), com.winx.tools.benchmark.logic.Grade.of(t.score()).label()));
             s.getStyleClass().add("muted");
             Label note = new Label(t.note().isEmpty() ? "" : "(" + t.note() + ")");
             note.getStyleClass().addAll("muted", "small");
@@ -523,12 +533,9 @@ final class TestPane extends VBox {
         machine.setWrapText(true);
         machine.managedProperty().bind(machine.textProperty().isNotEmpty());
         machine.visibleProperty().bind(machine.managedProperty());
-        Label scale = new Label(tr("Шкала: 1000 баллов — эталонный ПК 2020 года (4 ядра, DDR4, SATA SSD). Это точка отсчёта для сравнения, а не ваш компьютер. Больше — быстрее."));
-        scale.getStyleClass().addAll("muted", "small");
-        scale.setWrapText(true);
         Region div = new Region();
         div.getStyleClass().add("divider");
-        resultBox.getChildren().add(new Panel(tr("Результат"), head, blocks, div, tests, skipped, machine, scale, meta, exportRow(r)));
+        resultBox.getChildren().add(new Panel(tr("Результат"), head, verdict, blocks, div, tests, skipped, machine, meta, exportRow(r)));
     }
 
     // ================================================================== export

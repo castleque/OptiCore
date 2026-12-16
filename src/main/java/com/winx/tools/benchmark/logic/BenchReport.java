@@ -51,13 +51,13 @@ public final class BenchReport {
         }
         if (power != null) s.append(tr("Питание: ")).append(power.label()).append('\n');
 
-        s.append('\n').append(tr("ОБЩИЙ БАЛЛ: ")).append(Math.round(r.total()))
-                .append(tr("  (шкала: 1000 — эталонный ПК 2020 года: 4 ядра, DDR4, SATA SSD)\n"));
-        r.blocks().forEach((k, v) -> s.append(k.equals("DISK") ? tr("ДИСК") : k).append(": ").append(Math.round(v)).append('\n'));
+        s.append('\n').append(tr("ОБЩИЙ БАЛЛ: ")).append(Math.round(r.total())).append(" — ").append(Grade.of(r.total()).label()).append('\n')
+                .append(Grade.verdict(r)).append('\n');
+        r.blocks().forEach((k, v) -> s.append(k.equals("DISK") ? tr("ДИСК") : k).append(": ").append(Math.round(v)).append(" — ").append(Grade.of(v).label()).append('\n'));
         s.append('\n');
         for (BenchResult.TestResult t : r.tests()) {
             s.append(t.test().title()).append(": ").append(BenchmarkRunner.fmt(t.value())).append(' ').append(t.test().unit())
-                    .append(" — ").append(Math.round(t.score())).append(tr(" баллов"))
+                    .append(" — ").append(Math.round(t.score())).append(tr(" баллов")).append(", ").append(Grade.of(t.score()).label())
                     .append(t.note().isEmpty() ? "" : " (" + t.note() + ")").append('\n');
         }
         if (r.tests().stream().anyMatch(t -> t.test().block() == BenchTest.Block.DISK)) {
