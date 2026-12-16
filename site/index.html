@@ -16,20 +16,22 @@
   </svg>
 
   <header class="top">
-    <a class="brand" href="#" aria-label="OptiCore">
+    <a class="brand" href="index.html" aria-label="OptiCore" aria-current="page">
       <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
       <span>OPTICORE</span>
     </a>
     <nav class="top-nav">
-      <a class="btn" href="#about" data-i18n="nav.about">[ О ПРОГРАММЕ ]</a>
-      <label class="lang">
-        <span class="sr" data-i18n="nav.lang">Язык</span>
-        <select id="lang">
-          <option value="ru">RU</option>
-          <option value="en">EN</option>
-          <option value="ky">KY</option>
-        </select>
-      </label>
+      <a class="btn" href="about.html" data-i18n="nav.about">[ О ПРОГРАММЕ ]</a>
+      <div class="menu lang">
+        <button class="btn btn-box" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list">
+          <span class="sr" data-i18n="nav.lang">Язык</span><span id="lang-now">RU</span><i class="arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="menu-list menu-right" id="lang-list" hidden>
+          <li><button data-lang="ru" lang="ru">RU<small>Русский</small></button></li>
+          <li><button data-lang="en" lang="en">EN<small>English</small></button></li>
+          <li><button data-lang="ky" lang="ky">KY<small>Кыргызча</small></button></li>
+        </ul>
+      </div>
     </nav>
   </header>
 
@@ -67,25 +69,17 @@
       </div>
     </section>
 
-    <section class="about" id="about">
-      <h2 data-i18n="about.title">О ПРОГРАММЕ</h2>
-      <p data-i18n="about.what"></p>
-      <p data-i18n="about.why"></p>
-      <p class="muted" data-i18n="about.platforms"></p>
-      <h3 data-i18n="about.tools">ЧТО УМЕЕТ</h3>
-      <ul class="tools" id="tools"></ul>
-    </section>
   </main>
 
   <footer class="bottom">
     <div class="bottom-row">
-      <a class="brand" href="#" aria-label="OptiCore">
+      <a class="brand" href="index.html" aria-label="OptiCore">
         <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
         <span>OPTICORE</span>
       </a>
       <nav class="bottom-nav">
         <a class="btn" href="#download" data-i18n="nav.download">[ СКАЧАТЬ ]</a>
-        <a class="btn" href="#about" data-i18n="nav.about">[ О ПРОГРАММЕ ]</a>
+        <a class="btn" href="about.html" data-i18n="nav.about">[ О ПРОГРАММЕ ]</a>
       </nav>
     </div>
     <div class="bottom-row">

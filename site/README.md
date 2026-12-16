@@ -2,11 +2,14 @@
 
 A static one-page site: plain HTML, CSS and JavaScript, no build step and no packages.
 
-- `index.html` - the page: header, main screen, About, footer
+- `index.html` - the main page: header, logo, install menu, place for a video, footer
+- `about.html` - About: what the program is for and what each tool does, with screenshots
+- `shots/` - screenshots of the tools (copies of `docs/screen-*.png`)
+- `vercel.json` - serves `about.html` as `/about`
 - `style.css` - monochrome terminal style of the program
 - `logo.js` - the live logo, ported from `com.winx.ui.LiveLogo` and `PixelWordmark`
 - `i18n.js` - texts in Russian, English and Kyrgyz (tool texts come from the program's language files)
-- `main.js` - language choice, the install menu, download links
+- `main.js` - the language menu, the install menu, download links, the screenshot viewer
 - `fonts/WinxTerminal.ttf` - the program's own pixel font (`packaging/FontGen.java`)
 
 Download links: the page asks the GitHub API for the latest release

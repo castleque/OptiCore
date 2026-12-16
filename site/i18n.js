@@ -1,5 +1,6 @@
 // Texts of the site in the three languages of the program.
 // Tool names and descriptions are the program's own (src/main/resources/com/winx/lang).
+// The third item of a tool is its screenshot in shots/ (empty: none yet).
 window.TEXTS = {
   ru: {
     "nav.about": "[ О ПРОГРАММЕ ]",
@@ -23,17 +24,21 @@ window.TEXTS = {
     "about.why": "Каждое действие объяснено простыми словами. Программа показывает, что собирается изменить, и ничего не делает без вашего согласия.",
     "about.platforms": "Windows 10 и 11 · Linux x64 · приложение для Android 10+ · код открыт на GitHub",
     "about.tools": "ЧТО УМЕЕТ",
+    "shot.soon": "СКРИНШОТ СКОРО",
+    "shot.alt": "Скриншот: {0}",
+    "shot.open": "Открыть крупно",
+    "viewer.close": "[ ЗАКРЫТЬ ]",
     "tools": [
-      ["ОЧИСТКА", "Удаляет кэши и временные файлы, в том числе те, что Windows не чистит."],
-      ["ОПТИМИЗАЦИЯ", "Настройки Windows: каждая объяснена, рядом её текущее состояние."],
-      ["ЗАПУСК", "Что открывается само после входа и почему компьютер долго включается."],
-      ["СЛУЖБЫ И ПИТАНИЕ", "Режим питания и службы, которые работают в фоне, даже если вам не нужны."],
-      ["БУФЕР ОБМЕНА", "Помнит всё, что вы копировали, и раскладывает по вкладкам. В «Сейфе» под паролем хранятся пароли, карты и важные заметки."],
-      ["ПРОСМОТР", "Выделите файл в Проводнике или на рабочем столе и нажмите клавишу — увидите, что внутри, не открывая программу."],
-      ["СОРТИРОВКА", "Раскладывает «Загрузки» по папкам."],
-      ["ПЕРЕДАЧА", "Файлы идут напрямую между компьютером и телефоном Android: без интернета, без аккаунта и без сжатия."],
-      ["ИНТЕРНЕТ", "Скорость, пинг и стабильность подключения — и подойдёт ли он для игр, звонков и 4K."],
-      ["БЕНЧМАРК", "Баллы процессора, памяти и диска — и нагрузка на то, что выберете."]
+      ["ОЧИСТКА", "Удаляет кэши и временные файлы, в том числе те, что Windows не чистит.", "cleanup"],
+      ["ОПТИМИЗАЦИЯ", "Настройки Windows: каждая объяснена, рядом её текущее состояние.", "privacy"],
+      ["ЗАПУСК", "Что открывается само после входа и почему компьютер долго включается.", ""],
+      ["СЛУЖБЫ И ПИТАНИЕ", "Режим питания и службы, которые работают в фоне, даже если вам не нужны.", ""],
+      ["БУФЕР ОБМЕНА", "Помнит всё, что вы копировали, и раскладывает по вкладкам. В «Сейфе» под паролем хранятся пароли, карты и важные заметки.", "clipboard"],
+      ["ПРОСМОТР", "Выделите файл в Проводнике или на рабочем столе и нажмите клавишу — увидите, что внутри, не открывая программу.", "quick-look"],
+      ["СОРТИРОВКА", "Раскладывает «Загрузки» по папкам.", "sorting"],
+      ["ПЕРЕДАЧА", "Файлы идут напрямую между компьютером и телефоном Android: без интернета, без аккаунта и без сжатия.", "transfer"],
+      ["ИНТЕРНЕТ", "Скорость, пинг и стабильность подключения — и подойдёт ли он для игр, звонков и 4K.", "internet"],
+      ["БЕНЧМАРК", "Баллы процессора, памяти и диска — и нагрузка на то, что выберете.", "benchmark"]
     ]
   },
   en: {
@@ -58,17 +63,21 @@ window.TEXTS = {
     "about.why": "Every action is explained in plain words. The program shows what it is going to change and does nothing without your consent.",
     "about.platforms": "Windows 10 and 11 · Linux x64 · Android 10+ app · source code on GitHub",
     "about.tools": "WHAT IT DOES",
+    "shot.soon": "SCREENSHOT COMING SOON",
+    "shot.alt": "Screenshot: {0}",
+    "shot.open": "Open large",
+    "viewer.close": "[ CLOSE ]",
     "tools": [
-      ["CLEANUP", "Deletes caches and temporary files, including those Windows does not clean."],
-      ["OPTIMIZATION", "Windows settings: every one explained, with its current state."],
-      ["STARTUP", "What opens by itself after you sign in, and why the computer starts slowly."],
-      ["SERVICES AND POWER", "The power mode, and services that work in the background even if you do not need them."],
-      ["CLIPBOARD", "Remembers everything you copied and sorts it into tabs. The Vault keeps passwords, cards and important notes behind a password."],
-      ["QUICK LOOK", "Select a file in Explorer or on the desktop and press the key: you see what is inside without opening a program."],
-      ["SORTING", "Sorts “Downloads” into folders."],
-      ["TRANSFER", "Files go directly between the computer and an Android phone: no internet, no account, no compression."],
-      ["INTERNET", "Speed, ping and stability of the connection, and whether it suits games, calls and 4K."],
-      ["BENCHMARK", "Scores for the processor, memory and disk, and a load on whatever you choose."]
+      ["CLEANUP", "Deletes caches and temporary files, including those Windows does not clean.", "cleanup"],
+      ["OPTIMIZATION", "Windows settings: every one explained, with its current state.", "privacy"],
+      ["STARTUP", "What opens by itself after you sign in, and why the computer starts slowly.", ""],
+      ["SERVICES AND POWER", "The power mode, and services that work in the background even if you do not need them.", ""],
+      ["CLIPBOARD", "Remembers everything you copied and sorts it into tabs. The Vault keeps passwords, cards and important notes behind a password.", "clipboard"],
+      ["QUICK LOOK", "Select a file in Explorer or on the desktop and press the key: you see what is inside without opening a program.", "quick-look"],
+      ["SORTING", "Sorts “Downloads” into folders.", "sorting"],
+      ["TRANSFER", "Files go directly between the computer and an Android phone: no internet, no account, no compression.", "transfer"],
+      ["INTERNET", "Speed, ping and stability of the connection, and whether it suits games, calls and 4K.", "internet"],
+      ["BENCHMARK", "Scores for the processor, memory and disk, and a load on whatever you choose.", "benchmark"]
     ]
   },
   ky: {
@@ -93,17 +102,21 @@ window.TEXTS = {
     "about.why": "Ар бир аракет жөнөкөй сөз менен түшүндүрүлөт. Программа эмнени өзгөртөрүн көрсөтөт жана сиздин макулдугуңузсуз эч нерсе кылбайт.",
     "about.platforms": "Windows 10 жана 11 · Linux x64 · Android 10+ тиркемеси · коду GitHubда ачык",
     "about.tools": "ЭМНЕ КЫЛАТ",
+    "shot.soon": "СКРИНШОТ ЖАКЫНДА",
+    "shot.alt": "Скриншот: {0}",
+    "shot.open": "Чоң ачуу",
+    "viewer.close": "[ ЖАБУУ ]",
     "tools": [
-      ["ТАЗАЛОО", "Кэштерди жана убактылуу файлдарды өчүрөт, анын ичинде Windows тазалабагандарын да."],
-      ["ОПТИМИЗАЦИЯ", "Windows жөндөөлөрү: ар бири түшүндүрүлгөн, жанында азыркы абалы."],
-      ["ИШКЕ КИРҮҮ", "Киргенден кийин эмне өзү ачылат жана компьютер эмнеге жай күйөт."],
-      ["КЫЗМАТ ЖАНА КУБАТ", "Кубат режими жана керек болбосо да фондо иштеген кызматтар."],
-      ["АЛМАШУУ БУФЕРИ", "Көчүргөнүңүздүн баарын эстеп, өтмөктөргө бөлөт. «Сейфте» сырсөз менен сырсөздөр, карталар жана маанилүү жазуулар сакталат."],
-      ["КӨРҮҮ", "Проводникте же иш столунда файлды белгилеп, баскычты басыңыз — программаны ачпай эле ичинде эмне бар экенин көрөсүз."],
-      ["ИРЕТТӨӨ", "«Загрузки» папкасын папкаларга бөлүп иреттейт."],
-      ["ӨТКӨРҮҮ", "Файлдар компьютер менен Android телефонунун ортосунда түз өтөт: интернетсиз, аккаунтсуз жана кысуусуз."],
-      ["ИНТЕРНЕТ", "Туташуунун ылдамдыгы, пинги жана туруктуулугу — оюндарга, чалууларга жана 4Kга жарайбы."],
-      ["БЕНЧМАРК", "Процессордун, эс тутумдун жана дисктин баллдары, ошондой эле сиз тандаган нерсеге жүктөм."]
+      ["ТАЗАЛОО", "Кэштерди жана убактылуу файлдарды өчүрөт, анын ичинде Windows тазалабагандарын да.", "cleanup"],
+      ["ОПТИМИЗАЦИЯ", "Windows жөндөөлөрү: ар бири түшүндүрүлгөн, жанында азыркы абалы.", "privacy"],
+      ["ИШКЕ КИРҮҮ", "Киргенден кийин эмне өзү ачылат жана компьютер эмнеге жай күйөт.", ""],
+      ["КЫЗМАТ ЖАНА КУБАТ", "Кубат режими жана керек болбосо да фондо иштеген кызматтар.", ""],
+      ["АЛМАШУУ БУФЕРИ", "Көчүргөнүңүздүн баарын эстеп, өтмөктөргө бөлөт. «Сейфте» сырсөз менен сырсөздөр, карталар жана маанилүү жазуулар сакталат.", "clipboard"],
+      ["КӨРҮҮ", "Проводникте же иш столунда файлды белгилеп, баскычты басыңыз — программаны ачпай эле ичинде эмне бар экенин көрөсүз.", "quick-look"],
+      ["ИРЕТТӨӨ", "«Загрузки» папкасын папкаларга бөлүп иреттейт.", "sorting"],
+      ["ӨТКӨРҮҮ", "Файлдар компьютер менен Android телефонунун ортосунда түз өтөт: интернетсиз, аккаунтсуз жана кысуусуз.", "transfer"],
+      ["ИНТЕРНЕТ", "Туташуунун ылдамдыгы, пинги жана туруктуулугу — оюндарга, чалууларга жана 4Kга жарайбы.", "internet"],
+      ["БЕНЧМАРК", "Процессордун, эс тутумдун жана дисктин баллдары, ошондой эле сиз тандаган нерсеге жүктөм.", "benchmark"]
     ]
   }
 };
