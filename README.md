@@ -184,7 +184,12 @@ bash packaging/build-linux.sh
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-## Course project: the Vault
+<h2>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/course-project-dark.png">
+  <img src="docs/course-project-light.png" alt="Course project: the Vault" width="298">
+</picture>
+</h2>
 
 OptiCore is the Capstone project of the course *Java Programming Language* (E|C LA, Fall 2026). The part written for the course is the **Vault**: a tab of the Clipboard tool that keeps passwords, bank cards and notes behind a password. The rest of OptiCore was there before and is not part of the assessment.
 
@@ -198,7 +203,12 @@ Its code is in [`src/main/java/com/winx/tools/vault/`](src/main/java/com/winx/to
 | `controller/` | `IntroController`, `LoginController` for `vault-intro.fxml` and `vault-login.fxml` |
 | `ui/` | the table, the record form, the summary, backup and restore, password change |
 
-### How it works
+<h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.png">
+  <img src="docs/how-it-works-light.png" alt="How it works" width="142">
+</picture>
+</h3>
 
 - **First start.** The Vault explains what it is for, then asks for a name and a password (at least 8 characters, typed twice). Nothing is shown before that.
 - **Login.** The password is never stored: only a PBKDF2-HMAC-SHA256 hash with a random 16-byte salt and 600,000 rounds. A wrong name and a wrong password give the same message. After 5 wrong attempts in a row no attempt is accepted for 30 seconds.
@@ -207,7 +217,12 @@ Its code is in [`src/main/java/com/winx/tools/vault/`](src/main/java/com/winx/to
 - **Backup and restore.** A copy of the whole database to a file chosen in a file dialog; the copy stays encrypted. Restoring asks first, checks that the file is a Vault, then locks the Vault.
 - **Data.** `%APPDATA%\OptiCore\vault\vault.db` on Windows, `~/.config/OptiCore/vault/vault.db` on Linux.
 
-### Database design
+<h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/database-design-dark.png">
+  <img src="docs/database-design-light.png" alt="Database design" width="178">
+</picture>
+</h3>
 
 ```mermaid
 erDiagram
@@ -257,7 +272,12 @@ erDiagram
 
 One category has many items. The table of records reads them with `item JOIN category`; the summary counts them with `category LEFT JOIN item … GROUP BY`, so kinds without records show 0.
 
-### Install
+<h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/install-dark.png">
+  <img src="docs/install-light.png" alt="Install" width="80">
+</picture>
+</h3>
 
 Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://github.com/castleque/OptiCore/releases) and run it. It installs for the current user without administrator rights, adds OptiCore to the Start menu and the desktop, and needs no Java. Remove it in *Settings → Apps → Installed apps*.
 
