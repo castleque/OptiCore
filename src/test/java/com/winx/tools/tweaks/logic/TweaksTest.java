@@ -102,6 +102,14 @@ class TweaksTest {
     }
 
     @Test
+    void explorerIsStartedOnlyWhenWindowsDidNotBringItBack() {
+        String c = Windows.restartExplorerCommand();
+        assertTrue(c.startsWith("%SystemRoot%\\System32\\taskkill.exe /f /im explorer.exe"), c);
+        assertTrue(c.contains("|| start \"\" explorer.exe"), "a second Explorer would open a folder window");
+        assertFalse(c.matches(".*[&|] (find|ping|tasklist) .*"), "tools of other programs on PATH must not be used");
+    }
+
+    @Test
     void machineWideValuesGoToOneAdminScript() throws Exception {
         reg.hklmReadOnly = true;
         TweakEngine e = engine(false, TweakEngine.DECLINED);

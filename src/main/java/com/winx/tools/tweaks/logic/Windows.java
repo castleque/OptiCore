@@ -31,7 +31,12 @@ public final class Windows {
                 + "if ($b -gt $a) { exit 0 } elseif ($b -gt 0) { exit " + RESTORE_POINT_SKIPPED + " } else { exit 1 } } catch { exit 1 }\"";
     }
 
+    /**
+     * Closes Explorer and brings it back. Windows itself usually starts it again within a second or two;
+     * only when it has not after 3 seconds is it started here, so no extra folder window opens.
+     */
     public static String restartExplorerCommand() {
-        return "taskkill /f /im explorer.exe & start explorer.exe";
+        return "%SystemRoot%\\System32\\taskkill.exe /f /im explorer.exe & %SystemRoot%\\System32\\PING.EXE -n 4 127.0.0.1 >nul & "
+                + "%SystemRoot%\\System32\\tasklist.exe /fi \"imagename eq explorer.exe\" | %SystemRoot%\\System32\\find.exe /i \"explorer.exe\" >nul || start \"\" explorer.exe";
     }
 }

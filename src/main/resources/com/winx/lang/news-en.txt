@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.3 | 16.12.2026 | Explorer restarts by itself
+- Windows: after changes that need Explorer to restart (for example «Old context menu»), OptiCore offers to restart it right away. Before there was only a button, and without it the switch seemed not to work
+- Windows: Explorer restarts more reliably and no longer opens an extra folder window
+
 ## 13.2 | 16.12.2026 | A vault for passwords and cards
 - «Clipboard»: a new «Vault» tab. It keeps passwords, card details with CVV and PIN and important notes behind a password. Everything but the titles is encrypted
 - The first time it opens, the Vault explains what to keep in it and how it works, and only then asks for a password. The password cannot be recovered, so write it down

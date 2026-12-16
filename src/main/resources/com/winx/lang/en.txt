@@ -4345,3 +4345,9 @@
   Vault summary
 = [ !! ] Не получилось: {0}
   [ !! ] Did not work: {0}
+= Изменение заработает только после перезапуска Проводника. Панель задач и окна Проводника исчезнут на пару секунд и откроются снова. Открытые папки закроются.
+  The change works only after Explorer restarts. The taskbar and Explorer windows disappear for a couple of seconds and come back. Open folders close.
+= Перезапускаю Проводник…
+  Restarting Explorer…
+= [ OK ] Проводник перезапущен.
+  [ OK ] Explorer restarted.

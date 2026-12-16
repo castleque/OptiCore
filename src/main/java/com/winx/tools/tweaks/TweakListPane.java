@@ -136,6 +136,8 @@ final class TweakListPane extends VBox {
         after.getChildren().clear();
         if (effects.contains(Tweak.Effect.EXPLORER)) {
             after.getChildren().add(Ui.button(tr("ПЕРЕЗАПУСТИТЬ ПРОВОДНИК"), this::restartExplorer));
+            // without it the change does not show at all, and the button is easy to miss
+            javafx.application.Platform.runLater(this::restartExplorer);
         }
         List<String> notes = new ArrayList<>();
         if (effects.contains(Tweak.Effect.RELOGIN)) notes.add(tr("часть изменений заработает после выхода из Windows и входа"));
@@ -145,10 +147,12 @@ final class TweakListPane extends VBox {
     }
 
     private void restartExplorer() {
-        if (!WinxDialog.confirm(getScene().getWindow(), tr("Перезапустить Проводник"),
-                tr("Панель задач и окна Проводника исчезнут на пару секунд и откроются снова. Открытые папки закроются."),
+        if (getScene() == null || !WinxDialog.confirm(getScene().getWindow(), tr("Перезапустить Проводник"),
+                tr("Изменение заработает только после перезапуска Проводника. Панель задач и окна Проводника исчезнут на пару секунд и откроются снова. Открытые папки закроются."),
                 tr("Перезапустить"), false)) return;
-        com.winx.tools.tweaks.logic.Shell.run(List.of("cmd.exe", "/c", Windows.restartExplorerCommand()), 30);
+        status.setText(tr("Перезапускаю Проводник…"));
+        java.util.concurrent.CompletableFuture.runAsync(() -> com.winx.tools.tweaks.logic.Shell.run(List.of("cmd.exe", "/c", Windows.restartExplorerCommand()), 30))
+                .whenComplete((x, e) -> javafx.application.Platform.runLater(() -> status.setText(tr("[ OK ] Проводник перезапущен."))));
         after.setVisible(false);
     }
 }
