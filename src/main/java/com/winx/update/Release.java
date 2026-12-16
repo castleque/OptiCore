@@ -49,6 +49,24 @@ public record Release(String version, boolean test, List<Asset> assets) {
         return best;
     }
 
+    /** Every version in the answer of "releases", newest first. */
+    static List<Release> all(String json, String downloads) {
+        List<Release> out = new ArrayList<>();
+        try {
+            for (JsonElement e : JsonParser.parseString(json).getAsJsonArray()) {
+                try {
+                    out.add(read(e.getAsJsonObject(), downloads));
+                } catch (IllegalArgumentException other) {
+                    // something else on the page, not a version of the program
+                }
+            }
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new IllegalArgumentException("not a list of releases", e);
+        }
+        out.sort((a, b) -> newer(a.version(), b.version()) ? -1 : newer(b.version(), a.version()) ? 1 : 0);
+        return out;
+    }
+
     private static Release read(JsonObject o, String downloads) {
         try {
             String tag = o.get("tag_name").getAsString();
@@ -73,7 +91,7 @@ public record Release(String version, boolean test, List<Asset> assets) {
     }
 
     /** By numbers, not by letters: 12.10 is newer than 12.9. */
-    static boolean newer(String a, String than) {
+    public static boolean newer(String a, String than) {
         String[] x = a.split("\\.");
         String[] y = than.split("\\.");
         for (int i = 0; i < Math.max(x.length, y.length); i++) {

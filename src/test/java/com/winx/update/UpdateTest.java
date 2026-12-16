@@ -159,6 +159,27 @@ class UpdateTest {
     }
 
     @Test
+    void anyVersionThatCanUpdateItselfCanBeChosen() throws Exception {
+        String v130 = json("v13.0", "OptiCore-13.0-windows-x64.zip", new byte[]{3}).replace("{\"tag_name\"", "{\"prerelease\":true,\"tag_name\"");
+        String v129 = json("v12.9", "OptiCore-12.9-windows-x64.zip", new byte[]{2});
+        String v1210 = json("v12.10", "OptiCore-12.10-windows-x64.zip", new byte[]{4});
+        String v120 = json("v12.0", "OptiCore-12.0-windows-x64.zip", new byte[]{1});
+        String v118 = json("v11.8", "OptiCore-11.8-windows-x64.zip", new byte[]{1});
+        pages.put("/api/releases", ("[" + v129 + "," + v118 + "," + v130 + ",{\"tag_name\":\"notes\",\"assets\":[]}," + v120 + "," + v1210 + "]").getBytes());
+        try (Updater u = updater("12.9")) {
+            assertEquals(List.of("12.10", "12.9", "12.0"), u.versions().get().stream().map(Release::version).toList(), "11.8 cannot update itself, 13.0 is a test");
+            u.testVersions(() -> true);
+            assertEquals(List.of("13.0", "12.10", "12.9", "12.0"), u.versions().get().stream().map(Release::version).toList());
+            assertEquals("12.9", u.current());
+        }
+        code = 500;
+        try (Updater u = updater("12.9")) {
+            java.util.concurrent.ExecutionException e = assertThrows(java.util.concurrent.ExecutionException.class, () -> u.versions().get());
+            assertTrue(e.getCause().getMessage().startsWith("Не удалось получить список версий"), e.getCause().getMessage());
+        }
+    }
+
+    @Test
     void badAnswersAreExplained() {
         try (Updater u = updater("12.0")) {
             u.ask(); // 404

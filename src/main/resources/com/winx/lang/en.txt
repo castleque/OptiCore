@@ -4067,3 +4067,33 @@
   average
 = хорошо
   good
+=   · тестовая
+    · test
+=   · установлена
+    · installed
+= OptiCore поставит версию {0} вместо {1}: скачает её, закроется и откроется снова. Настройки и история останутся.\n\nТого, что появилось после {0}, в ней не будет. Новые версии OptiCore будет предлагать как прежде — вернуться можно здесь же.
+  OptiCore will put version {0} in place of {1}: it downloads it, closes and opens again. Settings and history stay.\n\nWhat came after {0} will not be in it. OptiCore will offer new versions as before, and you can come back here too.
+= [ ОБНОВИТЬ СПИСОК ]
+  [ REFRESH LIST ]
+= [ ОТКАТИТЬСЯ ]
+  [ ROLL BACK ]
+= [ ПОКАЗАТЬ ВЕРСИИ ]
+  [ SHOW VERSIONS ]
+= [ УСТАНОВИТЬ ]
+  [ INSTALL ]
+= Версий: {0}. Тестовые видны, если включено «Получать тестовые версии».
+  Versions: {0}. Test versions show when «Get test versions» is on.
+= Выбрать версию
+  Choose a version
+= Других версий для этого компьютера нет.
+  There are no other versions for this computer.
+= Можно поставить любую версию, начиная с {0}, в том числе вернуться на прошлую, если в новой что-то мешает. Настройки и история останутся на месте.
+  You can install any version from {0} on, including going back to an earlier one if something in the new one gets in the way. Settings and history stay.
+= Не удалось получить список версий с GitHub. Проверьте интернет и попробуйте ещё раз.
+  Could not get the list of versions from GitHub. Check the internet and try again.
+= Откат на {0}
+  Roll back to {0}
+= Откатиться
+  Roll back
+= Спрашиваю у GitHub…
+  Asking GitHub…

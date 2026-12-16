@@ -49,6 +49,10 @@ public final class UpdateView extends ScrollPane {
     private final TaskProgressPanel progress;
     private final VBox newsList = new VBox(18);
     private final Panel newsPanel = new Panel(tr("Что нового"), newsList);
+    private final VBox versionList = new VBox(6);
+    private final Label versionsStatus = hint("");
+    private final Button showVersions = new Button(tr("[ ПОКАЗАТЬ ВЕРСИИ ]"));
+    private java.util.List<Release> versions;
     private boolean working;
     /** The result of the last attempt; shown instead of the usual line until something changes. */
     private String message;
@@ -67,7 +71,7 @@ public final class UpdateView extends ScrollPane {
         installed.getStyleClass().add("bright");
         status.setWrapText(true);
         install.getStyleClass().add("primary");
-        install.setOnAction(e -> install());
+        install.setOnAction(e -> install(updater.release()));
         check.setOnAction(e -> {
             message = null;
             updater.check();
@@ -109,8 +113,15 @@ public final class UpdateView extends ScrollPane {
         newsPanel.managedProperty().bind(newsPanel.visibleProperty());
         note.managedProperty().bind(note.textProperty().isNotEmpty());
 
+        showVersions.setOnAction(e -> loadVersions());
+        showVersions.setMinWidth(USE_PREF_SIZE);
+        versionsStatus.managedProperty().bind(versionsStatus.textProperty().isNotEmpty());
+        Panel others = new Panel(tr("Выбрать версию"), hint(tr("Можно поставить любую версию, начиная с {0}, в том числе вернуться на прошлую, если в новой что-то мешает. Настройки и история останутся на месте.", Updater.FIRST_SELF_UPDATING)),
+                showVersions, versionsStatus, versionList);
+        others.setSpacing(10);
+
         VBox content = new VBox(16, new ViewHeader(tr("Обновление"), tr("Новые версии ставятся прямо отсюда. Настройки и история остаются на месте.")),
-                main, progress, newsPanel);
+                main, progress, newsPanel, others);
         content.getStyleClass().add("content");
         content.setMaxWidth(760);
         setContent(content);
@@ -152,8 +163,62 @@ public final class UpdateView extends ScrollPane {
         newsPanel.setVisible(!updater.news().isEmpty());
     }
 
-    private void install() {
-        Release r = updater.release();
+    /** Asks GitHub for all versions and shows them with a button each. */
+    private void loadVersions() {
+        showVersions.setDisable(true);
+        versionsStatus.setText(tr("Спрашиваю у GitHub…"));
+        updater.versions().whenComplete((list, error) -> Platform.runLater(() -> {
+            showVersions.setDisable(false);
+            if (error != null) {
+                Throwable why = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+                versionsStatus.setText("[ !! ]  " + (why instanceof Updater.ListProblem ? why.getMessage()
+                        : tr("Не удалось получить список версий с GitHub. Проверьте интернет и попробуйте ещё раз.")));
+                return;
+            }
+            versions = list;
+            showVersions.setText(tr("[ ОБНОВИТЬ СПИСОК ]"));
+            showVersionList();
+        }));
+    }
+
+    private void showVersionList() {
+        versionList.getChildren().clear();
+        if (versions == null) return;
+        boolean source = installer.kind() == Installer.Kind.SOURCE;
+        int shown = 0;
+        for (Release v : versions) {
+            Release.Asset file = installer.fileOf(v);
+            if (file == null) continue;
+            shown++;
+            boolean here = v.version().equals(updater.current());
+            boolean older = Release.newer(updater.current(), v.version());
+            Label name = new Label(v.version() + (v.test() ? tr("  · тестовая") : "") + (here ? tr("  · установлена") : ""));
+            name.getStyleClass().add(here ? "bright" : "secondary");
+            name.setMinWidth(USE_PREF_SIZE);
+            javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
+            HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+            Label size = hint(Format.bytes(file.size()));
+            size.setMinWidth(USE_PREF_SIZE);
+            HBox row = new HBox(12, name, spacer, size);
+            row.setAlignment(Pos.CENTER_LEFT);
+            if (!here && !source) {
+                Button go = new Button(older ? tr("[ ОТКАТИТЬСЯ ]") : tr("[ УСТАНОВИТЬ ]"));
+                go.setMinWidth(USE_PREF_SIZE);
+                go.setDisable(working);
+                go.setOnAction(e -> {
+                    if (older && !WinxDialog.confirm(getScene().getWindow(), tr("Откат на {0}", v.version()),
+                            tr("OptiCore поставит версию {0} вместо {1}: скачает её, закроется и откроется снова. Настройки и история останутся.\n\nТого, что появилось после {0}, в ней не будет. Новые версии OptiCore будет предлагать как прежде — вернуться можно здесь же.", v.version(), updater.current()),
+                            tr("Откатиться"), false)) return;
+                    install(v);
+                });
+                row.getChildren().add(go);
+            }
+            versionList.getChildren().add(row);
+        }
+        versionsStatus.setText(shown == 0 ? tr("Других версий для этого компьютера нет.") : tr("Версий: {0}. Тестовые видны, если включено «Получать тестовые версии».", shown));
+    }
+
+    private void install(Release r) {
         if (r == null || working) return;
         if (transferring.getAsBoolean()) {
             WinxDialog.info(getScene().getWindow(), tr("Обновление"), tr("Сейчас идёт передача файлов на телефон или с него. Дождитесь её конца и нажмите ещё раз."));
@@ -173,6 +238,7 @@ public final class UpdateView extends ScrollPane {
         working = true;
         asAdmin.setVisible(false);
         refresh();
+        showVersionList();
     }
 
     private void ready(Installer.NextStart next, Throwable error) {
@@ -182,6 +248,7 @@ public final class UpdateView extends ScrollPane {
             return;
         }
         working = false;
+        showVersionList();
         Throwable e = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
         if (e instanceof CancellationException) {
             message = null;

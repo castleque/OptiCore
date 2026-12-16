@@ -1,4 +1,8 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.1 | 16.12.2026 | Any version you choose
+- «Update»: a new «Choose a version» block. You can install any version from 12.0 on and go back to an earlier one if something in the new one gets in the way. Settings and history stay
+- Test versions show in that list when «Get test versions» is on
+
 ## 13.0 | 16.12.2026 | A clear benchmark result
 - «Benchmark»: every score now has a grade: weak, below average, average, good or excellent
 - Under the total there is a short verdict: how fast the computer is and, if one part lags behind, which one and what helps

@@ -81,6 +81,45 @@ public final class Updater implements AutoCloseable {
         worker.execute(this::ask);
     }
 
+    /** The first version that can update itself: an older one would leave nothing to come back with. */
+    public static final String FIRST_SELF_UPDATING = "12.0";
+
+    /**
+     * The versions one can go to from here, newest first, test versions only while they are wanted.
+     * Runs off the window and fails like a check does.
+     */
+    public java.util.concurrent.CompletableFuture<List<Release>> versions() {
+        return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            try (HttpClient client = client()) {
+                return choosable(Release.all(get(client, api + "/releases?per_page=40"), downloads), tests.getAsBoolean());
+            } catch (Busy e) {
+                throw new ListProblem(tr("GitHub просит подождать: сегодня было слишком много запросов. Попробуйте через час."), e);
+            } catch (IOException | IllegalArgumentException e) {
+                AppLog.warn("List of versions: " + e);
+                throw new ListProblem(tr("Не удалось получить список версий с GitHub. Проверьте интернет и попробуйте ещё раз."), e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ListProblem(tr("Не удалось получить список версий с GitHub. Проверьте интернет и попробуйте ещё раз."), e);
+            }
+        }, worker);
+    }
+
+    /** Why the list of versions could not be had, in plain words. */
+    public static final class ListProblem extends RuntimeException {
+        ListProblem(String text, Throwable cause) {
+            super(text, cause);
+        }
+    }
+
+    static List<Release> choosable(List<Release> all, boolean tests) {
+        return all.stream().filter(r -> !Release.newer(FIRST_SELF_UPDATING, r.version()) && (tests || !r.test())).toList();
+    }
+
+    /** The installed version. */
+    public String current() {
+        return current;
+    }
+
     public void onChange(Runnable listener) {
         listeners.add(listener);
     }

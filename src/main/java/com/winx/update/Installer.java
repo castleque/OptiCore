@@ -182,7 +182,7 @@ public final class Installer {
             progress.progress(0.95, tr("установка: система попросит пароль"));
             Process p;
             try {
-                p = Os.command("pkexec", "apt-get", "install", "-y", deb.toString()).redirectErrorStream(true).start();
+                p = Os.command("pkexec", "apt-get", "install", "-y", "--allow-downgrades", deb.toString()).redirectErrorStream(true).start();
             } catch (IOException e) {
                 throw new ProblemException(tr("Нет программы pkexec, без неё пароль не спросить. Установите новый файл .deb вручную."));
             }
