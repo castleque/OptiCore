@@ -48,12 +48,12 @@ Write-Host '[ OK ] 13.5 installed'
 # 2. the new one
 $dir = Join-Path $env:LOCALAPPDATA 'Мои программы\OptiCore'
 Write-Host "> install $($setup.Name) into $dir"
-$p = Start-Process $setup.FullName -ArgumentList '--quiet', "--dir=$dir", '--lang=ru', '--theme=white' -Wait -PassThru
+$p = Start-Process $setup.FullName -ArgumentList '--quiet', "`"--dir=$dir`"", '--lang=ru', '--theme=white' -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "setup exit code $($p.ExitCode)" }
 
 # 3. what is there
 $exe = Join-Path $dir 'OptiCore.exe'
-if (-not (Test-Path $exe)) { throw "no $exe" }
+if (-not (Test-Path $exe)) { Write-Host "Installed apps says: $((Get-ItemProperty $key -ErrorAction SilentlyContinue).InstallLocation)"; throw "no $exe" }
 if (-not (Test-Path (Join-Path $dir 'runtime'))) { throw 'no own Java runtime' }
 Write-Host '[ OK ] files'
 foreach ($lnk in (Join-Path $desktop 'OptiCore.lnk'), (Join-Path $menu 'OptiCore.lnk'), (Join-Path $menu 'Удалить OptiCore.lnk')) {
@@ -79,7 +79,7 @@ $run = Start-Process $exe -PassThru
 Start-Sleep 15
 if ($run.HasExited) { throw "OptiCore closed by itself, exit code $($run.ExitCode)" }
 Write-Host '[ OK ] OptiCore runs'
-$p = Start-Process $setup.FullName -ArgumentList '--quiet', "--dir=$dir" -Wait -PassThru
+$p = Start-Process $setup.FullName -ArgumentList '--quiet', "`"--dir=$dir`"" -Wait -PassThru
 if ($p.ExitCode -ne 3) { throw "setup over a running OptiCore: exit code $($p.ExitCode), 3 expected" }
 Write-Host '[ OK ] setup waits for OptiCore to close'
 Stop-Process -Id $run.Id -Force
@@ -105,7 +105,7 @@ if (-not (Test-Path $exe)) { throw 'closing the removal window removed the progr
 $docs = Join-Path $env:RUNNER_TEMP 'docs'
 New-Item -ItemType Directory -Force $docs | Out-Null
 Set-Content (Join-Path $docs 'thesis.txt') 'years of work'
-$p = Start-Process $setup.FullName -ArgumentList '--quiet', "--dir=$docs" -Wait -PassThru
+$p = Start-Process $setup.FullName -ArgumentList '--quiet', "`"--dir=$docs`"" -Wait -PassThru
 if ($p.ExitCode -ne 4) { throw "a folder with other files: exit code $($p.ExitCode), 4 expected" }
 if (-not (Test-Path (Join-Path $docs 'thesis.txt'))) { throw 'the files in the folder were touched' }
 Write-Host '[ OK ] a folder with other files is refused'
