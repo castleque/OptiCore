@@ -31,8 +31,8 @@ window.TEXTS = {
     "tools": [
       ["ОЧИСТКА", "Удаляет кэши и временные файлы, в том числе те, что Windows не чистит.", "cleanup"],
       ["ОПТИМИЗАЦИЯ", "Настройки Windows: каждая объяснена, рядом её текущее состояние.", "privacy"],
-      ["ЗАПУСК", "Что открывается само после входа и почему компьютер долго включается.", ""],
-      ["СЛУЖБЫ И ПИТАНИЕ", "Режим питания и службы, которые работают в фоне, даже если вам не нужны.", ""],
+      ["ЗАПУСК · LINUX", "Что открывается само после входа и почему компьютер долго включается.", "startup"],
+      ["СЛУЖБЫ И ПИТАНИЕ · LINUX", "Режим питания и службы, которые работают в фоне, даже если вам не нужны.", "services"],
       ["БУФЕР ОБМЕНА", "Помнит всё, что вы копировали, и раскладывает по вкладкам. В «Сейфе» под паролем хранятся пароли, карты и важные заметки.", "clipboard"],
       ["ПРОСМОТР", "Выделите файл в Проводнике или на рабочем столе и нажмите клавишу — увидите, что внутри, не открывая программу.", "quick-look"],
       ["СОРТИРОВКА", "Раскладывает «Загрузки» по папкам.", "sorting"],
@@ -70,8 +70,8 @@ window.TEXTS = {
     "tools": [
       ["CLEANUP", "Deletes caches and temporary files, including those Windows does not clean.", "cleanup"],
       ["OPTIMIZATION", "Windows settings: every one explained, with its current state.", "privacy"],
-      ["STARTUP", "What opens by itself after you sign in, and why the computer starts slowly.", ""],
-      ["SERVICES AND POWER", "The power mode, and services that work in the background even if you do not need them.", ""],
+      ["STARTUP · LINUX", "What opens by itself after you sign in, and why the computer starts slowly.", "startup"],
+      ["SERVICES AND POWER · LINUX", "The power mode, and services that work in the background even if you do not need them.", "services"],
       ["CLIPBOARD", "Remembers everything you copied and sorts it into tabs. The Vault keeps passwords, cards and important notes behind a password.", "clipboard"],
       ["QUICK LOOK", "Select a file in Explorer or on the desktop and press the key: you see what is inside without opening a program.", "quick-look"],
       ["SORTING", "Sorts “Downloads” into folders.", "sorting"],
@@ -109,8 +109,8 @@ window.TEXTS = {
     "tools": [
       ["ТАЗАЛОО", "Кэштерди жана убактылуу файлдарды өчүрөт, анын ичинде Windows тазалабагандарын да.", "cleanup"],
       ["ОПТИМИЗАЦИЯ", "Windows жөндөөлөрү: ар бири түшүндүрүлгөн, жанында азыркы абалы.", "privacy"],
-      ["ИШКЕ КИРҮҮ", "Киргенден кийин эмне өзү ачылат жана компьютер эмнеге жай күйөт.", ""],
-      ["КЫЗМАТ ЖАНА КУБАТ", "Кубат режими жана керек болбосо да фондо иштеген кызматтар.", ""],
+      ["ИШКЕ КИРҮҮ · LINUX", "Киргенден кийин эмне өзү ачылат жана компьютер эмнеге жай күйөт.", "startup"],
+      ["КЫЗМАТ ЖАНА КУБАТ · LINUX", "Кубат режими жана керек болбосо да фондо иштеген кызматтар.", "services"],
       ["АЛМАШУУ БУФЕРИ", "Көчүргөнүңүздүн баарын эстеп, өтмөктөргө бөлөт. «Сейфте» сырсөз менен сырсөздөр, карталар жана маанилүү жазуулар сакталат.", "clipboard"],
       ["КӨРҮҮ", "Проводникте же иш столунда файлды белгилеп, баскычты басыңыз — программаны ачпай эле ичинде эмне бар экенин көрөсүз.", "quick-look"],
       ["ИРЕТТӨӨ", "«Загрузки» папкасын папкаларга бөлүп иреттейт.", "sorting"],

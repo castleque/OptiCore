@@ -4,7 +4,7 @@ A static one-page site: plain HTML, CSS and JavaScript, no build step and no pac
 
 - `index.html` - the main page: header, logo, install menu, place for a video, footer
 - `about.html` - About: what the program is for and what each tool does, with screenshots
-- `shots/` - screenshots of the tools (copies of `docs/screen-*.png`)
+- `shots/` - screenshots of the tools: copies of `docs/screen-*.png`; `startup.png` and `services.png` come from the Linux check on GitHub (`packaging/check-linux.sh`)
 - `vercel.json` - serves `about.html` as `/about`
 - `style.css` - monochrome terminal style of the program
 - `logo.js` - the live logo, ported from `com.winx.ui.LiveLogo` and `PixelWordmark`
