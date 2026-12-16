@@ -210,11 +210,13 @@ public final class Setup {
         copyProgram(from, c.folder(), f -> progress.at(Step.COPY, f));
         progress.at(Step.SHORTCUTS, 0);
         Path exe = c.folder().resolve("OptiCore.exe");
+        List<String[]> links = new ArrayList<>();
         if (c.startMenu()) {
-            shortcut("Programs", MENU_FOLDER + "\\OptiCore.lnk", exe, "");
-            shortcut("Programs", MENU_FOLDER + "\\" + removeName(c.lang()) + ".lnk", exe, UNINSTALL_FLAG);
+            links.add(new String[]{"Programs", MENU_FOLDER + "\\OptiCore.lnk", ""});
+            links.add(new String[]{"Programs", MENU_FOLDER + "\\" + removeName(c.lang()) + ".lnk", UNINSTALL_FLAG});
         }
-        if (c.desktop()) shortcut("Desktop", "OptiCore.lnk", exe, "");
+        if (c.desktop()) links.add(new String[]{"Desktop", "OptiCore.lnk", ""});
+        shortcuts(links, exe);
         progress.at(Step.APPS, 0);
         register(c.folder(), size(c.folder()));
         progress.at(Step.SETTINGS, 0);
@@ -297,15 +299,57 @@ public final class Setup {
 
     // ---- Windows: shortcuts, Installed apps, the old installer ----
 
-    /** A shortcut in a folder of the shell ("Desktop", "Programs"), made by Windows itself. */
-    private static void shortcut(String where, String name, Path exe, String args) throws IOException, InterruptedException {
-        String script = "$f=Join-Path ([Environment]::GetFolderPath($env:OC_WHERE)) $env:OC_NAME;"
+    /**
+     * Shortcuts in folders of the shell ("Desktop", "Programs"). Made with IShellLinkW: WScript.Shell knows only the
+     * letters of the old code page and fails on a folder like "Мои программы" or a name with ң, ө, ү.
+     */
+    private static void shortcuts(List<String[]> links, Path exe) throws IOException, InterruptedException {
+        if (links.isEmpty()) return;
+        List<String> env = new ArrayList<>(List.of("OC_EXE", exe.toString(), "OC_N", String.valueOf(links.size())));
+        for (int i = 0; i < links.size(); i++) {
+            env.addAll(List.of("OC_WHERE" + i, links.get(i)[0], "OC_NAME" + i, links.get(i)[1], "OC_ARGS" + i, links.get(i)[2]));
+        }
+        String script = SHELL_LINK
+                + "for($i=0;$i -lt [int]$env:OC_N;$i++){"
+                + "$f=Join-Path ([Environment]::GetFolderPath((Get-Item \"env:OC_WHERE$i\").Value)) (Get-Item \"env:OC_NAME$i\").Value;"
                 + "New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null;"
-                + "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($f);"
-                + "$s.TargetPath=$env:OC_EXE;$s.Arguments=$env:OC_ARGS;$s.WorkingDirectory=(Split-Path $env:OC_EXE);"
-                + "$s.IconLocation=$env:OC_EXE+',0';$s.Save()";
-        powershell(script, "OC_WHERE", where, "OC_NAME", name, "OC_EXE", exe.toString(), "OC_ARGS", args);
+                + "$a=(Get-Item \"env:OC_ARGS$i\" -ErrorAction SilentlyContinue).Value; if($null -eq $a){$a=''};"
+                + "[OcLink]::Make($f,$env:OC_EXE,$a,(Split-Path $env:OC_EXE))}";
+        powershell(script, env.toArray(String[]::new));
     }
+
+    /** A small C# class for PowerShell: the Unicode shortcut interface of Windows. */
+    private static final String SHELL_LINK = """
+            Add-Type -TypeDefinition @'
+            using System; using System.Text; using System.Runtime.InteropServices; using System.Runtime.InteropServices.ComTypes;
+            [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class CShellLink {}
+            [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+            interface IShellLinkW {
+              void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int c, IntPtr fd, int fl);
+              void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
+              void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder n, int c);
+              void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string n);
+              void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder d, int c);
+              void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string d);
+              void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder a, int c);
+              void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string a);
+              void GetHotkey(out short h); void SetHotkey(short h);
+              void GetShowCmd(out int s); void SetShowCmd(int s);
+              void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder p, int c, out int i);
+              void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string p, int i);
+              void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string p, int r);
+              void Resolve(IntPtr h, int f);
+              void SetPath([MarshalAs(UnmanagedType.LPWStr)] string f);
+            }
+            public static class OcLink {
+              public static void Make(string lnk, string exe, string args, string dir) {
+                var l = (IShellLinkW) new CShellLink();
+                l.SetPath(exe); l.SetArguments(args); l.SetWorkingDirectory(dir); l.SetIconLocation(exe, 0); l.SetDescription("OptiCore");
+                ((IPersistFile) l).Save(lnk, true);
+              }
+            }
+            '@
+            """;
 
     private static void removeShortcuts() {
         String script = "$d=[Environment]::GetFolderPath('Desktop');$m=[Environment]::GetFolderPath('Programs');"
@@ -380,8 +424,9 @@ public final class Setup {
     }
 
     private static String powershell(String script, String... env) throws IOException, InterruptedException {
-        ProcessBuilder b = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
-                "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script).redirectErrorStream(true);
+        // as UTF-16 in base64: the script survives quoting and its line breaks
+        String encoded = java.util.Base64.getEncoder().encodeToString(("[Console]::OutputEncoding=[Text.Encoding]::UTF8;$ErrorActionPreference='Stop'\n" + script).getBytes(StandardCharsets.UTF_16LE));
+        ProcessBuilder b = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded).redirectErrorStream(true);
         for (int i = 0; i + 1 < env.length; i += 2) b.environment().put(env[i], env[i + 1]);
         Process p = b.start();
         p.getOutputStream().close();

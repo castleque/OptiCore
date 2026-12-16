@@ -59,7 +59,8 @@ Write-Host '[ OK ] files'
 foreach ($lnk in (Join-Path $desktop 'OptiCore.lnk'), (Join-Path $menu 'OptiCore.lnk'), (Join-Path $menu 'Удалить OptiCore.lnk')) {
     if (-not (Test-Path $lnk)) { throw "no shortcut $lnk" }
 }
-$target = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'OptiCore.lnk')).TargetPath
+# Shell.Application reads Unicode paths; WScript.Shell would show "?" for the Cyrillic folder
+$target = (New-Object -ComObject Shell.Application).Namespace($desktop).ParseName('OptiCore.lnk').GetLink.Path
 if ($target -ne $exe) { throw "the shortcut points to $target" }
 Write-Host '[ OK ] shortcuts'
 $entry = Get-ItemProperty $key
