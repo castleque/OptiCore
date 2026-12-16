@@ -1,0 +1,38 @@
+# Builds the Windows installer and tries it on a clean runner: installs it silently, checks the program
+# and its shortcuts are there, starts it, then removes it again. Runs by hand, and on the "installer" branch.
+name: Installer check
+
+on:
+  push:
+    branches: [installer]
+  workflow_dispatch: {}
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: WiX Toolset 3
+        shell: pwsh
+        run: ./packaging/wix.ps1
+
+      - name: Build the installer
+        shell: pwsh
+        run: ./packaging/build-exe.ps1 -Installer
+
+      - name: Install, check, start, remove
+        shell: pwsh
+        run: ./packaging/check-installer.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/*-setup.exe
+          retention-days: 7
