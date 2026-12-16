@@ -178,10 +178,89 @@ On Linux this makes the `.deb` and the `.tar.gz` in `dist`:
 bash packaging/build-linux.sh
 ```
 
-`-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page. A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
+`-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page, `-Installer` makes `OptiCore-<version>-windows-x64-setup.exe` (needs the [WiX Toolset 3](https://github.com/wixtoolset/wix3/releases) on `PATH`; `packaging\wix.ps1` finds or fetches it). A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
 
 - Java 25, JavaFX 25. The package is still called `com.winx`, after the first name of the program, WINX.
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
+
+## Course project: the Vault
+
+OptiCore is the Capstone project of the course *Java Programming Language* (E|C LA, Fall 2026). The part written for the course is the **Vault**: a tab of the Clipboard tool that keeps passwords, bank cards and notes behind a password. The rest of OptiCore was there before and is not part of the assessment.
+
+Its code is in [`src/main/java/com/winx/tools/vault/`](src/main/java/com/winx/tools/vault/), its screens in FXML in [`src/main/resources/com/winx/tools/vault/`](src/main/resources/com/winx/tools/vault/), its tests in [`VaultTest`](src/test/java/com/winx/tools/vault/VaultTest.java).
+
+| Part | Where |
+|---|---|
+| `security/` | `PasswordUtil` (PBKDF2 hash), `Crypto` (AES-GCM), `Lockout` (5 wrong passwords, 30 s pause) |
+| `db/` | `VaultDb` (SQLite file, tables, backup and restore), `AccountDao`, `ItemDao` (every SQL value through `PreparedStatement`) |
+| `model/` | `Kind`, `VaultItem`, `VaultCheck` (input checks) |
+| `controller/` | `IntroController`, `LoginController` for `vault-intro.fxml` and `vault-login.fxml` |
+| `ui/` | the table, the record form, the summary, backup and restore, password change |
+
+### How it works
+
+- **First start.** The Vault explains what it is for, then asks for a name and a password (at least 8 characters, typed twice). Nothing is shown before that.
+- **Login.** The password is never stored: only a PBKDF2-HMAC-SHA256 hash with a random 16-byte salt and 600,000 rounds. A wrong name and a wrong password give the same message. After 5 wrong attempts in a row no attempt is accepted for 30 seconds.
+- **Encryption.** Login, password or PIN, card expiry, holder, CVV and note are encrypted with AES-256-GCM, each value with its own random 12-byte IV. The key is made from the password with PBKDF2 and a second salt and lives only in memory. «Lock the vault», the idle timer and a restore wipe it; the records cannot be read again without the password.
+- **Records.** Add, open, change and delete (with a confirmation), search by title, filter by kind, a summary report. Input is checked field by field: card numbers by the Luhn check digit, expiry as MM/YY, CVV 3 or 4 digits.
+- **Backup and restore.** A copy of the whole database to a file chosen in a file dialog; the copy stays encrypted. Restoring asks first, checks that the file is a Vault, then locks the Vault.
+- **Data.** `%APPDATA%\OptiCore\vault\vault.db` on Windows, `~/.config/OptiCore/vault/vault.db` on Linux.
+
+### Database design
+
+```mermaid
+erDiagram
+    category ||--o{ item : "kind of"
+    account {
+        INTEGER id PK "always 1"
+        TEXT username
+        TEXT password_hash "PBKDF2, salt:hash in Base64"
+        TEXT key_salt "salt of the encryption key"
+        TEXT created
+    }
+    category {
+        INTEGER id PK
+        TEXT code UK "PASSWORD, CARD, NOTE, OTHER"
+        INTEGER sort
+    }
+    item {
+        INTEGER id PK
+        INTEGER category_id FK
+        TEXT title "plain: the search looks here"
+        TEXT login "encrypted"
+        TEXT secret "encrypted"
+        TEXT expiry "encrypted"
+        TEXT holder "encrypted"
+        TEXT cvv "encrypted"
+        TEXT note "encrypted"
+        TEXT created
+        TEXT updated
+    }
+```
+
+| Table | Column | Type | Notes |
+|---|---|---|---|
+| `account` | `id` | INTEGER | primary key, `CHECK (id = 1)`: one account |
+| | `username` | TEXT | not null |
+| | `password_hash` | TEXT | not null; never the password itself |
+| | `key_salt` | TEXT | not null; Base64 |
+| | `created` | TEXT | ISO date and time |
+| `category` | `id` | INTEGER | primary key |
+| | `code` | TEXT | not null, unique |
+| | `sort` | INTEGER | order on screen |
+| `item` | `id` | INTEGER | primary key, autoincrement |
+| | `category_id` | INTEGER | not null, foreign key → `category.id` (foreign keys are switched on) |
+| | `title` | TEXT | not null |
+| | `login`, `secret`, `expiry`, `holder`, `cvv`, `note` | TEXT | AES-GCM, Base64 of IV + ciphertext |
+| | `created`, `updated` | TEXT | `yyyy-MM-dd HH:mm` |
+
+One category has many items. The table of records reads them with `item JOIN category`; the summary counts them with `category LEFT JOIN item … GROUP BY`, so kinds without records show 0.
+
+### Install
+
+Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://github.com/castleque/OptiCore/releases) and run it. It installs for the current user without administrator rights, adds OptiCore to the Start menu and the desktop, and needs no Java. Remove it in *Settings → Apps → Installed apps*.
+
+How AI was used is in [`AI_LOG.md`](AI_LOG.md).
 
 Current version: `OPTICORE v13.4`
