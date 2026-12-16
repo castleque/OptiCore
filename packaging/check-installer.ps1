@@ -39,7 +39,11 @@ $msi = New-Object -ComObject WindowsInstaller.Installer
 $product = @($msi.ProductsEx('', '', 7)) | Where-Object { $_.InstallProperty('ProductName') -eq 'OptiCore' } | Select-Object -First 1
 if (-not $product) { throw 'Windows Installer does not know OptiCore: no way to remove it' }
 Write-Host "[ OK ] Installed apps: OptiCore $($product.InstallProperty('VersionString'))"
-$u = Start-Process msiexec.exe -ArgumentList "/x $($product.ProductCode) /quiet" -Wait -PassThru
+# ProductCode is a COM property PowerShell does not always read directly
+$code = $product.GetType().InvokeMember('ProductCode', [Reflection.BindingFlags]::GetProperty, $null, $product, $null)
+Write-Host "  product code $code"
+if ($code -notmatch '^\{[0-9A-Fa-f-]{36}\}$') { throw "not a product code: $code" }
+$u = Start-Process msiexec.exe -ArgumentList "/x $code /quiet" -Wait -PassThru
 if ($u.ExitCode -ne 0) { throw "uninstall exit code $($u.ExitCode)" }
 if (Test-Path $exe) { throw 'OptiCore.exe is still there after removal' }
 Write-Host '[ OK ] removed'
