@@ -4097,3 +4097,251 @@
   Roll back
 = Спрашиваю у GitHub…
   Asking GitHub…
+= В СЕЙФ
+  TO VAULT
+= Помнит всё, что вы копировали, и раскладывает по вкладкам. В «Сейфе» под паролем хранятся пароли, карты и важные заметки.
+  Remembers everything you copied and sorts it into tabs. The Vault keeps passwords, cards and important notes behind a password.
+= ИСТОРИЯ
+  HISTORY
+= СЕЙФ
+  VAULT
+= Новое: «Сейф» — пароли, карты и важные заметки под паролем, зашифрованные. Откройте вкладку «Сейф», там написано, как он работает.
+  New: the Vault — passwords, cards and important notes, encrypted behind a password. Open the Vault tab to see how it works.
+= Место под паролем для того, что нельзя терять и нельзя показывать: пароли, данные карт, важные заметки.
+  A place behind a password for what must not be lost or shown: passwords, card details, important notes.
+= · Пароли и логины от сайтов и программ.
+  · Passwords and logins for sites and programs.
+= · Карты: номер, срок, CVV, PIN и владелец.
+  · Cards: number, expiry, CVV, PIN and holder.
+= · Заметки: ответы на секретные вопросы, коды восстановления.
+  · Notes: answers to security questions, recovery codes.
+= · Всё, кроме названий, зашифровано. Скопированный пароль сам сотрётся из буфера обмена через 30 секунд и не попадёт в историю.
+  · Everything but the titles is encrypted. A copied password leaves the clipboard by itself after 30 seconds and never gets into the history.
+= · Сейф сам закрывается, когда вы им не пользуетесь.
+  · The Vault closes by itself when you are not using it.
+= [ !! ]  Пароль сейфа не восстановить. Если его забыть, записи будет не открыть никак — даже нам.
+  [ !! ]  The Vault password cannot be recovered. If you forget it, nobody can open the records — not even us.
+= Имя
+  Name
+= Пароль — не короче {0} знаков
+  Password — at least {0} characters
+= Пароль ещё раз
+  Password again
+= [ СОЗДАТЬ СЕЙФ ]
+  [ CREATE VAULT ]
+= Создаю сейф…
+  Creating the vault…
+= Не получилось создать сейф: {0}
+  The vault was not created: {0}
+= СЕЙФ ЗАКРЫТ
+  VAULT LOCKED
+= Введите имя и пароль сейфа, чтобы увидеть записи.
+  Enter the name and password of the vault to see the records.
+= Пароль
+  Password
+= Проверяю…
+  Checking…
+= Неверное имя или пароль.
+  Wrong name or password.
+= Сейф не открылся: {0}
+  The vault did not open: {0}
+= Слишком много неверных попыток. Попробуйте через {0} с.
+  Too many wrong attempts. Try again in {0} s.
+= Карта
+  Card
+= Заметка
+  Note
+= Введите название.
+  Enter a title.
+= Название — не длиннее 100 знаков.
+  Title — at most 100 characters.
+= Заметка — не длиннее 5000 знаков.
+  Note — at most 5000 characters.
+= Не длиннее 200 знаков.
+  At most 200 characters.
+= Не длиннее 500 знаков.
+  At most 500 characters.
+= Введите пароль.
+  Enter the password.
+= Напишите заметку.
+  Write the note.
+= Введите номер карты.
+  Enter the card number.
+= В номере карты — только цифры, пробелы и дефисы.
+  A card number has only digits, spaces and hyphens.
+= В номере карты от 12 до 19 цифр, сейчас {0}.
+  A card number has 12 to 19 digits, now {0}.
+= Похоже, в номере опечатка — проверьте цифры.
+  The number looks mistyped — check the digits.
+= Введите срок действия, например 08/29.
+  Enter the expiry date, for example 08/29.
+= Срок — месяц и год: ММ/ГГ, например 08/29.
+  Expiry is a month and a year: MM/YY, for example 08/29.
+= Срок действия карты уже прошёл.
+  This card has already expired.
+= CVV — 3 или 4 цифры.
+  CVV is 3 or 4 digits.
+= PIN — от 4 до 6 цифр.
+  PIN is 4 to 6 digits.
+= Имя владельца — не длиннее 60 знаков.
+  Holder name — at most 60 characters.
+= Введите имя.
+  Enter a name.
+= Имя — от 3 до 32 знаков.
+  Name — 3 to 32 characters.
+= Пароль — не короче {0} знаков.
+  Password — at least {0} characters.
+= Пароли не совпадают.
+  The passwords do not match.
+= Вид
+  Kind
+= Номер карты
+  Card number
+= Логин или почта
+  Login or email
+= Поле
+  Field
+= Срок действия
+  Expiry
+= Секрет
+  Secret
+= Владелец
+  Holder
+= Изменено
+  Changed
+= Скопированное сотрётся из буфера обмена через 30 секунд и не попадёт в историю.
+  What you copy leaves the clipboard after 30 seconds and never gets into the history.
+= ПОКАЗАТЬ
+  SHOW
+= СКРЫТЬ
+  HIDE
+= КОПИРОВАТЬ
+  COPY
+= СКОПИРОВАНО
+  COPIED
+= Новая запись
+  New record
+= Изменить запись
+  Change record
+= ММ/ГГ
+  MM/YY
+= 3 или 4 цифры, можно не вводить
+  3 or 4 digits, optional
+= как на карте, можно не вводить
+  as on the card, optional
+= НОВАЯ ЗАПИСЬ
+  NEW RECORD
+= ИЗМЕНИТЬ ЗАПИСЬ
+  CHANGE RECORD
+= Название
+  Title
+= [ ВСЁ РАВНО СОХРАНИТЬ ]
+  [ SAVE ANYWAY ]
+= PIN, можно не вводить
+  PIN, optional
+= Текст заметки
+  Text of the note
+= Заметка, можно не вводить
+  Note, optional
+= Открываю сейф…
+  Opening the vault…
+= Сейф не открывается: {0}
+  The vault does not open: {0}
+= Уже есть резервная копия сейфа?
+  Already have a backup of the vault?
+= Сейф открыт · {0}
+  Vault open · {0}
+= только вручную
+  only by hand
+= через {0} мин без действий
+  after {0} min idle
+= [ ЗАКРЫТЬ СЕЙФ ]
+  [ LOCK VAULT ]
+= Закрывать
+  Lock
+= [ СВОДКА ]
+  [ SUMMARY ]
+= [ СМЕНИТЬ ПАРОЛЬ ]
+  [ CHANGE PASSWORD ]
+= [ РЕЗЕРВНАЯ КОПИЯ ]
+  [ BACKUP ]
+= [ ВОССТАНОВИТЬ ИЗ КОПИИ ]
+  [ RESTORE FROM BACKUP ]
+= Резервная копия сейфа
+  Backup of the vault
+= Копия сейфа
+  Vault backup
+= Резервная копия
+  Backup
+= Копия сохранена: {0}\nЗаписи в ней зашифрованы — открыть их можно только паролем сейфа, который был в момент копии.
+  Backup saved: {0}\nIts records are encrypted — they open only with the vault password that was set when the backup was made.
+= Копия не сохранилась: {0}
+  The backup was not saved: {0}
+= Восстановить сейф из копии
+  Restore the vault from a backup
+= Восстановить сейф
+  Restore the vault
+= Все записи сейфа заменятся записями из копии «{0}». То, что добавлено после копии, пропадёт. Потом сейф попросит пароль, который был в момент копии.
+  All records of the vault will be replaced with those from the backup «{0}». Whatever was added after the backup will be lost. Then the vault asks for the password it had when the backup was made.
+= Восстановить
+  Restore
+= Это не копия сейфа OptiCore, или файл повреждён. Ничего не изменилось.
+  This is not an OptiCore vault backup, or the file is damaged. Nothing was changed.
+= Сменить пароль
+  Change password
+= [ СМЕНИТЬ ]
+  [ CHANGE ]
+= Перешифровываю записи…
+  Encrypting the records again…
+= Пароль сменён, все записи зашифрованы заново.
+  The password is changed; every record is encrypted again.
+= Старый пароль неверный.
+  The old password is wrong.
+= Не получилось: {0}
+  Did not work: {0}
+= СМЕНИТЬ ПАРОЛЬ
+  CHANGE PASSWORD
+= Старый пароль
+  Old password
+= Новый пароль — не короче {0} знаков
+  New password — at least {0} characters
+= Новый пароль ещё раз
+  New password again
+= Старые резервные копии останутся под старым паролем.
+  Older backups stay under the old password.
+= Всего записей: {0}
+  Records in all: {0}
+= Просроченных карт нет.
+  No expired cards.
+= Срок уже прошёл: {0}
+  Already expired: {0}
+= В ближайшие 3 месяца ни одна карта не истекает.
+  No card expires in the next 3 months.
+= Истекают в ближайшие 3 месяца: {0}
+  Expire in the next 3 months: {0}
+= Последние изменения:
+  Latest changes:
+= Поиск по названию
+  Search by title
+= Логин или карта
+  Login or card
+= [ КОПИРОВАТЬ ]
+  [ COPY ]
+= [ УДАЛИТЬ ]
+  [ DELETE ]
+= В сейфе пока пусто. Нажмите «Добавить» или кнопку «В сейф» у записи из истории.
+  The vault is empty so far. Press «Add» or the «To vault» button on a record of the history.
+= [ OK ] Сохранено: {0}
+  [ OK ] Saved: {0}
+= Удалить запись
+  Delete record
+= «{0}» будет удалена из сейфа. Вернуть её можно только из резервной копии.
+  «{0}» will be deleted from the vault. Only a backup can bring it back.
+= Удалено: {0}
+  Deleted: {0}
+= [ OK ] Скопировано. Через 30 секунд сотрётся из буфера обмена.
+  [ OK ] Copied. It leaves the clipboard in 30 seconds.
+= Сводка сейфа
+  Vault summary
+= [ !! ] Не получилось: {0}
+  [ !! ] Did not work: {0}

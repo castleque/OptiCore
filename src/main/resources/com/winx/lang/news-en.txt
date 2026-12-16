@@ -1,4 +1,11 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.2 | 16.12.2026 | A vault for passwords and cards
+- «Clipboard»: a new «Vault» tab. It keeps passwords, card details with CVV and PIN and important notes behind a password. Everything but the titles is encrypted
+- The first time it opens, the Vault explains what to keep in it and how it works, and only then asks for a password. The password cannot be recovered, so write it down
+- Card numbers are checked for typos, the expiry is typed as MM/YY. Search by title, a summary, a backup and restoring from it
+- A password copied from the vault leaves the clipboard after 30 seconds and never gets into the history. Texts in the history have a «To vault» button
+- The vault locks itself after 15 minutes without use; the time can be changed. After 5 wrong passwords in a row, logging in is blocked for 30 seconds
+
 ## 13.1 | 16.12.2026 | Any version you choose
 - «Update»: a new «Choose a version» block. You can install any version from 12.0 on and go back to an earlier one if something in the new one gets in the way. Settings and history stay
 - Test versions show in that list when «Get test versions» is on

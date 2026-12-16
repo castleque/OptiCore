@@ -50,6 +50,8 @@ final class ClipboardPane extends VBox {
 
     private final ClipboardTool tool;
     private final Consumer<Clip> onPick;
+    /** «В сейф» on a text; null where there is no «Сейф» (the window over other programs). */
+    private final Consumer<Clip> toVault;
     private final List<Tab> tabs = List.of(
             new Tab(tr("ВСЁ"), c -> true),
             new Tab(tr("ТЕКСТ"), c -> c.kind() == ClipKind.TEXT),
@@ -73,9 +75,14 @@ final class ClipboardPane extends VBox {
 
     /** @param onPick Enter or a click on a line */
     ClipboardPane(ClipboardTool tool, Consumer<Clip> onPick) {
+        this(tool, onPick, null);
+    }
+
+    ClipboardPane(ClipboardTool tool, Consumer<Clip> onPick, Consumer<Clip> toVault) {
         super(10);
         this.tool = tool;
         this.onPick = onPick;
+        this.toVault = toVault;
         search.setPromptText(tr("Поиск по истории"));
         search.textProperty().addListener(o -> refill(true));
         FlowPane row = new FlowPane(6, 6);
@@ -170,9 +177,10 @@ final class ClipboardPane extends VBox {
 
         private final Button pin = new Button();
         private final Button remove = new Button("×");
+        private final Button vault = new Button(tr("В СЕЙФ"));
 
         Cell() {
-            for (Button b : List.of(pin, remove)) {
+            for (Button b : List.of(pin, remove, vault)) {
                 b.setFocusTraversable(false);
                 b.setMinWidth(Region.USE_PREF_SIZE);
                 b.getStyleClass().add("clip-button");
@@ -184,6 +192,9 @@ final class ClipboardPane extends VBox {
             remove.setOnAction(e -> {
                 Clip c = getItem();
                 tool.change(h -> h.remove(c.id()));
+            });
+            vault.setOnAction(e -> {
+                if (toVault != null) toVault.accept(getItem());
             });
             setOnMouseClicked(e -> {
                 if (e.getButton() == MouseButton.PRIMARY && getItem() != null) onPick.accept(getItem());
@@ -206,6 +217,7 @@ final class ClipboardPane extends VBox {
             Region gap = new Region();
             HBox.setHgrow(gap, Priority.ALWAYS);
             HBox tools = new HBox(6, pin, remove);
+            if (toVault != null && c.text() != null) tools.getChildren().add(0, vault);
             tools.visibleProperty().bind(hoverProperty().or(selectedProperty()));
             tools.setOnMouseClicked(MouseEvent::consume); // the buttons do not choose the line
             tools.setAlignment(Pos.CENTER_RIGHT);

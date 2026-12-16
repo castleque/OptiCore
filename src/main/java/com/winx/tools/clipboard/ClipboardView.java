@@ -5,6 +5,7 @@ import com.winx.core.Autostart;
 import com.winx.core.Background;
 import com.winx.core.Hotkey;
 import com.winx.core.Settings;
+import com.winx.tools.vault.ui.VaultPane;
 import com.winx.ui.components.Dialogs;
 import com.winx.ui.components.HotkeyButton;
 import com.winx.ui.components.Panel;
@@ -100,12 +101,48 @@ final class ClipboardView extends VBox {
         done.getStyleClass().addAll("muted", "small");
         PauseTransition fade = new PauseTransition(Duration.seconds(3));
         fade.setOnFinished(e -> done.setText(" "));
+        VaultPane vault = new VaultPane(ctx, tool.vault(), tool::copySecret);
+        VBox.setVgrow(vault, Priority.ALWAYS);
+        Button historyTab = new Button(tr("ИСТОРИЯ"));
+        Button vaultTab = new Button(tr("СЕЙФ"));
         ClipboardPane pane = new ClipboardPane(tool, c -> {
             done.setText(tool.copy(c) ? tr("[ OK ] Скопировано. Вставьте: Ctrl+V") : tr("Этого файла больше нет."));
             fade.playFromStart();
+        }, c -> {
+            vaultTab.fire();
+            vault.offer(c.text());
         });
         VBox.setVgrow(pane, Priority.ALWAYS);
-        getChildren().addAll(settings, pane, done);
+        VBox history = new VBox(14, settings, pane, done);
+        VBox.setVgrow(history, Priority.ALWAYS);
+
+        Label fresh = new Label(tr("Новое: «Сейф» — пароли, карты и важные заметки под паролем, зашифрованные. Откройте вкладку «Сейф», там написано, как он работает."));
+        fresh.setWrapText(true);
+        fresh.getStyleClass().add("bright");
+        fresh.setVisible(!s.vaultSeen);
+        fresh.setManaged(!s.vaultSeen);
+
+        historyTab.setOnAction(e -> {
+            tab(historyTab, vaultTab);
+            getChildren().set(2, history);
+        });
+        vaultTab.setOnAction(e -> {
+            tab(vaultTab, historyTab);
+            getChildren().set(2, vault);
+            if (!s.vaultSeen) {
+                s.vaultSeen = true;
+                ctx.saveSettings();
+                fresh.setVisible(false);
+                fresh.setManaged(false);
+            }
+        });
+        tab(historyTab, vaultTab);
+        getChildren().addAll(new HBox(6, historyTab, vaultTab), fresh, history);
+    }
+
+    private static void tab(Button on, Button off) {
+        off.getStyleClass().remove("primary");
+        if (!on.getStyleClass().contains("primary")) on.getStyleClass().add("primary");
     }
 
     private static HBox pair(String text, Region control) {

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- «Сейф» is locked: the name and the password open it. Texts are set by LoginController. -->
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.winx.tools.vault.controller.LoginController" spacing="12" maxWidth="420">
+    <Label fx:id="title" styleClass="dialog-title"/>
+    <Label fx:id="hint" wrapText="true" styleClass="secondary"/>
+    <VBox spacing="4">
+        <Label fx:id="nameLabel"/>
+        <TextField fx:id="name"/>
+    </VBox>
+    <VBox spacing="4">
+        <Label fx:id="passwordLabel"/>
+        <PasswordField fx:id="password"/>
+    </VBox>
+    <Label fx:id="error" styleClass="bright" wrapText="true"/>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Button fx:id="open" styleClass="primary" defaultButton="true" onAction="#open"/>
+        <Label fx:id="status" styleClass="muted, small"/>
+    </HBox>
+</VBox>

@@ -44,6 +44,11 @@ public final class Settings {
         public boolean enabled = false;
         public String key = KEY;
         public int keepDays = 90;
+        /** «Сейф» locks itself after so many idle minutes; 0 = only by hand. */
+        public static final java.util.List<Integer> VAULT_LOCK = java.util.List.of(5, 15, 30, 0);
+        public int vaultLockMinutes = 15;
+        /** The note «Новое: Сейф» was seen. */
+        public boolean vaultSeen = false;
     }
 
     /** Quick look at the file selected in Explorer. */

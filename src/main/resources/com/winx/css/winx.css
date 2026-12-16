@@ -291,6 +291,16 @@
     -fx-prompt-text-fill: -winx-text-muted;
 }
 
+.text-area {
+    -fx-background-color: -winx-border, -winx-bg-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3;
+    -fx-text-fill: -winx-text-primary;
+    -fx-prompt-text-fill: -winx-text-muted;
+}
+.text-area .content { -fx-background-color: -winx-bg-raised; }
+.text-area:focused { -fx-background-color: -winx-text-secondary, -winx-bg-raised; }
+
 .text-field:focused {
     -fx-border-color: -winx-text-secondary;
 }

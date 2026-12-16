@@ -184,4 +184,4 @@ bash packaging/build-linux.sh
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
 - Translations are in `src/main/resources/com/winx/lang/`.
 
-Current version: `OPTICORE v13.1`
+Current version: `OPTICORE v13.2`

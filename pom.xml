@@ -6,7 +6,7 @@
 
     <groupId>com.winx</groupId>
     <artifactId>winx</artifactId>
-    <version>13.1</version>
+    <version>13.2</version>
     <name>OptiCore</name>
     <description>Maintenance toolkit for Windows and Linux</description>
 
@@ -43,6 +43,19 @@
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>${gson.version}</version>
+        </dependency>
+
+        <!-- The screens of «Сейф» that open before it is unlocked. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <!-- «Сейф» keeps its records in one SQLite file. -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.51.2.0</version>
         </dependency>
 
         <!-- Pages of PDF files in the quick look. -->

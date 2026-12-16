@@ -1,5 +1,7 @@
 package com.winx.tools.clipboard;
 
+import com.winx.tools.vault.VaultSession;
+import javafx.animation.PauseTransition;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef;
 import com.winx.AppContext;
@@ -50,6 +52,9 @@ public final class ClipboardTool implements ResidentTool {
     private volatile ClipStore store;
     private ClipboardPopup popup;
     private boolean cleaning;
+    private VaultSession vault;
+    /** A secret of «Сейф» just put into the clipboard: not kept in the history. */
+    private volatile String secret;
 
     public ClipboardTool(AppContext ctx) {
         this.ctx = ctx;
@@ -58,7 +63,7 @@ public final class ClipboardTool implements ResidentTool {
     @Override public String id() { return "clipboard"; }
     @Override public String title() { return tr("БУФЕР ОБМЕНА"); }
     @Override public String screenTitle() { return tr("История буфера обмена"); }
-    @Override public String description() { return tr("Помнит всё, что вы копировали, и раскладывает по вкладкам. Нужное можно найти и вставить снова."); }
+    @Override public String description() { return tr("Помнит всё, что вы копировали, и раскладывает по вкладкам. В «Сейфе» под паролем хранятся пароли, карты и важные заметки."); }
     @Override public boolean requiresAdmin() { return false; }
 
     @Override
@@ -121,6 +126,8 @@ public final class ClipboardTool implements ResidentTool {
         try {
             WinClipboard.Content c = WinClipboard.read();
             if (c == null) return;
+            String skip = secret;
+            if (skip != null && skip.equals(c.text())) return;
             Clip added = c.text() != null ? h.addText(c.text()) : c.files() != null ? h.addFiles(c.files()) : h.addImage(c.png(), c.width(), c.height());
             if (added != null) changed();
         } catch (InterruptedException e) {
@@ -188,6 +195,27 @@ public final class ClipboardTool implements ResidentTool {
         boolean ok = javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
         if (ok) change(h -> h.touch(c.id()));
         return ok;
+    }
+
+    /** «Сейф» of this run of OptiCore; it stays open while the user looks at other tools. */
+    VaultSession vault() {
+        if (vault == null) vault = new VaultSession(ctx.paths().dataDir().resolve("vault").resolve("vault.db"));
+        return vault;
+    }
+
+    /** Puts a secret into the clipboard without keeping it, and takes it out after 30 seconds. */
+    void copySecret(String text) {
+        secret = text;
+        ClipboardContent content = new ClipboardContent();
+        content.putString(text);
+        javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
+        PauseTransition later = new PauseTransition(javafx.util.Duration.seconds(30));
+        later.setOnFinished(e -> {
+            javafx.scene.input.Clipboard cb = javafx.scene.input.Clipboard.getSystemClipboard();
+            if (text.equals(cb.getString())) cb.clear();
+            if (text.equals(secret)) secret = null;
+        });
+        later.play();
     }
 
     /** Copies and presses Ctrl+V in the program the user came from. */
