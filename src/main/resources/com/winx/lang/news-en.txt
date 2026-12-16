@@ -1,4 +1,11 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.6 | 17.12.2026 | Setup wizard
+- Windows: a new installer in the style of OptiCore: welcome, a choice of language, theme and folder, a progress bar. The program opens with the chosen language and theme
+- Windows: setup does not let you choose a folder with other files and waits until you close an open OptiCore
+- Windows: removal is in the style of OptiCore too: the Uninstall OptiCore shortcut in Start or Settings → Apps. It removes shortcuts, autostart and schedules; settings, history and the Vault stay
+- Windows: a version from the earlier installer is replaced by itself
+- Windows: after an update, Apps shows the new version number
+
 ## 13.5 | 16.12.2026 | Installer and Java 25
 - The Vault opens in the installed program: before, it stayed on "Opening the vault…" for ever
 - Windows: an installer, OptiCore-…-windows-x64-setup.exe. It installs the program without administrator rights, adds shortcuts to Start and the desktop, and is removed in Settings → Apps

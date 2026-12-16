@@ -6,12 +6,12 @@
 
     <groupId>kg.ecla</groupId>
     <artifactId>winx</artifactId>
-    <version>13.5</version>
+    <version>13.6</version>
     <name>OptiCore</name>
     <description>Maintenance toolkit for Windows and Linux</description>
 
     <properties>
-        <!-- what javafx:run starts; the setup demo: -Dapp.main=com.winx.setup.SetupDemo -->
+        <!-- what javafx:run starts; the setup demo: -Dapp.main=com.winx.setup.SetupWizard -->
         <app.main>com.winx.App</app.main>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

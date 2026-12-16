@@ -85,11 +85,6 @@ jobs:
         if: steps.version.outputs.exists == 'False'
         run: mvn -q -B test
 
-      - name: WiX Toolset 3
-        if: steps.version.outputs.exists == 'False'
-        shell: pwsh
-        run: ./packaging/wix.ps1
-
       - name: Build OptiCore.exe, zip and installer
         if: steps.version.outputs.exists == 'False'
         shell: pwsh

@@ -8,9 +8,10 @@
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Zip       # build + dist\OptiCore-<version>-windows-x64.zip
     powershell -ExecutionPolicy Bypass -File packaging\build-exe.ps1 -Installer # build + dist\OptiCore-<version>-windows-x64-setup.exe
 
-  The installer needs the WiX Toolset 3 (candle.exe and light.exe on PATH). It installs for the current
-  user only, without administrator rights, into %LOCALAPPDATA%\OptiCore, with shortcuts in the Start menu
-  and on the desktop, and an entry in "Installed apps" to remove it.
+  The installer is setup\SetupStub.cs, built with the C# compiler that comes with Windows, with the zip
+  inside it. It unpacks the program into a temporary folder and starts its wizard ("OptiCore.exe --setup"),
+  which asks for the language, theme and folder and installs for the current user, without administrator
+  rights (by default into %LOCALAPPDATA%\Programs\OptiCore).
 
   The zip is what people download from GitHub Releases: unpack, run OptiCore.exe, no Java needed.
 #>
@@ -77,28 +78,29 @@ if ($Zip) {
 }
 
 if ($Installer) {
-    Write-Host '> jpackage: installer' -ForegroundColor Gray
-    $tmp = Join-Path $dist 'installer'
-    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
-    # the same upgrade code in every version: a newer installer replaces the older installation
-    & $jpackage `
-        --type exe `
-        --name OptiCore `
-        --app-version $version `
-        --vendor 'OptiCore' `
-        --description 'Windows maintenance toolkit' `
-        --app-image (Join-Path $dist 'OptiCore') `
-        --win-per-user-install `
-        --win-menu `
-        --win-menu-group 'OptiCore' `
-        --win-shortcut `
-        --win-upgrade-uuid '6f1d3c52-8a4e-4b7a-9c2d-0e5b7a1f4c33' `
-        --dest $tmp
-    if ($LASTEXITCODE -ne 0) { throw 'jpackage installer failed (is the WiX Toolset 3 on PATH?)' }
+    Write-Host '> setup.exe' -ForegroundColor Gray
+    $payload = Join-Path $dist "OptiCore-$version-windows-x64.zip"
+    if (-not (Test-Path $payload)) {
+        Compress-Archive -Path (Join-Path $dist 'OptiCore') -DestinationPath $payload -CompressionLevel Optimal
+    }
+    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    if (-not (Test-Path $csc)) { throw "No C# compiler at $csc (it comes with Windows: .NET Framework 4)" }
     $setup = Join-Path $dist "OptiCore-$version-windows-x64-setup.exe"
     if (Test-Path $setup) { Remove-Item -Force $setup }
-    Move-Item (Get-ChildItem $tmp -Filter '*.exe' | Select-Object -First 1).FullName $setup
+    $tmp = Join-Path $dist 'setup-build'
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    New-Item -ItemType Directory $tmp | Out-Null
+    Copy-Item $payload (Join-Path $tmp 'payload.zip')
+    & $csc /nologo /target:winexe /optimize+ /platform:x64 `
+        "/out:$setup" `
+        "/win32icon:$(Join-Path $PSScriptRoot 'winx.ico')" `
+        "/resource:$(Join-Path $tmp 'payload.zip'),payload.zip" `
+        /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll `
+        /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
+        (Join-Path $PSScriptRoot 'setup\SetupStub.cs')
+    if ($LASTEXITCODE -ne 0) { throw 'csc failed' }
     Remove-Item -Recurse -Force $tmp
+    if (-not $Zip) { Remove-Item -Force $payload }
     $setupMb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
     Write-Host "[ OK ] $setup  ($setupMb MB)" -ForegroundColor White
 }

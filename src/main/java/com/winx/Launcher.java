@@ -16,6 +16,12 @@ public final class Launcher {
             com.winx.update.Installer.finish(a);
             System.exit(0);
         }
+        // setup.exe and "Installed apps": the wizard, not the program
+        if (all.contains(com.winx.setup.Setup.SETUP_FLAG) || all.contains(com.winx.setup.Setup.UNINSTALL_FLAG)) {
+            if (all.contains(com.winx.setup.Setup.QUIET_FLAG)) System.exit(com.winx.setup.SetupWizard.quiet(all));
+            javafx.application.Application.launch(com.winx.setup.SetupWizard.class, args);
+            System.exit(0);
+        }
         if (all.contains(com.winx.tools.sorter.logic.SortSchedule.AUTO_SORT_FLAG) || all.contains(com.winx.tools.cleaner.AutoClean.FLAG)) {
             com.winx.core.L.use(new com.winx.core.SettingsStore(com.winx.core.AppPaths.fromEnvironment().settingsFile()).load());
         }
