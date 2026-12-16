@@ -60,6 +60,7 @@ public final class App extends Application {
             return;
         }
 
+        if (!Os.LINUX) Thread.ofVirtual().start(com.winx.setup.Setup::refreshEntry); // the number in "Installed apps" after an update
         firstStart = !java.nio.file.Files.exists(paths.settingsFile());
         store = new SettingsStore(paths.settingsFile());
         settings = store.load();

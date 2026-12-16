@@ -6,11 +6,13 @@
 
     <groupId>kg.ecla</groupId>
     <artifactId>winx</artifactId>
-    <version>13.5</version>
+    <version>13.6</version>
     <name>OptiCore</name>
     <description>Maintenance toolkit for Windows and Linux</description>
 
     <properties>
+        <!-- what javafx:run starts; the setup demo: -Dapp.main=com.winx.setup.SetupWizard -->
+        <app.main>com.winx.App</app.main>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -118,7 +120,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.winx.App</mainClass>
+                    <mainClass>${app.main}</mainClass>
                     <options>
                         <!-- Measured: ~210 MB working set at idle with these, ~430 MB without (SRS NFR-03). -->
                         <option>-Xms32m</option>

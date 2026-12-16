@@ -1,10 +1,11 @@
-# Builds the Windows installer and tries it on a clean runner: installs it silently, checks the program
-# and its shortcuts are there, starts it, then removes it again. Runs by hand, and on the "installer" branch.
+# Builds setup.exe and tries it on a clean runner: replaces 13.5 from the earlier installer, installs
+# silently, checks files, shortcuts and Installed apps, opens the windows, then removes it again.
+# Runs by hand, and on the "setup-wizard" branch.
 name: Installer check
 
 on:
   push:
-    branches: [installer]
+    branches: [setup-wizard]
   workflow_dispatch: {}
 
 jobs:
@@ -19,20 +20,14 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Maven wrapper works
-        shell: pwsh
-        run: ./mvnw.cmd -q -B -v
-
-      - name: WiX Toolset 3
-        shell: pwsh
-        run: ./packaging/wix.ps1
-
-      - name: Build the installer
+      - name: Build setup.exe
         shell: pwsh
         run: ./packaging/build-exe.ps1 -Installer
 
       - name: Install, check, start, remove
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./packaging/check-installer.ps1
 
       - uses: actions/upload-artifact@v4

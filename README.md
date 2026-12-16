@@ -178,7 +178,7 @@ On Linux this makes the `.deb` and the `.tar.gz` in `dist`:
 bash packaging/build-linux.sh
 ```
 
-`-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page, `-Installer` makes `OptiCore-<version>-windows-x64-setup.exe` (needs the [WiX Toolset 3](https://github.com/wixtoolset/wix3/releases) on `PATH`; `packaging\wix.ps1` finds or fetches it). A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
+`-Shortcut` adds a desktop shortcut, `-Zip` makes the same archive as on the Releases page, `-Installer` makes `OptiCore-<version>-windows-x64-setup.exe` (the setup wizard of OptiCore with the program inside; built with the C# compiler that comes with Windows, nothing to install). A new version in `src/main/resources/com/winx/news.txt` publishes a release by itself.
 
 - Java 25, JavaFX 25. The package is still called `com.winx`, after the first name of the program, WINX.
 - The specification is in [`SRS/`](SRS/00-README.md) (in Russian).
@@ -279,8 +279,8 @@ One category has many items. The table of records reads them with `item JOIN cat
 </picture>
 </h3>
 
-Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://github.com/castleque/OptiCore/releases) and run it. It installs for the current user without administrator rights, adds OptiCore to the Start menu and the desktop, and needs no Java. Remove it in *Settings → Apps → Installed apps*.
+Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://github.com/castleque/OptiCore/releases) and run it. A wizard in the style of OptiCore asks for the language, theme and folder, then installs for the current user without administrator rights (by default into `%LOCALAPPDATA%\Programs\OptiCore`), adds OptiCore to the Start menu and the desktop, and needs no Java. Remove it with *Uninstall OptiCore* in the Start menu or in *Settings → Apps → Installed apps*: settings, history and the Vault stay in `%APPDATA%\OptiCore`.
 
 The user guide of the whole program is [`docs/guide/OptiCore-User-Guide.pdf`](docs/guide/OptiCore-User-Guide.pdf), in Russian [`OptiCore-User-Guide-RU.pdf`](docs/guide/OptiCore-User-Guide-RU.pdf). How AI was used is in [`AI_LOG.md`](AI_LOG.md).
 
-Current version: `OPTICORE v13.5`
+Current version: `OPTICORE v13.6`
