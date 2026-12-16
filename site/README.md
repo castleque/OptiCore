@@ -10,9 +10,10 @@ A static one-page site: plain HTML, CSS and JavaScript, no build step and no pac
 - `fonts/WinxTerminal.ttf` - the program's own pixel font (`packaging/FontGen.java`)
 
 Download links: the page asks the GitHub API for the latest release
-(`/repos/castleque/OptiCore/releases/latest`, which skips pre-releases) and links
-`OptiCore-<version>-windows-x64-setup.exe` and `OptiCore-<version>-windows-x64.zip`.
-If a file is not in the release, or GitHub does not answer, the link opens the release page.
+(`/repos/castleque/OptiCore/releases/latest`, which skips pre-releases), and every item
+of the install menu downloads its file directly: the Windows installer and ZIP, the Linux
+DEB and TAR.GZ, the Android APK. A file that is not in the release is shown as coming in
+the next version. If GitHub does not answer, the links open the release page.
 
 ## Run locally
 

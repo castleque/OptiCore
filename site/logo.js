@@ -104,7 +104,7 @@
   function layout() {
     // wide screens: the name beside the asterisk, as in the program; narrow: under it
     const wide = window.innerWidth >= 820;
-    cell = wide ? 5 : 3;
+    cell = window.innerWidth >= 1240 ? 6 : wide ? 5 : 3;
     fit(star, COLS * cell, ROWS * cell);
     const room = Math.min(window.innerWidth - 48, 420);
     drawWordmark(wide ? ROWS * cell * 0.55 : Math.floor((room - 6) / 6.6));

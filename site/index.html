@@ -46,15 +46,14 @@
           <div class="menu">
             <button class="btn btn-main" id="install-btn" aria-expanded="false" aria-controls="install-list" data-i18n="hero.install">[ УСТАНОВИТЬ ]</button>
             <ul class="menu-list" id="install-list" hidden>
-              <li><a id="dl-setup" href="https://github.com/castleque/OptiCore/releases/latest">
-                <span data-i18n="dl.setup">Установщик</span>
-                <small id="dl-setup-name">.exe</small></a></li>
-              <li><a id="dl-zip" href="https://github.com/castleque/OptiCore/releases/latest">
-                <span data-i18n="dl.zip">Архив</span>
-                <small id="dl-zip-name">.zip</small></a></li>
-              <li><a href="https://github.com/castleque/OptiCore/releases/latest">
-                <span data-i18n="dl.other">Linux и Android</span>
-                <small data-i18n="dl.otherHint">страница выпуска</small></a></li>
+              <li class="group">WINDOWS</li>
+              <li><a data-file="-windows-x64-setup.exe"><span data-i18n="dl.setup"></span><small></small></a></li>
+              <li><a data-file="-windows-x64.zip"><span data-i18n="dl.zip"></span><small></small></a></li>
+              <li class="group">LINUX</li>
+              <li><a data-file="-linux-x64.deb"><span data-i18n="dl.deb"></span><small></small></a></li>
+              <li><a data-file="-linux-x64.tar.gz"><span data-i18n="dl.tar"></span><small></small></a></li>
+              <li class="group">ANDROID</li>
+              <li><a data-file="-android.apk"><span data-i18n="dl.apk"></span><small></small></a></li>
             </ul>
           </div>
           <p class="muted" id="version" aria-live="polite"></p>
