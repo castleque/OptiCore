@@ -283,4 +283,6 @@ Download `OptiCore-<version>-windows-x64-setup.exe` from [Releases](https://gith
 
 The user guide of the whole program is [`docs/guide/OptiCore-User-Guide.pdf`](docs/guide/OptiCore-User-Guide.pdf), in Russian [`OptiCore-User-Guide-RU.pdf`](docs/guide/OptiCore-User-Guide-RU.pdf). How AI was used is in [`AI_LOG.md`](AI_LOG.md).
 
+OptiCore is open source under the [MIT License](LICENSE). The libraries inside it are listed in [`THIRD-PARTY.md`](THIRD-PARTY.md).
+
 Current version: `OPTICORE v13.8`
