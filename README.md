@@ -33,6 +33,11 @@
   <a href="https://github.com/castleque/OptiCore/releases/latest"><b>[ DOWNLOAD OPTICORE ]</b></a>
 </p>
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Cleanup in OptiCore: it finds 5.9 GB of junk, shows the files, Discord is unticked, OptiCore asks before deleting and frees 5.3 GB" width="100%"><br>
+  <sub>Cleanup in OptiCore 13.8, on example files.</sub>
+</p>
+
 <h2>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/installation-dark.png">
