@@ -34,8 +34,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Cleanup in OptiCore: it finds 5.9 GB of junk, shows the files, Discord is unticked, OptiCore asks before deleting and frees 5.3 GB" width="100%"><br>
-  <sub>Cleanup in OptiCore 13.8, on example files.</sub>
+  <img src="docs/demo.gif" alt="OptiCore at work: cleanup asks before deleting, Windows settings are explained, Downloads are sorted, files open in quick look, then clipboard history, transfer to the phone, internet check and benchmark" width="100%"><br>
+  <sub>OptiCore 13.8. The files, the phone and the results of the tests are examples.</sub>
 </p>
 
 <h2>
