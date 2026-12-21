@@ -16,7 +16,7 @@
   <a href="https://github.com/castleque/OptiCore/stargazers"><img src="https://img.shields.io/github/stars/castleque/OptiCore?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Stars"></a>
   <br>
   <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=openjdk&logoColor=white" alt="Java 25"></a>
-  <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-21-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="JavaFX 21"></a>
+  <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-25-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="JavaFX 25"></a>
   <a href="https://maven.apache.org/"><img src="https://img.shields.io/badge/build-Maven-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=apachemaven&logoColor=white" alt="Built with Maven"></a>
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8" alt="Windows 10 and 11"></a>
   <a href="https://github.com/castleque/OptiCore/releases/latest"><img src="https://img.shields.io/badge/Linux-x64-E8E8E8?style=flat-square&labelColor=1A1A1A&color=E8E8E8&logo=linux&logoColor=white" alt="Linux x64"></a>
@@ -40,11 +40,12 @@
 </picture>
 </h2>
 
-Take the file for your system from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)** (about 50 MB):
+Take the file for your system from the **[latest release](https://github.com/castleque/OptiCore/releases/latest)** (65 to 70 MB for a computer):
 
 | System | File |
 |---|---|
-| Windows 10, 11 | `OptiCore-<version>-windows-x64.zip` |
+| **Windows 10, 11** | **`OptiCore-<version>-windows-x64-setup.exe`** |
+| Windows without installing | `OptiCore-<version>-windows-x64.zip` |
 | Ubuntu, Debian, Linux Mint | `OptiCore-<version>-linux-x64.deb` |
 | Fedora, Arch and other Linux | `OptiCore-<version>-linux-x64.tar.gz` |
 | Android phone, for file transfer | `OptiCore-android.apk` |
@@ -60,13 +61,17 @@ There is no separate Java to set up: everything OptiCore needs is inside.
 
 **Windows**
 
-1. Unpack the archive into any folder, for example into Documents.
-2. Run `OptiCore\OptiCore.exe`.
-3. Choose a language. You can change it later in Settings.
+1. Run `OptiCore-<version>-windows-x64-setup.exe`.
+2. Choose the language, theme and folder. Administrator rights are not needed.
+3. Open OptiCore from the Start menu or the desktop.
+
+Without installing: unpack the `.zip` into any folder, for example into Documents, and run `OptiCore\OptiCore.exe`.
 
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Windows greets programs without a paid digital signature this way.
 
-To update, open **Update** in the menu on the left and press the button: OptiCore downloads the new version, checks it and opens again. With **Get test versions** there, new versions come earlier, before they are offered to everybody. To remove OptiCore, delete the folder; settings and history are kept in `%APPDATA%\OptiCore`.
+To update, open **Update** in the menu on the left and press the button: OptiCore downloads the new version, checks it and opens again. With **Get test versions** there, new versions come earlier, before they are offered to everybody.
+
+To remove OptiCore, use **Settings → Apps → Installed apps**; if you unpacked the `.zip`, delete the folder. Settings and history are kept in `%APPDATA%\OptiCore`.
 
 **Linux**
 
