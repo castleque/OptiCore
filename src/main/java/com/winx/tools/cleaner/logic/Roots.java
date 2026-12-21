@@ -37,6 +37,7 @@ public final class Roots {
     /** The variables of this computer. On Linux: HOME, CACHE (~/.cache), CONFIG (~/.config) and DATA (~/.local/share). */
     public static Map<String, String> current() {
         Map<String, String> m = environment(System.getenv());
+        ownFolders(m);
         if (!Os.LINUX) return m;
         String home = System.getProperty("user.home");
         try {
@@ -50,6 +51,24 @@ public final class Roots {
         m.put("DATA", folder(m.get("XDG_DATA_HOME"), home + "/.local/share"));
         return m;
     }
+
+    /**
+     * {@value #PROGRAM}: the folder of OptiCore, {@value #DATA}: its data folder. Left out while an update
+     * is under way, so that its files are not taken for leftovers.
+     */
+    static void ownFolders(Map<String, String> m) {
+        ownFolders(m, com.winx.update.Installer.working(), com.winx.update.Installer.programFolder(),
+                com.winx.core.AppPaths.fromEnvironment().dataDir());
+    }
+
+    static void ownFolders(Map<String, String> m, boolean updating, Path program, Path data) {
+        if (updating) return;
+        if (program != null) m.put(PROGRAM, program.toString());
+        m.put(DATA, data.toString());
+    }
+
+    public static final String PROGRAM = "OPTICORE_PROGRAM";
+    public static final String DATA = "OPTICORE_DATA";
 
     private static String folder(String set, String usual) {
         return set != null && set.startsWith("/") ? set : usual;

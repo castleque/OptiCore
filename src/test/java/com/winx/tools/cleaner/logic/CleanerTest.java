@@ -348,4 +348,30 @@ class CleanerTest {
         assertEquals(3000 - dir.resolve("cache").toFile().list().length, r.deletedFiles());
         assertEquals(r.deletedFiles() * 10, r.freedBytes());
     }
+
+    @Test
+    void leftoversOfOptiCoreUpdatesGoButNotDuringAnUpdate() throws IOException {
+        Path program = Files.createDirectories(dir.resolve("OptiCore"));
+        Files.createDirectories(program.resolve("app"));
+        Path keep = Files.write(program.resolve("app/OptiCore.cfg"), new byte[7]);
+        Path old = file("OptiCore/.update/old/app/winx.jar", 300, Duration.ofMinutes(5));
+        file("OptiCore/.update/archive", 200, Duration.ofMinutes(5));
+        CleanCategory c = CleanCatalog.find("opticore-updates").orElseThrow();
+        assertTrue(c.inQuick(), "ticked by «Быстро»: nothing in it is needed");
+
+        Map<String, String> env = Roots.environment(Map.of());
+        Roots.ownFolders(env, true, program, dir.resolve("data"));
+        assertFalse(env.containsKey(Roots.PROGRAM), "an update under way keeps its files");
+        Cleaner busy = new Cleaner(env, false, Set.of(), Duration.ofHours(24), CLOCK, new FakeBin());
+        assertEquals(0, busy.scan(List.of(c), ProgressListener.NONE, T).getFirst().bytes());
+
+        Roots.ownFolders(env, false, program, dir.resolve("data"));
+        Cleaner cl = new Cleaner(env, false, Set.of(), Duration.ofHours(24), CLOCK, new FakeBin());
+        List<Cleaner.CategoryScan> s = cl.scan(List.of(c), ProgressListener.NONE, T);
+        assertEquals(500, s.getFirst().bytes(), "fresh leftovers count too");
+        Cleaner.CleanResult r = cl.clean(s, ProgressListener.NONE, T);
+        assertEquals(500, r.freedBytes());
+        assertFalse(Files.exists(old));
+        assertTrue(Files.exists(keep), "the program itself stays");
+    }
 }

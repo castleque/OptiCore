@@ -1,4 +1,7 @@
 # The English news: entries here replace those of the same version in news.txt.
+## 13.8 | 21.12.2026 | Update leftovers
+- Cleanup: a new item «OptiCore: update leftovers» — the downloaded archive and the previous version that stay after an OptiCore update when they could not be removed at once. Ticked already in Quick mode; while an update is under way, its files are not touched
+
 ## 13.7 | 17.12.2026 | Larger setup
 - Windows: the setup and removal wizard has larger text, buttons and logo. If OptiCore is set even larger, the wizard takes its zoom
 - Windows: while setup gets ready, it shows the OptiCore logo with the name instead of a line of text

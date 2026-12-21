@@ -26,7 +26,8 @@ class LinuxCatalogTest {
             if (c.kind().byCommand()) continue; // its folder only tells that there is something to ask about
             for (String r : c.roots()) {
                 assertTrue(r.startsWith("/var/") == c.admin(), c.id() + ": " + r);
-                assertTrue(r.startsWith("/var/") || r.matches("%(HOME|CACHE|CONFIG|DATA)%/.+/.+|%CACHE%/(thumbnails|pip|yarn|mesa_shader_cache|mesa_shader_cache_db|radv_builtin_shaders)"), c.id() + ": " + r);
+                assertTrue(r.startsWith("/var/") || r.matches("%(HOME|CACHE|CONFIG|DATA)%/.+/.+|%CACHE%/(thumbnails|pip|yarn|mesa_shader_cache|mesa_shader_cache_db|radv_builtin_shaders)"
+                        + "|%OPTICORE_PROGRAM%/\\.update|%OPTICORE_DATA%/update"), c.id() + ": " + r); // OptiCore's own update files
                 String low = r.toLowerCase(Locale.ROOT);
                 for (String bad : List.of("cookies", "login data", "history", "keyring", ".ssh", ".gnupg", "/documents", "/downloads", "..")) {
                     assertFalse(low.contains(bad), c.id() + ": " + r);

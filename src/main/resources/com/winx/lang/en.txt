@@ -4393,3 +4393,7 @@
   opens quickly, big files with a pause
 = программы открываются долго: поможет SSD
   programs open slowly: an SSD helps
+= OptiCore: остатки обновлений
+  OptiCore: update leftovers
+= Скачанный архив и прежняя версия, оставшиеся от обновлений OptiCore. Обычно они удаляются сами при следующем запуске; если файл был занят, остаются здесь. Сама программа, настройки и «Сейф» не трогаются.
+  The downloaded archive and the previous version left by OptiCore updates. Usually they are removed by themselves at the next start; if a file was busy, they stay here. The program itself, the settings and the Vault are not touched.

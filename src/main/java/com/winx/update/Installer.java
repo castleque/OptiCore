@@ -83,6 +83,9 @@ public final class Installer {
     private final Path exe;
     private final Path home;
 
+    /** An update is being downloaded or put in place: its files must not be cleaned away meanwhile. */
+    private static volatile boolean working;
+
     public Installer() {
         this(System.getProperty("jpackage.app-path"));
     }
@@ -105,6 +108,16 @@ public final class Installer {
         return String.valueOf(new Installer().home);
     }
 
+    /** The folder of the running program; null when started from the source code. */
+    public static Path programFolder() {
+        return new Installer().home;
+    }
+
+    /** True from the start of a download until the program closes for the new version, or the update fails. */
+    public static boolean working() {
+        return working;
+    }
+
     public Kind kind() {
         if (home == null) return Kind.SOURCE;
         return Os.LINUX && home.equals(Path.of("/opt/opticore")) && Files.exists(Path.of("/var/lib/dpkg/info/opticore.list")) ? Kind.DEB : Kind.FOLDER;
@@ -124,7 +137,13 @@ public final class Installer {
     public NextStart prepare(Release r, Path dataDir, ProgressListener progress, CancellationToken token, Runnable noReturn) throws IOException, InterruptedException {
         Release.Asset file = fileOf(r);
         if (file == null || home == null) throw new ProblemException(tr("В этой версии нет файла для вашего компьютера."));
-        return kind() == Kind.DEB ? installDeb(file, dataDir.resolve("update"), progress, token, noReturn) : prepareFolder(file, progress, token);
+        working = true;
+        try {
+            return kind() == Kind.DEB ? installDeb(file, dataDir.resolve("update"), progress, token, noReturn) : prepareFolder(file, progress, token);
+        } catch (IOException | InterruptedException | RuntimeException e) {
+            working = false;
+            throw e;
+        }
     }
 
     /** Starts what comes after the running copy. False when it could not be started. */

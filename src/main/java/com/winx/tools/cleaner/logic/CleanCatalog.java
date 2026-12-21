@@ -77,6 +77,8 @@ public final class CleanCatalog {
         l.add(c("cbs-logs", Group.SYSTEM, tr("Старые журналы обслуживания Windows"),
                 tr("Архивы журналов установки обновлений (CbsPersist). Текущий журнал не трогаю."))
                 .roots("%WINDIR%\\Logs\\CBS").files("CbsPersist_*").admin().aged().deep().beyond().build());
+        l.add(c("opticore-updates", Group.SYSTEM, tr("OptiCore: остатки обновлений"), tr("Скачанный архив и прежняя версия, оставшиеся от обновлений OptiCore. Обычно они удаляются сами при следующем запуске; если файл был занят, остаются здесь. Сама программа, настройки и «Сейф» не трогаются."))
+                .roots("%OPTICORE_PROGRAM%\\.update").beyond().build());
         l.add(c("recycle-bin", Group.SYSTEM, tr("Корзина"),
                 tr("Выключено по умолчанию: вдруг там что-то лежит специально. Очищается средствами Windows."))
                 .kind(Kind.RECYCLE_BIN).manual().build());
